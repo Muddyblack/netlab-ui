@@ -61,3 +61,40 @@ def test_netsim_probe_uses_selected_interpreter(tmp_path, monkeypatch):
 
     assert location.netsim_package_dir() == Path(package_dir)
     assert calls[0][0] == str(fake_python)
+
+
+def _fake_netlab(root: Path, *, venv: bool) -> Path:
+    bin_dir = root / "bin"
+    bin_dir.mkdir(parents=True)
+    netlab = bin_dir / "netlab"
+    netlab.write_text("#!/usr/bin/python3\n")
+    if venv:
+        (root / "pyvenv.cfg").write_text("home = /usr/bin\n")
+    return netlab
+
+
+def test_netlab_in_a_venv_tells_its_children_so(tmp_path, monkeypatch):
+    # netlab's `install ansible|netmiko|grpc` scripts install into $VIRTUAL_ENV without sudo;
+    # without the variable they run `sudo python3 -m pip` on the system interpreter and PEP 668
+    # refuses (externally-managed-environment).
+    from netlab_ui.services.netlab import runner
+
+    netlab = _fake_netlab(tmp_path / "netlab-venv", venv=True)
+    monkeypatch.setenv(location.CONFIG_ENV, str(tmp_path / "config.json"))
+    monkeypatch.setenv(location.BIN_ENV, str(netlab))
+    monkeypatch.setenv("VIRTUAL_ENV", "/the/backend/venv")  # e.g. uvicorn started from an activated venv
+
+    assert location.venv_root() == str(tmp_path / "netlab-venv")
+    assert runner._child_env()["VIRTUAL_ENV"] == str(tmp_path / "netlab-venv")
+
+
+def test_netlab_outside_a_venv_does_not_inherit_the_backends(tmp_path, monkeypatch):
+    from netlab_ui.services.netlab import runner
+
+    netlab = _fake_netlab(tmp_path / "usr-local", venv=False)
+    monkeypatch.setenv(location.CONFIG_ENV, str(tmp_path / "config.json"))
+    monkeypatch.setenv(location.BIN_ENV, str(netlab))
+    monkeypatch.setenv("VIRTUAL_ENV", "/the/backend/venv")
+
+    assert location.venv_root() is None
+    assert "VIRTUAL_ENV" not in runner._child_env()

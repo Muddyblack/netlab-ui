@@ -94,6 +94,14 @@ def _child_env(cwd: Path | str | None = None) -> dict[str, str]:
     # Prepend the resolved netlab's bin/ so a netlab living in its own venv finds
     # that venv's ansible-playbook / containerlab rather than a host copy.
     env["PATH"] = location.child_path()
+    # netlab's pip-based install scripts key off VIRTUAL_ENV, not PATH: with it they install into
+    # that venv without sudo; without it they run `sudo python3 -m pip` against the system
+    # interpreter and PEP 668 rejects that. Describe netlab's venv, and never leak the backend's.
+    venv = location.venv_root()
+    if venv:
+        env["VIRTUAL_ENV"] = venv
+    else:
+        env.pop("VIRTUAL_ENV", None)
     # netlab puts the SSH endpoint of whoever started the UI into tool URLs; name the configured address instead.
     if public := os.environ.get("NETLAB_UI_PUBLIC_HOST", "").strip():
         env["SSH_CONNECTION"] = f"0.0.0.0 0 {public} 22"
