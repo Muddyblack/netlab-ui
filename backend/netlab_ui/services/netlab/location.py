@@ -108,7 +108,10 @@ class Resolution:
     """Absolute path to the resolved binary, or ``None`` if not found."""
     found: bool
     bin_dir: str | None
-    """``bin/`` directory of the resolved binary, prepended to child PATH."""
+    """``bin/`` directory the resolved binary really lives in (symlinks followed), prepended to child PATH.
+
+    For a pipx or ``uv tool`` install, ``bin_path`` is ``~/.local/bin/netlab`` but ``bin_dir`` is the
+    venv's ``bin/``, which holds that venv's ansible-playbook and its ``pyvenv.cfg`` one level up."""
 
 
 def on_host() -> bool:
@@ -123,6 +126,16 @@ def on_host() -> bool:
 
 def _exists(path: str) -> bool:
     return (host.host_file(path) if on_host() else Path(path)).exists()
+
+
+def _real_path(path: str) -> str:
+    """``path`` with every symlink followed, on the machine netlab runs on."""
+    if not on_host():
+        return os.path.realpath(path)
+    try:
+        return "/" + str(host.host_file(path).relative_to(host.HOST_ROOT))
+    except ValueError:
+        return path
 
 
 def resolve() -> Resolution:
@@ -150,7 +163,7 @@ def resolve() -> Resolution:
     else:
         bin_path = which(command)
 
-    bin_dir = str(Path(bin_path).parent) if bin_path else None
+    bin_dir = str(Path(_real_path(bin_path)).parent) if bin_path else None
     return Resolution(
         configured=configured,
         source=source,
@@ -299,7 +312,7 @@ def spawn_args(
 
 
 # Set for netlab whether or not the backend's own environment happens to have them too.
-_ALWAYS_FORWARD = {"PYTHONUNBUFFERED", "PYTHONDONTWRITEBYTECODE", "NETLAB_UI_RUN"}
+_ALWAYS_FORWARD = {"PYTHONUNBUFFERED", "PYTHONDONTWRITEBYTECODE", "NETLAB_UI_RUN", "VIRTUAL_ENV"}
 
 
 def probe_netsim() -> dict[str, str] | None:

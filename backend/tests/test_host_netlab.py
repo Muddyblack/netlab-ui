@@ -201,3 +201,20 @@ def test_configured_tool_env_reaches_the_host(monkeypatch):
     monkeypatch.setenv("PYTHONPATH", "/srv/netlab")
     location.spawn_args(["netlab", "version"], {"PYTHONPATH": "/srv/netlab"})
     assert seen["PYTHONPATH"] == "/srv/netlab"
+
+
+def test_a_pipx_netlab_on_the_host_is_found_in_its_venv(on_host):
+    (on_host / "home/alice/.local/share/pipx/venvs/networklab/pyvenv.cfg").write_text("home = /usr/bin\n")
+    resolved = location.resolve()
+    assert resolved.bin_path == "/home/alice/.local/bin/netlab"
+    assert resolved.bin_dir == "/home/alice/.local/share/pipx/venvs/networklab/bin"
+    assert location.venv_root() == "/home/alice/.local/share/pipx/venvs/networklab"
+
+
+def test_netlabs_venv_reaches_the_host_even_when_ours_has_the_same_path(on_host, monkeypatch):
+    """The host command starts from a cleared environment, so VIRTUAL_ENV must travel even when the
+    container's own value happens to be the same path."""
+    venv = "/home/alice/.local/share/pipx/venvs/networklab"
+    monkeypatch.setenv("VIRTUAL_ENV", venv)
+    argv, _ = location.spawn_args(["netlab", "install", "netmiko"], {**os.environ}, "/home/alice")
+    assert f"VIRTUAL_ENV={venv}" in argv
