@@ -98,3 +98,23 @@ def test_netlab_outside_a_venv_does_not_inherit_the_backends(tmp_path, monkeypat
 
     assert location.venv_root() is None
     assert "VIRTUAL_ENV" not in runner._child_env()
+
+
+def test_a_symlinked_netlab_is_found_in_its_venv(tmp_path, monkeypatch):
+    # pipx and `uv tool` put a symlink in ~/.local/bin; the venv (pyvenv.cfg, ansible-playbook) is behind it.
+    from netlab_ui.services.netlab import runner
+
+    netlab = _fake_netlab(tmp_path / "pipx/venvs/networklab", venv=True)
+    link_dir = tmp_path / "local/bin"
+    link_dir.mkdir(parents=True)
+    (link_dir / "netlab").symlink_to(netlab)
+    monkeypatch.setenv(location.CONFIG_ENV, str(tmp_path / "config.json"))
+    monkeypatch.setenv(location.BIN_ENV, str(link_dir / "netlab"))
+    monkeypatch.setenv("PATH", "/usr/bin")
+
+    resolved = location.resolve()
+    assert resolved.bin_path == str(link_dir / "netlab")
+    assert resolved.bin_dir == str(netlab.parent)
+    assert location.venv_root() == str(tmp_path / "pipx/venvs/networklab")
+    assert location.child_path().split(":")[0] == str(netlab.parent)
+    assert runner._child_env()["VIRTUAL_ENV"] == str(tmp_path / "pipx/venvs/networklab")
