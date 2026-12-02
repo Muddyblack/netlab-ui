@@ -183,6 +183,21 @@ def child_path() -> str:
     return base
 
 
+def venv_root() -> str | None:
+    """The virtual environment the resolved netlab lives in, or ``None``.
+
+    A venv is recognised by the ``pyvenv.cfg`` beside its ``bin/`` (PEP 405). netlab's own
+    installation scripts (``netlab install ansible|netmiko|grpc``) read ``VIRTUAL_ENV`` to decide
+    where ``pip`` installs and whether to use ``sudo``; without it they fall through to the
+    system interpreter and fail on PEP 668 (``externally-managed-environment``).
+    """
+    bin_dir = resolve().bin_dir
+    if not bin_dir:
+        return None
+    root = Path(bin_dir).parent
+    return str(root) if _exists(str(root / "pyvenv.cfg")) else None
+
+
 def target_python() -> str | None:
     """Path to the Python interpreter that can ``import netsim`` for the resolved
     netlab — the interpreter the out-of-process netsim bridge should run.
