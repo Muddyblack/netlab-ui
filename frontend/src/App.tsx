@@ -71,6 +71,7 @@ export default function App() {
       notificationsEnabled={c.notificationsEnabled}
       notificationPermission={c.notificationPermission}
       onToggleNotifications={() => void c.toggleNotifications()}
+      onToggleTheme={() => c.handleThemeChange(c.themeMode === "dark" ? "light" : "dark")}
       onOpenSettings={() => {
         c.setSettingsTab("general");
         c.setSettingsOpen(true);
@@ -84,7 +85,6 @@ export default function App() {
         c.setAssistantOpen((open) => !open);
       }}
       themeMode={c.themeMode}
-      onToggleTheme={() => c.handleThemeChange(c.themeMode === "dark" ? "light" : "dark")}
       compact={c.isPhone}
     />
   );
@@ -201,7 +201,6 @@ export default function App() {
             settingsTab={c.settingsTab}
             setSettingsTab={c.setSettingsTab}
             themeMode={c.themeMode}
-            handleThemeChange={c.handleThemeChange}
             notificationsSupported={c.notificationsSupported}
             notificationsEnabled={c.notificationsEnabled}
             notificationPermission={c.notificationPermission}

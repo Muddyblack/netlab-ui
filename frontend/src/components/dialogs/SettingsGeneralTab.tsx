@@ -1,10 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Box, Button, Card, CardActionArea, Chip, Divider, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import LightModeIcon from "@mui/icons-material/LightMode";
+import { useEffect, useState } from "react";
+import { Alert, Box, Button, Card, Divider, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
-import type { AppThemeMode } from "../../theme";
+import { AppearanceSettingsContent } from "@containerlab/clab-ui/workspace/settings";
+import { setAppearance, useStandaloneAppearance, type AppThemeMode } from "../../theme";
 import { isReservedShortcutKey, quickOpenShortcut, terminalShortcut, terminalShortcutLabel, type ShortcutStore } from "../../app/terminalShortcut";
 import { setWebPageTarget, useWebPageTarget, type WebPageTarget } from "../../host/webTabStore";
 
@@ -85,46 +84,8 @@ function describeNotificationText(notificationsEnabled: boolean, notificationPer
   return "System notifications for netlab background jobs";
 }
 
-function ThemeOptionCard({
-  active,
-  onSelect,
-  icon,
-  title,
-  description
-}: {
-  active: boolean;
-  onSelect: () => void;
-  icon: ReactNode;
-  title: string;
-  description: string;
-}) {
-  return (
-    <Card
-      variant={active ? "elevation" : "outlined"}
-      elevation={active ? 4 : 0}
-      sx={{
-        flex: 1,
-        border: active ? 2 : 1,
-        borderColor: active ? "primary.main" : "divider"
-      }}
-    >
-      <CardActionArea onClick={active ? undefined : onSelect} sx={{ p: 2 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-          <Box sx={{ color: active ? "primary.main" : "text.secondary" }}>{icon}</Box>
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{title}</Typography>
-            <Typography variant="caption" color="text.secondary">{description}</Typography>
-          </Box>
-          {active && <Chip size="small" color="primary" label="Active" />}
-        </Stack>
-      </CardActionArea>
-    </Card>
-  );
-}
-
 export interface SettingsGeneralTabProps {
   themeMode: AppThemeMode;
-  onToggleTheme: () => void;
   notificationsSupported: boolean;
   notificationsEnabled: boolean;
   notificationPermission: NotificationPermission | "unavailable";
@@ -133,40 +94,17 @@ export interface SettingsGeneralTabProps {
 
 export function SettingsGeneralTab({
   themeMode,
-  onToggleTheme,
   notificationsSupported,
   notificationsEnabled,
   notificationPermission,
   onToggleNotifications
 }: SettingsGeneralTabProps) {
+  const appearance = useStandaloneAppearance();
   const notificationText = describeNotificationText(notificationsEnabled, notificationPermission);
 
   return (
     <Stack spacing={3.5}>
-      <Box>
-        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
-          Appearance Theme
-        </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
-          Choose your preferred color scheme for netlab GUI.
-        </Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 2 }}>
-          <ThemeOptionCard
-            active={themeMode === "dark"}
-            onSelect={onToggleTheme}
-            icon={<DarkModeIcon />}
-            title="Dark Mode"
-            description="Sleek, dark contrast canvas"
-          />
-          <ThemeOptionCard
-            active={themeMode === "light"}
-            onSelect={onToggleTheme}
-            icon={<LightModeIcon />}
-            title="Light Mode"
-            description="Clean high-contrast theme"
-          />
-        </Stack>
-      </Box>
+      <AppearanceSettingsContent appearance={appearance} currentTheme={themeMode} onAppearanceChange={setAppearance} />
 
       <Divider />
 

@@ -38,7 +38,6 @@ export interface SettingsDialogProps {
 
   // General
   themeMode: AppThemeMode;
-  onToggleTheme: () => void;
   notificationsSupported: boolean;
   notificationsEnabled: boolean;
   notificationPermission: NotificationPermission | "unavailable";
@@ -61,7 +60,6 @@ export function SettingsDialog({
   onClose,
   initialTab = "general",
   themeMode,
-  onToggleTheme,
   notificationsSupported,
   notificationsEnabled,
   notificationPermission,
@@ -127,7 +125,6 @@ export function SettingsDialog({
         {activeTab === 0 && (
           <SettingsGeneralTab
             themeMode={themeMode}
-            onToggleTheme={onToggleTheme}
             notificationsSupported={notificationsSupported}
             notificationsEnabled={notificationsEnabled}
             notificationPermission={notificationPermission}
