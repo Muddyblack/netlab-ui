@@ -56,7 +56,7 @@ function IncludesSection({ includes, includableUnits, mutateIncludes }: {
                   next[idx] = { ...row, count: Math.max(1, Number(e.target.value) || 1) };
                   mutateIncludes(next);
                 }}
-                inputProps={{ min: 1, "aria-label": "Count" }}
+                slotProps={{ htmlInput: { min: 1, "aria-label": "Count" } }}
                 sx={{ width: 68 }}
               />
               <Typography variant="body2" color="text.secondary">

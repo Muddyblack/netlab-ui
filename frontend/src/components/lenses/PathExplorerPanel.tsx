@@ -77,7 +77,7 @@ function PathQueryForm({
   return (
     <Paper variant="outlined" sx={{ p: 1, borderRadius: 2 }}>
       <Stack spacing={1}>
-        <Stack direction="row" spacing={0.75} alignItems="center">
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
           <FormControl size="small" sx={{ flex: 1 }}>
             <InputLabel>Source</InputLabel>
             <Select label="Source" value={source} onChange={(event) => onSourceChange(event.target.value)}>
@@ -94,7 +94,7 @@ function PathQueryForm({
             </Select>
           </FormControl>
         </Stack>
-        <Stack direction="row" spacing={0.75} alignItems="center">
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
           {reachability.families.length > 1 && (
             <ToggleButtonGroup exclusive size="small" value={family} onChange={(_event, value) => value && onFamilyChange(value)}>
               {reachability.families.map((value) => <ToggleButton key={value} value={value} sx={{ px: 1, py: 0.35 }}>{value.toUpperCase()}</ToggleButton>)}
@@ -123,7 +123,7 @@ function PathQueryForm({
         </Stack>
         {computing && (
           <Fade in={computing} key={traceStage}>
-            <Stack direction="row" spacing={0.6} alignItems="center" sx={{ pl: 0.25 }}>
+            <Stack direction="row" spacing={0.6} sx={{ alignItems: "center", pl: 0.25 }}>
               <CircularProgress size={10} thickness={6} sx={{ color: "text.secondary" }} />
               <Typography variant="caption" color="text.secondary">
                 {traceStage}
@@ -162,7 +162,7 @@ function PathSummary({ result, source, target, onSelectRef }: { result: PathResu
     return (
       <Alert severity="error" icon={<BlockIcon fontSize="small" />}>
         {result.explanation[0] ?? "No path found."}
-        {result.explanation.slice(1).map((line) => <Typography key={line} variant="caption" display="block">{line}</Typography>)}
+        {result.explanation.slice(1).map((line) => <Typography key={line} variant="caption" sx={{ display: "block" }}>{line}</Typography>)}
       </Alert>
     );
   }
@@ -172,7 +172,7 @@ function PathSummary({ result, source, target, onSelectRef }: { result: PathResu
   return (
     <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2 }}>
       <Stack spacing={1}>
-        <Stack direction="row" alignItems="center" spacing={0.75} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
           <RouteIcon fontSize="small" color="success" />
           <Typography variant="subtitle2" sx={{ flex: 1 }}>
             Reachable · {result.hops.length} hop{result.hops.length === 1 ? "" : "s"}
@@ -182,16 +182,16 @@ function PathSummary({ result, source, target, onSelectRef }: { result: PathResu
           ))}
           {cost > result.hops.length && <Chip size="small" variant="outlined" label={`cost ${cost}`} sx={{ height: 20 }} />}
         </Stack>
-        <Stack direction="row" alignItems="center" flexWrap="wrap" useFlexGap spacing={0.25} sx={{ rowGap: 0.5 }}>
+        <Stack direction="row" useFlexGap spacing={0.25} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
           {chain.map((name, index) => (
-            <Stack key={`${name}:${index}`} direction="row" alignItems="center" spacing={0.25}>
+            <Stack key={`${name}:${index}`} direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
               <NodeChip name={name} role={roleAt(index, chain.length)} onSelectRef={onSelectRef} />
               {index < chain.length - 1 && <ArrowRightAltIcon fontSize="small" color="disabled" />}
             </Stack>
           ))}
         </Stack>
         {result.explanation.map((line) => (
-          <Stack key={line} direction="row" spacing={0.75} alignItems="flex-start">
+          <Stack key={line} direction="row" spacing={0.75} sx={{ alignItems: "flex-start" }}>
             <WarningAmberIcon sx={{ fontSize: 15, color: "warning.main", mt: "2px", flexShrink: 0 }} />
             <Typography variant="caption" sx={{ lineHeight: 1.45, color: "text.secondary" }}>{line}</Typography>
           </Stack>
@@ -214,12 +214,12 @@ function EndpointLine({ node, iface, address }: { node: string; iface?: string |
 function PathHopRow({ hop, isLast, onSelectRef }: { hop: PathResult["hops"][number]; isLast: boolean; onSelectRef: (ref: string) => void }) {
   return (
     <Box sx={{ display: "flex", gap: 1.25 }}>
-      <Stack alignItems="center" sx={{ flexShrink: 0 }}>
+      <Stack sx={{ alignItems: "center", flexShrink: 0 }}>
         <Box sx={{ width: 22, height: 22, borderRadius: "50%", bgcolor: PATH_COLORS.hop, color: "#fff", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700 }}>{hop.order}</Box>
         {!isLast && <Box sx={{ flex: 1, width: "2px", minHeight: 10, my: 0.25, bgcolor: "divider" }} />}
       </Stack>
       <Box sx={{ flex: 1, minWidth: 0, pb: isLast ? 0 : 1.25 }}>
-        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minHeight: 22, mb: 0.4 }}>
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", minHeight: 22, mb: 0.4 }}>
           <Typography variant="caption" sx={{ fontFamily: "monospace", cursor: "pointer" }} onClick={() => onSelectRef(`node:${hop.fromNode}`)}>{hop.fromNode}</Typography>
           <ArrowRightAltIcon sx={{ fontSize: 16 }} color="disabled" />
           <Typography variant="caption" sx={{ fontFamily: "monospace", cursor: "pointer" }} onClick={() => onSelectRef(`node:${hop.toNode}`)}>{hop.toNode}</Typography>

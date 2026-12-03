@@ -212,14 +212,14 @@ export function MonitoringScopeEditor({ sessionId, enabled, onChanged }: {
 
   return (
     <SetupSection title="Nodes" value={shown ? summary(shown) : ""} defaultExpanded>
-      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+      <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mb: 1.5 }}>
         {PRESETS.map((preset) => (
           <Tooltip key={preset.label} title={preset.tip}>
             <Chip size="small" variant="outlined" clickable label={preset.label} disabled={locked} onClick={() => edit(preset.set)} />
           </Tooltip>
         ))}
       </Stack>
-      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+      <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
         {universe.slice(0, CHIP_LIMIT).map((node) => (
           <Tooltip key={node.name} title={`${STATE_TEXT[node.state]} · ${[node.device, node.role, ...node.groups].filter(Boolean).join(" · ")}`}>
             <Chip

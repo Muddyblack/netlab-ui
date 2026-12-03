@@ -137,7 +137,7 @@ export function QuickOpenDialog({ open, onClose, sessionId, isLocked, labs, onOp
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { position: "fixed", top: "12vh", m: 0, maxHeight: "70vh" } }}>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { position: "fixed", top: "12vh", m: 0, maxHeight: "70vh" } } }}>
       <DialogContent sx={{ p: 0 }}>
         <TextField
           autoFocus
@@ -150,14 +150,14 @@ export function QuickOpenDialog({ open, onClose, sessionId, isLocked, labs, onOp
             if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((index) => Math.max(0, index - 1)); }
             if (event.key === "Enter") { event.preventDefault(); choose(filtered[activeIndex]); }
           }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>, endAdornment: <InputAdornment position="end"><Chip size="small" label="Ctrl P" variant="outlined" /></InputAdornment> }}
+          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>, endAdornment: <InputAdornment position="end"><Chip size="small" label="Ctrl P" variant="outlined" /></InputAdornment> } }}
           sx={{ "& .MuiOutlinedInput-notchedOutline": { border: 0 }, borderBottom: 1, borderColor: "divider" }}
         />
         <List dense disablePadding sx={{ overflow: "auto", maxHeight: "55vh", py: 0.5 }}>
           {filtered.map((item, index) => (
             <ListItemButton key={item.id} selected={index === activeIndex} onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(item)}>
               <ListItemIcon sx={{ minWidth: 34 }}>{quickItemIcon(item)}</ListItemIcon>
-              <ListItemText primary={item.label} secondary={item.detail} primaryTypographyProps={{ fontWeight: 600 }} />
+              <ListItemText primary={item.label} secondary={item.detail} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
               <Typography variant="caption" color="text.secondary">{item.kind}</Typography>
             </ListItemButton>
           ))}

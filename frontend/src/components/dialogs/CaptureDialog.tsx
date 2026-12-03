@@ -102,7 +102,7 @@ export function CaptureDialog() {
       <DialogContent>
         <Stack spacing={2.25} divider={<Divider flexItem />}>
           <Section title="Download a pcap file">
-            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
               <ToggleButtonGroup size="small" exclusive value={seconds} onChange={(_event, value: number | null) => {
                 if (!value) return;
                 setSeconds(value);
@@ -120,7 +120,7 @@ export function CaptureDialog() {
           </Section>
 
           <Section title="Live in your own Wireshark">
-            <Stack direction="row" spacing={1} alignItems="flex-start">
+            <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
               <Box component="code" sx={{ flex: 1, fontSize: "0.72rem", p: 1, borderRadius: 1, bgcolor: "action.hover", wordBreak: "break-all" }}>
                 {live}
               </Box>

@@ -96,7 +96,7 @@ export function SettingsDialog({
           sx={{ width: 42, height: 42 }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+          <Typography variant="h6" sx={{ lineHeight: 1.2, fontWeight: 700 }}>
             netlab-ui
           </Typography>
           <Typography variant="body2" color="text.secondary">

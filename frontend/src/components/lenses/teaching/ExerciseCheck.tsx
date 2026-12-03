@@ -39,13 +39,13 @@ export function ExerciseCheck({ sessionId, step, alreadyPassed, onPassed }: {
         </Typography>
       )}
       {step.checks.length > 0 && (
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Button size="small" variant="contained" startIcon={running ? <CircularProgress size={14} color="inherit" /> : <FactCheckOutlinedIcon />}
             disabled={running} onClick={() => void check()}>
             {running ? "Checking…" : "Check my work"}
           </Button>
           {(alreadyPassed || result?.passed) && (
-            <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: "success.main" }}>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "success.main" }}>
               <CheckCircleIcon fontSize="small" />
               <Typography variant="body2">Done</Typography>
             </Stack>
@@ -57,7 +57,7 @@ export function ExerciseCheck({ sessionId, step, alreadyPassed, onPassed }: {
         <Alert severity="warning" sx={{ mt: 1, textAlign: "left" }}>
           {result.tests.filter((test) => test.state !== "passed").map((test) => (
             <Box key={test.name} sx={{ mb: 0.5 }}>
-              <Typography variant="body2" fontWeight={600}>{test.name}: {test.state}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{test.name}: {test.state}</Typography>
               {test.evidence && (
                 <Typography component="pre" variant="caption" sx={{ m: 0, whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
                   {test.evidence.split("\n").filter((line) => !line.startsWith("[" + test.name)).slice(0, 4).join("\n")}

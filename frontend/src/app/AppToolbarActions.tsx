@@ -51,7 +51,7 @@ export function AppToolbarActions({
   const quickOpenShortcut = useQuickOpenShortcut();
 
   return (
-    <Stack direction="row" spacing={0.5} alignItems="center">
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
       <Tooltip title={`Quick open: labs, files, nodes and commands (${terminalShortcutLabel(quickOpenShortcut)})`} arrow>
         <IconButton
           size="small"

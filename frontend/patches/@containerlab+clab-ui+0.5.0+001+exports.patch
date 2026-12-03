@@ -1,0 +1,73 @@
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-GDWU5PPC.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-GDWU5PPC.js
+index a255da1..c8f0b1a 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-GDWU5PPC.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-GDWU5PPC.js
+@@ -162,6 +162,7 @@ function useCanvasIconInk(canvasColor) {
+ }
+ 
+ export {
++  ICON_INK,
+   BUILT_IN_ICON_LABELS,
+   generateEncodedSVG,
+   generateLiteSVG,
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-J6Y3KA3V.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-J6Y3KA3V.js
+index 5d1ec02..3736573 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-J6Y3KA3V.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-J6Y3KA3V.js
+@@ -8772,6 +8772,7 @@ var NodeEditorView = ({
+ };
+ 
+ export {
++  IconSelectorModal,
+   useDeploymentCommands,
+   usePanelVisibility,
+   useFooterControlsRef,
+diff --git a/node_modules/@containerlab/clab-ui/dist/index.d.ts b/node_modules/@containerlab/clab-ui/dist/index.d.ts
+index 05bc1df..66574d7 100644
+--- a/node_modules/@containerlab/clab-ui/dist/index.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/index.d.ts
+@@ -3,3 +3,14 @@ export { App, type AppLayoutOptions } from "./App";
+ export { subscribeToWebviewMessages } from "./messaging/webviewMessageBus";
+ export { log } from "./utils/logger";
+ export { useTopoViewerStore } from "./stores/topoViewerStore";
++export { useIsLocked, useTopoViewerActions } from "./stores/topoViewerStore";
++export { useEdges } from "./stores/graphStore";
++export declare const useNodes: () => import("@xyflow/react").Node[];
++export type { TabConfig } from "./components/ui/editor/EditorPanel";
++export type { TabProps as NodeEditorTabProps, NodeEditorData } from "./components/panels/node-editor/types";
++export { IconSelectorModal } from "./components/ui/IconSelectorModal";
++export type { NodeType } from "./icons/SvgGenerator";
++export { generateEncodedSVG, ICON_INK, BUILT_IN_ICON_LABELS } from "./icons/SvgGenerator";
++export { BUILTIN_ICONS, resolveBuiltInIcon } from "./core/types/icons";
++export { DEFAULT_ICON_COLOR } from "./core/types/graph";
++export { InputField, SelectField, type SelectOption, ColorField, DynamicList, KeyValueList, FilterableDropdown, type FilterableDropdownOption, IconPreview, PanelSection, PanelAddSection, PanelSectionHeader } from "./components/ui/form";
+diff --git a/node_modules/@containerlab/clab-ui/dist/index.js b/node_modules/@containerlab/clab-ui/dist/index.js
+index 95259ce..2c02f4f 100644
+--- a/node_modules/@containerlab/clab-ui/dist/index.js
++++ b/node_modules/@containerlab/clab-ui/dist/index.js
+@@ -23033,3 +23033,25 @@ export {
+   subscribeToWebviewMessages,
+   useTopoViewerStore
+ };
++
++// netlab-ui: re-exports the host extension surface (stores, form kit) used by netlab's editor tabs.
++export { useEdges } from "./chunks/chunk-UXQNEVFL.js";
++export { useIsLocked, useTopoViewerActions } from "./chunks/chunk-ITQWW543.js";
++export { IconSelectorModal } from "./chunks/chunk-J6Y3KA3V.js";
++export { generateEncodedSVG, ICON_INK, BUILT_IN_ICON_LABELS } from "./chunks/chunk-GDWU5PPC.js";
++export { DEFAULT_ICON_COLOR } from "./chunks/chunk-FEWHZXUD.js";
++export { BUILTIN_ICONS, resolveBuiltInIcon } from "./chunks/chunk-FEWHZXUD.js";
++export { InputField } from "./chunks/chunk-F7ZHSBTI.js";
++export {
++  SelectField,
++  ColorField,
++  DynamicList,
++  KeyValueList,
++  FilterableDropdown,
++  IconPreview,
++  PanelSection,
++  PanelAddSection,
++  PanelSectionHeader
++} from "./chunks/chunk-3BSOWGG2.js";
++import { useGraphStore as __netlabUseGraphStore } from "./chunks/chunk-UXQNEVFL.js";
++export const useNodes = () => __netlabUseGraphStore((state) => state.nodes);

@@ -62,12 +62,12 @@ export function CustomConfigPicker({ sessionId, device, selected, onAdd }: {
       {available.length > 0 && (
         <Box>
           <Typography variant="caption" color="text.secondary">Templates netlab finds — click to add</Typography>
-          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+          <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap", mt: 0.5 }}>
             {available.map((template) => {
               const fits = coversDevice(template, nodeDevice);
               const where = SOURCE_LABEL[template.source] ?? template.source;
               return (
-                <Stack key={template.name} direction="row" alignItems="center">
+                <Stack key={template.name} direction="row" sx={{ alignItems: "center" }}>
                   <Tooltip describeChild
                     title={`${template.path} (${where}) · variants: ${template.variants.join(", ")}${fits ? "" : ` — none for ${nodeDevice}`}`}>
                     <Chip size="small" variant="outlined" label={template.name} onClick={() => onAdd(template.name)}
@@ -84,7 +84,7 @@ export function CustomConfigPicker({ sessionId, device, selected, onAdd }: {
           </Stack>
         </Box>
       )}
-      <Stack direction="row" spacing={1} alignItems="flex-start">
+      <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
         <TextField size="small" label="New template" placeholder="e.g. ospf-tweaks" value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void create(); } }}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
@@ -32,7 +32,7 @@ function CheckCard({ check, onSelectRef }: { check: ReadinessCheck; onSelectRef:
   const nodeRefs = check.objectRefs.filter((ref) => ref.startsWith("node:"));
   return (
     <Paper variant="outlined" sx={{ p: 1.1, borderRadius: 2, borderLeft: `3px solid ${meta.color}` }}>
-      <Stack direction="row" spacing={1} alignItems="flex-start">
+      <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
         <Box sx={{ width: 26, height: 26, borderRadius: 1.5, display: "grid", placeItems: "center", flexShrink: 0, bgcolor: alpha(meta.color, 0.14), color: statusText(meta.color) }}>
           <Icon sx={{ fontSize: 18 }} />
         </Box>
@@ -50,7 +50,7 @@ function CheckCard({ check, onSelectRef }: { check: ReadinessCheck; onSelectRef:
           )}
           {check.hint && <Typography variant="caption" sx={{ color: statusText(meta.color), display: "block", mt: 0.6, fontWeight: 500 }}>{check.hint}</Typography>}
           {check.items.length === 0 && nodeRefs.length > 0 && (
-            <Stack direction="row" spacing={0.5} sx={{ mt: 0.6 }} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", mt: 0.6 }} useFlexGap>
               <NodeSetChips names={nodeRefs.map((ref) => ref.slice(5))} onSelect={(name) => onSelectRef(`node:${name}`)} />
             </Stack>
           )}
@@ -76,7 +76,7 @@ function ReadinessSummaryCard({ result, recheckButton }: { result: ReadinessResu
   const summaryParts = summaryPartsFor(result);
   return (
     <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, borderColor: alpha(status.color, 0.4), bgcolor: alpha(status.color, 0.08) }}>
-      <Stack direction="row" alignItems="center" spacing={1.25}>
+      <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
         <Box sx={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: alpha(status.color, 0.16), color: statusText(status.color) }}>
           <StatusIcon sx={{ fontSize: 20 }} />
         </Box>
@@ -113,7 +113,7 @@ export function ReadinessPanel({ result, loading, onRefresh, onSelectRef }: Read
       {result ? (
         <ReadinessSummaryCard result={result} recheckButton={recheckButton} />
       ) : (
-        <Stack direction="row" alignItems="center">
+        <Stack direction="row" sx={{ alignItems: "center" }}>
           <Box sx={{ flex: 1 }} />
           {recheckButton}
         </Stack>

@@ -4,9 +4,9 @@ import App from "./App";
 import { apiTokenRequired, installApiAuth } from "./api/endpoint";
 import { TokenRequired } from "./components/app/TokenRequired";
 import { applyResolvedThemeVars, readPersistedThemeMode, resolveThemeMode } from "./theme";
-import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
-import JsonWorker from "monaco-editor/language/json/json.worker.js?worker";
-import YamlWorker from "monaco-yaml/yaml.worker.js?worker";
+import EditorWorker from "@containerlab/clab-ui/monaco/editor-worker?worker";
+import JsonWorker from "@containerlab/clab-ui/monaco/json-worker?worker";
+import YamlWorker from "@containerlab/clab-ui/monaco/yaml-worker?worker";
 
 const monacoGlobal = globalThis as typeof globalThis & {
   MonacoEnvironment?: {

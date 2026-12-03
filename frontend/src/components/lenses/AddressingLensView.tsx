@@ -107,9 +107,9 @@ export function AddressingLensView({
               const hidden = hiddenAddressPools.includes(pool.id);
               return (
                 <Paper key={pool.id} variant="outlined" sx={{ p: 1, borderRadius: 2, opacity: hidden ? 0.55 : 1 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                    <Typography variant="body2" fontWeight={600} sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pool.name}</Typography>
-                    <Stack direction="row" alignItems="center" spacing={0.25} sx={{ flexShrink: 0 }}>
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pool.name}</Typography>
+                    <Stack direction="row" spacing={0.25} sx={{ alignItems: "center", flexShrink: 0 }}>
                       <Typography variant="caption" sx={{ fontWeight: tier.emphasize ? 700 : 600, color: tier.emphasize ? tier.bar : "text.secondary" }}>{pool.utilization}%</Typography>
                       <Tooltip title={hidden ? `Show ${pool.name} on canvas` : `Hide ${pool.name} from canvas`}>
                         <IconButton size="small" aria-label={hidden ? `Show ${pool.name}` : `Hide ${pool.name}`} onClick={() => toggleAddressPool(pool.id)} sx={{ p: 0.35 }}>

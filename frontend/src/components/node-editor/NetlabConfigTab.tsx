@@ -42,7 +42,7 @@ function ConfigPreviewFileSwitcher({ preview, selectedPreview, setActiveFile }: 
   setActiveFile: (path: string) => void;
 }) {
   return (
-    <Stack direction="row" spacing={0.75} alignItems="center">
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
       <FormControl size="small" sx={{ minWidth: 0, flex: 1 }}>
         <InputLabel id="config-preview-file-label">Generated file</InputLabel>
         <Select
@@ -77,7 +77,7 @@ function ConfigPreviewHeaderRow({ nodeName, sessionId, previewLoading, hasPrevie
   loadPreview: () => void;
 }) {
   return (
-    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+    <Stack direction="row" spacing={1} sx={{ alignItems: "center", justifyContent: "space-between" }}>
       <Typography variant="caption" color="text.secondary">
         Exact files produced by netlab create for {nodeName || "this node"}.
       </Typography>
@@ -135,7 +135,7 @@ function GeneratedConfigPreviewSection({ nodeName, sessionId, preview, previewLo
   loadPreview: () => void;
 }) {
   return (
-    <PanelSection title="Generated configuration preview" withTopDivider={false} bodySx={{ p: 1.5 }}>
+    <PanelSection title="Generated configuration preview" bodySx={{ p: 1.5 }}>
       <Stack spacing={1.25}>
         <ConfigPreviewHeaderRow nodeName={nodeName} sessionId={sessionId} previewLoading={previewLoading} hasPreview={Boolean(preview)} loadPreview={loadPreview} />
         <ConfigPreviewMessages previewError={previewError} preview={preview} />
@@ -223,7 +223,7 @@ export const NetlabConfigTab: React.FC<NodeEditorTabProps> = ({ data: rawData, o
       )}
 
       {/* Configuration Templates Section */}
-      <PanelAddSection title="Configuration Templates" onAdd={handleAddConfig} withTopDivider={Boolean(!data.isCustomTemplate)}>
+      <PanelAddSection title="Configuration Templates" onAdd={handleAddConfig}>
         <DynamicList
           items={configList}
           onChange={handleConfigsChange}

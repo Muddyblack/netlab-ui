@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, Typography, useTheme } from "@mui/material";
 import { api, type DocsDocument } from "../../api/client";
 import { DocumentationActionButtons } from "../DocumentationActionButtons";
 import { MarkdownDocumentDialog } from "../LazyMarkdownDocumentDialog";
@@ -24,6 +24,8 @@ import {
   type NodeEditorTabProps,
   type NodeType,
   generateEncodedSVG,
+  resolveBuiltInIcon,
+  ICON_INK,
   DEFAULT_ICON_COLOR
 } from "@containerlab/clab-ui";
 import { blurTrigger } from "../../utils/focus";
@@ -68,21 +70,10 @@ const NODE_DIRECTION_OPTIONS = [
   { value: "up", label: "Rotate text 270deg", icon: <RotateLeftIcon fontSize="small" /> }
 ];
 
-const BUILTIN_NODE_TYPES = new Set([
-  "pe", "dcgw", "leaf", "switch", "bridge", "spine", "super-spine", "server", "pon", "controller", "rgw", "ue", "cloud", "client"
-]);
-
-function isNodeType(icon: string): icon is NodeType {
-  return BUILTIN_NODE_TYPES.has(icon);
-}
-
-function getIconSrc(icon: string, color: string): string {
-  const nodeType: NodeType = isNodeType(icon) ? icon : "pe";
-  try {
-    return generateEncodedSVG(nodeType, color);
-  } catch {
-    return generateEncodedSVG("pe", color);
-  }
+function getIconSrc(icon: string, color: string, dark: boolean): string {
+  const ink = dark ? ICON_INK.dark : ICON_INK.light;
+  const nodeType: NodeType = resolveBuiltInIcon(icon) ?? "router";
+  return generateEncodedSVG(nodeType, color, ink);
 }
 
 // Shared with the device cache: fetched once, reused by every editor instance.
@@ -90,7 +81,7 @@ let _platformDocsCache: DocsDocument | null = null;
 
 function IdentitySection({ data, onChange }: { data: NetlabNodeEditorData; onChange: NetlabOnChange }) {
   return (
-    <PanelSection title="Identity" withTopDivider={false}>
+    <PanelSection title="Identity">
       {data.isCustomTemplate ? (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
           <InputField
@@ -192,13 +183,14 @@ function VisualCanvasSettingsSection({ data, onChange, iconName, iconColor, icon
   setIsIconModalOpen: (open: boolean) => void;
   handleLabelBackgroundColorChange: (color: string) => void;
 }) {
+  const theme = useTheme();
   return (
     <PanelSection title="Visual Canvas Settings">
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <Box sx={{ flexShrink: 0 }}>
             <IconPreview
-              src={getIconSrc(iconName, iconColor)}
+              src={getIconSrc(iconName, iconColor, theme.palette.mode === "dark")}
               alt={iconName}
               size={48}
               cornerRadius={iconCornerRadius}

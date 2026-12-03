@@ -13,10 +13,10 @@ function WebPageTargetSetting() {
   const target = useWebPageTarget();
   return (
     <Box>
-      <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+      <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
         Open Dashboards In
       </Typography>
-      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
         Where the Grafana dashboards from Monitoring open. A netlab tab keeps them next to the lab; a browser tab gives
         them the whole window.
       </Typography>
@@ -53,16 +53,16 @@ function ShortcutSetting({ title, description, store }: { title: string; descrip
   const isDefault = shortcut === store.defaultShortcut;
   return (
     <Box>
-      <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+      <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
         {title}
       </Typography>
-      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
         {description}
       </Typography>
       <Card variant="outlined" sx={{ p: 2 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <Box>
-            <Typography variant="subtitle2" fontWeight={600}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               {listening ? "Press the key to use (Esc cancels)…" : terminalShortcutLabel(shortcut)}
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -109,10 +109,10 @@ function ThemeOptionCard({
       }}
     >
       <CardActionArea onClick={active ? undefined : onSelect} sx={{ p: 2 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           <Box sx={{ color: active ? "primary.main" : "text.secondary" }}>{icon}</Box>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="subtitle2" fontWeight={600}>{title}</Typography>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{title}</Typography>
             <Typography variant="caption" color="text.secondary">{description}</Typography>
           </Box>
           {active && <Chip size="small" color="primary" label="Active" />}
@@ -144,10 +144,10 @@ export function SettingsGeneralTab({
   return (
     <Stack spacing={3.5}>
       <Box>
-        <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
           Appearance Theme
         </Typography>
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
           Choose your preferred color scheme for netlab GUI.
         </Typography>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1.5, sm: 2 }}>
@@ -191,20 +191,20 @@ export function SettingsGeneralTab({
       <Divider />
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
           System Notifications
         </Typography>
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
           Receive desktop notifications when background netlab create, up, or destroy commands complete.
         </Typography>
         <Card variant="outlined" sx={{ p: 2 }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
-            <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center", justifyContent: "space-between" }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
               <Box sx={{ color: notificationsEnabled ? "warning.main" : "text.secondary" }}>
                 {notificationsEnabled ? <NotificationsActiveIcon /> : <NotificationsOffIcon />}
               </Box>
               <Box>
-                <Typography variant="subtitle2" fontWeight={600}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                   Desktop Notifications
                 </Typography>
                 <Typography variant="caption" color="text.secondary">

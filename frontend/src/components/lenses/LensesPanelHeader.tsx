@@ -58,7 +58,7 @@ export function LensesPanelHeader({
   const lensBadges = computeLensBadges(bundle);
   return (
     <Box sx={{ flexShrink: 0 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Netlab Lenses</Typography>
           {bundle && (

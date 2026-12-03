@@ -76,7 +76,7 @@ export function LinkActionsList({ selectedNodeCount, onSelect }: LinkActionsList
               <Icon sx={{ fontSize: 17 }} />
             </Avatar>
             <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Stack direction="row" alignItems="center" spacing={0.75}>
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
                 <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{action.title}</Typography>
                 {selectionHint && (
                   <Typography

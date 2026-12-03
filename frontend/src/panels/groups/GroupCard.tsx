@@ -1,6 +1,6 @@
 import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Chip, Divider, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import DevicesIcon from "@mui/icons-material/Devices";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";

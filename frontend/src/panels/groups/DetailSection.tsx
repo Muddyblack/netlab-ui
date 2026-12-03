@@ -52,7 +52,7 @@ export function DetailSection({
 }) {
   return (
     <Box>
-      <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 0.75 }}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", mb: 0.75 }}>
         <Box sx={{ display: "flex", color: "text.secondary", "& > svg": { fontSize: 15 } }}>{icon}</Box>
         <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.2, textTransform: "uppercase", color: "text.secondary" }}>
           {title}

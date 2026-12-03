@@ -135,7 +135,7 @@ export function GroupEditorDialog({
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pb: 1 }}>
-        <Stack direction="row" spacing={1.25} alignItems="center">
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
           <Avatar sx={{ width: 36, height: 36, bgcolor: "primary.main" }}><AccountTreeIcon fontSize="small" /></Avatar>
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.15 }}>{editing ? `Edit ${original.name}` : "Create a group"}</Typography>
@@ -159,7 +159,7 @@ export function GroupEditorDialog({
         />
 
         <Box>
-          <Stack direction="row" alignItems="center" sx={{ mb: 0.75 }}>
+          <Stack direction="row" sx={{ alignItems: "center", mb: 0.75 }}>
             <Typography variant="subtitle2" sx={{ flex: 1 }}>Members{draft.members.length ? ` · ${draft.members.length}` : ""}</Typography>
             <Button size="small" variant="text" disabled={selectedNodes.length === 0} onClick={() => setDraft((current) => ({ ...current, members: [...selectedNodes] }))}>
               Canvas selection{selectedNodes.length ? ` (${selectedNodes.length})` : ""}
@@ -183,16 +183,19 @@ export function GroupEditorDialog({
                 <ListItemText primary={option.name} secondary={option.kind === "Nested group" ? "Includes all members of this group" : undefined} />
               </li>
             )}
-            renderTags={(value, getTagProps) => value.map((option, index) => (
+            renderValue={(value, getItemProps) => value.map((option, index) => {
+              const { key: _key, ...tagProps } = getItemProps({ index });
+              return (
               <Chip
-                {...getTagProps({ index })}
+                {...tagProps}
                 key={option.name}
                 size="small"
                 variant={option.kind === "Nested group" ? "outlined" : "filled"}
                 icon={option.kind === "Nested group" ? <AccountTreeIcon /> : undefined}
                 label={option.name}
               />
-            ))}
+              );
+            })}
             renderInput={(params) => <TextField {...params} placeholder={draft.members.length ? "Add more…" : "Choose nodes or groups…"} />}
           />
         </Box>

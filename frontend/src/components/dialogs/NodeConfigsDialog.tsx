@@ -52,7 +52,7 @@ export function NodeConfigsDialog() {
           <List key={group} dense subheader={<ListSubheader disableSticky sx={{ lineHeight: "28px" }}>{group}</ListSubheader>}>
             {result?.files.filter((file) => file.group === group).map((file) => (
               <ListItemButton key={file.path} onClick={() => { if (openLabFile(file.path)) close(); }}>
-                <ListItemText primary={file.name} primaryTypographyProps={{ fontFamily: "monospace" }} />
+                <ListItemText primary={file.name} slotProps={{ primary: { sx: { fontFamily: "monospace" } } }} />
                 <Typography variant="caption" color="text.secondary">{sizeLabel(file.size)}</Typography>
               </ListItemButton>
             ))}
