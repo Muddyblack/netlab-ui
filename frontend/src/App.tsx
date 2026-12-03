@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Box, GlobalStyles } from "@mui/material";
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
@@ -6,12 +7,18 @@ import "@fontsource/roboto/700.css";
 import "@containerlab/clab-ui/styles/global.css";
 import "highlight.js/styles/github-dark.css";
 
-import type { OpenWebTab } from "./lifecycle/types";
+import type { OpenTab, OpenWebTab } from "./lifecycle/types";
 import { LabHints } from "./components/LabHints";
 import { AppTheme } from "./AppTheme";
 import { StartupGate } from "./components/StartupGate";
 import { AppToolbarActions } from "./app/AppToolbarActions";
 import { AppCanvasArea } from "./components/app/AppCanvasArea";
+import { AppHeader } from "./components/app/AppHeader";
+import { ExplorerSidebar } from "./components/app/ExplorerSidebar";
+import { documentContent } from "./components/app/AppDocumentContent";
+import { LabTabsBar } from "./components/LabTabsBar";
+import { AttractorEmptyState } from "./components/AttractorEmptyState";
+import { TransformIndicator } from "./components/TransformIndicator";
 import { AppSidebarPortals } from "./components/app/AppSidebarPortals";
 import { AppCanvasOverlays } from "./components/app/AppCanvasOverlays";
 import { AppDialogs } from "./components/app/AppDialogs";
@@ -19,9 +26,9 @@ import { AppSecondaryDialogs } from "./components/app/AppSecondaryDialogs";
 import { useAppController } from "./app/useAppController";
 
 /**
- * Phone-sized screens (below MUI's `sm`). Most dialogs and tab bars here and in clab-ui are sized for a desktop, so
+ * Phone-sized screens (below MUI's `sm`). Most dialogs and tab rows here and in clab-ui are sized for a desktop, so
  * instead of patching each one: dialogs use nearly the whole screen, and a row of tabs that does not fit scrolls
- * sideways rather than being cut off.
+ * sideways rather than being cut off. Only generic MUI classes: clab-ui's own layout is composed through its slots.
  */
 const PHONE_STYLES = {
   "@media (max-width: 599.95px)": {
@@ -30,35 +37,6 @@ const PHONE_STYLES = {
       width: "calc(100% - 16px) !important",
       maxWidth: "none !important",
       maxHeight: "calc(100% - 16px) !important"
-    },
-    // clab-ui's panel toggles are 20px wide: too small for a finger.
-    "[data-testid='panel-toggle-btn']": { width: "32px !important", height: "64px !important" },
-    // The side panel is 500px wide (its minimum) and its handle sits 500px from the edge: on a 390px phone the
-    // first tabs and the close handle were off-screen, so the panel could be neither scrolled to its start nor
-    // closed. Fill the screen less the handle's 32px instead, and keep the handle on-screen next to it.
-    "[data-testid='context-panel'] .MuiDrawer-paper": { width: "calc(100% - 32px) !important" },
-    "*:has(> .MuiDrawer-anchorRight[data-testid='context-panel']) > *:has(> [data-testid='panel-toggle-btn'][aria-label='Close panel'])":
-      { right: "calc(100% - 32px) !important" },
-    "*:has(> .MuiDrawer-anchorLeft[data-testid='context-panel']) > *:has(> [data-testid='panel-toggle-btn'][aria-label='Close panel'])":
-      { left: "calc(100% - 32px) !important" },
-    // The lab toolbar has ~20 buttons (800px). Keep what a phone is for (deploy, lock, fit, find node, settings)
-    // and drop editing and desktop-only ones, so it fits a 390px screen without cut-off icons.
-    [[
-      "navbar-lab-settings", "navbar-undo", "navbar-redo", "navbar-bulk-link", "navbar-split-view", "navbar-layout",
-      "navbar-link-labels", "navbar-capture", "navbar-shortcuts", "navbar-shortcut-display"
-    ].map((id) => `[data-testid='topoviewer-app'] > .MuiAppBar-root [data-testid='${id}']`).join(", ") +
-      ", [data-testid='topoviewer-app'] > .MuiAppBar-root .MuiDivider-root" +
-      ", [data-testid='topoviewer-app'] > .MuiAppBar-root [aria-label*='AI agents']" +
-      ", [data-testid='topoviewer-app'] > .MuiAppBar-root [aria-label*='system notifications']" +
-      // Quick open is the Ctrl+P search; on a phone the explorer's filter does that, and its magnifier sat next to
-      // find-node's identical one.
-      ", [data-testid='topoviewer-app'] > .MuiAppBar-root [aria-label='Quick open']"]: { display: "none !important" },
-    // Whatever still does not fit (a long lab name) scrolls sideways instead of pushing settings off-screen.
-    "[data-testid='topoviewer-app'] > .MuiAppBar-root .MuiToolbar-root": {
-      overflowX: "auto",
-      overflowY: "hidden",
-      scrollbarWidth: "none",
-      "&::-webkit-scrollbar": { display: "none" }
     },
     ".MuiTabs-scroller": { overflowX: "auto !important", scrollbarWidth: "none" },
     ".MuiTabs-scroller::-webkit-scrollbar": { display: "none" }
@@ -78,6 +56,11 @@ const TOUCH_STYLES = {
     ".explorer-node-actions-trigger": { width: "28px !important", height: "28px !important" }
   }
 } as const;
+
+function tabPath(tab: OpenTab): string | undefined {
+  if (tab.kind === "topology") return tab.topologyRef?.yamlPath;
+  return tab.kind === "file" ? tab.path : tab.url;
+}
 
 export default function App() {
   const c = useAppController();
@@ -100,8 +83,50 @@ export default function App() {
         if (c.assistantStatus === "connecting") c.retryAssistant(); // do not wait for the next scheduled try
         c.setAssistantOpen((open) => !open);
       }}
+      themeMode={c.themeMode}
+      onToggleTheme={() => c.handleThemeChange(c.themeMode === "dark" ? "light" : "dark")}
+      compact={c.isPhone}
     />
   );
+
+  // The shell, composed through clab-ui's layout slots: explorer on the left, one header row (explorer toggle,
+  // document tabs, global actions), the active file/web tab in place of the canvas, and the start page when nothing
+  // is open.
+  const header = (
+    <AppHeader
+      explorerOpen={c.isLeftSidebarOpen}
+      onToggleExplorer={c.handleToggleLeftSidebar}
+      tabs={
+        <LabTabsBar
+          activeTabId={c.activeTabId}
+          tabs={c.openTabs.map((t) => ({ id: t.id, title: t.title, subtitle: t.subtitle, path: tabPath(t), dirty: t.kind === "file" ? t.content !== t.originalContent : false, externalUrl: t.kind === "web" ? t.url : undefined }))}
+          onActivate={(id) => void c.handleActivateLabTab(id)}
+          onClose={(id) => void c.handleCloseLab(id)}
+        />
+      }
+      actions={toolbarActions}
+    />
+  );
+  const slots = {
+    sidebar: <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
+    header,
+    content: documentContent({
+      activeFileTab: c.activeFileTab,
+      activeWebTab: c.activeWebTab,
+      themeMode: c.themeMode,
+      onChange: c.handleFileTabChange,
+      onClose: (id) => void c.handleCloseLab(id),
+      onSave: (id) => void c.handleFileTabSave(id),
+      onReload: c.handleFileTabReload
+    }),
+    emptyState: !c.sessionId && !c.activeFileTab && !c.activeWebTab ? (
+      <AttractorEmptyState
+        labs={c.labFiles}
+        onOpenLab={(topologyRef) => void c.handleOpenLab(topologyRef)}
+        onCreateWithAi={c.assistantStatus === "ready" ? c.openNewLabWithAi : undefined}
+      />
+    ) : undefined
+  };
 
   return (
     <AppTheme>
@@ -119,34 +144,37 @@ export default function App() {
             color: "text.primary",
             overflow: "hidden",
             position: "relative",
-            '& [data-testid="navbar-about"], & [aria-label*="About"], & [title*="About"], & [aria-label*="about"]': {
-              display: "none !important",
-            },
-            ...(!c.sessionId ? {
-              // clab-ui keeps its topology toolbar mounted (disabled) without
-              // an active session. Hide those lab-only controls in the empty
-              // workspace while retaining global workspace/theme/About actions.
-              '& [data-testid="navbar-deploy"], & [data-testid="navbar-deploy-menu"], & [data-testid="navbar-lock"], & [data-testid="navbar-lab-settings"], & [data-testid="navbar-undo"], & [data-testid="navbar-redo"], & [data-testid="navbar-bulk-link"], & [data-testid="navbar-fit-viewport"], & [data-testid="navbar-split-view"], & [data-testid="navbar-layout"], & [data-testid="navbar-find-node"], & [data-testid="navbar-link-labels"], & [data-testid="navbar-capture"], & [data-testid="navbar-shortcuts"], & [data-testid="navbar-shortcut-display"]': {
-                display: "none",
-              },
-              '& [data-testid="topoviewer-app"] > .MuiAppBar-root .MuiDivider-root': {
-                display: "none",
-              },
-            } : {}),
           }}
         >
           <AppCanvasArea
             runtime={c.runtime}
             appRuntime={c.appRuntime}
             sessionId={c.sessionId}
-            transformRunning={c.transformRunning}
-            activeFileTab={c.activeFileTab ?? c.activeWebTab}
-            portalContainer={c.portalContainer}
-            labFiles={c.labFiles}
-            handleOpenLab={c.handleOpenLab}
-            onCreateWithAi={c.assistantStatus === "ready" ? c.openNewLabWithAi : undefined}
-            navbarPortalContainer={c.navbarPortalContainer}
-            toolbarActions={toolbarActions}
+            slots={slots}
+            overlays={(container) => (
+              <>
+                {c.sessionId && container && createPortal(<TransformIndicator active={c.transformRunning} />, container)}
+                <AppCanvasOverlays
+                  portalContainer={container}
+                  activeFileTab={c.activeFileTab}
+                  activeWebTab={c.activeWebTab}
+                  webTabs={c.openTabs.filter((t): t is OpenWebTab => t.kind === "web")}
+                  themeMode={c.themeMode}
+                  sessionId={c.sessionId}
+                  validationIssues={c.validationIssues}
+                  setValidationIssues={c.setValidationIssues}
+                  deploymentProgress={c.deploymentProgress}
+                  activeTabId={c.activeTabId}
+                  refreshCanvas={c.refreshCanvas}
+                  addToast={c.addToast}
+                  handleOpenLab={c.handleOpenLab}
+                  netlabLenses={c.netlabLenses}
+                  sessionDock={c.sessionDock}
+                  openShell={c.openShell}
+                  handleSessionPopOut={c.handleSessionPopOut}
+                />
+              </>
+            )}
           />
 
           <AppSidebarPortals
@@ -154,39 +182,6 @@ export default function App() {
             netlabLinksPaletteContainer={c.netlabLinksPaletteContainer}
             refreshCanvas={c.refreshCanvas}
             addToast={c.addToast}
-            leftSidebarToggleContainer={c.leftSidebarToggleContainer}
-            isLeftSidebarOpen={c.isLeftSidebarOpen}
-            isPhone={c.isPhone}
-            handleToggleLeftSidebar={c.handleToggleLeftSidebar}
-            tabBarContainer={c.tabBarContainer}
-            openTabs={c.openTabs}
-            activeTabId={c.activeTabId}
-            handleActivateLabTab={c.handleActivateLabTab}
-            handleCloseLab={c.handleCloseLab}
-          />
-
-          <AppCanvasOverlays
-            portalContainer={c.portalContainer}
-            activeFileTab={c.activeFileTab}
-            activeWebTab={c.activeWebTab}
-            webTabs={c.openTabs.filter((t): t is OpenWebTab => t.kind === "web")}
-            themeMode={c.themeMode}
-            handleFileTabChange={c.handleFileTabChange}
-            handleCloseLab={c.handleCloseLab}
-            handleFileTabSave={c.handleFileTabSave}
-            handleFileTabReload={c.handleFileTabReload}
-            sessionId={c.sessionId}
-            validationIssues={c.validationIssues}
-            setValidationIssues={c.setValidationIssues}
-            deploymentProgress={c.deploymentProgress}
-            activeTabId={c.activeTabId}
-            refreshCanvas={c.refreshCanvas}
-            addToast={c.addToast}
-            handleOpenLab={c.handleOpenLab}
-            netlabLenses={c.netlabLenses}
-            sessionDock={c.sessionDock}
-            openShell={c.openShell}
-            handleSessionPopOut={c.handleSessionPopOut}
           />
 
           <LabHints

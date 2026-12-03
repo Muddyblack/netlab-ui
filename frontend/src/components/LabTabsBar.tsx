@@ -1,4 +1,7 @@
 import React from "react";
+import { Box, IconButton, Tooltip } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 export interface LabTabsBarTab {
   id: string;
@@ -17,15 +20,12 @@ export interface LabTabsBarProps {
   onClose: (tabId: string) => void;
 }
 
-const BASE_BORDER_COLOR = "var(--vscode-panel-border, rgba(128, 128, 128, 0.35))";
-const ACTIVE_BG = "var(--vscode-tab-activeBackground, #1e1e1e)";
-const ACTIVE_FG = "var(--vscode-tab-activeForeground, #ffffff)";
-const INACTIVE_BG = "var(--vscode-tab-inactiveBackground, #2d2d2d)";
-const INACTIVE_FG = "var(--vscode-tab-inactiveForeground, rgba(255, 255, 255, 0.72))";
-const HOVER_BG = "var(--vscode-tab-hoverBackground, #2a2d2e)";
-const ACTIVE_BORDER = "var(--vscode-charts-orange, #f59e0b)";
-const TAB_BAR_HEIGHT = 45;
+const TAB_ICON_SX = { width: 20, height: 20, p: 0, color: "inherit", flexShrink: 0 } as const;
 
+/**
+ * Document tabs for the shell header. Styled from the MUI theme (which clab-ui maps onto its --vscode-* tokens), so
+ * it follows light, dark and custom themes: the active tab takes the editor background, like the document below it.
+ */
 export function LabTabsBar({
   activeTabId,
   tabs,
@@ -37,31 +37,31 @@ export function LabTabsBar({
   }
 
   return (
-    <div
+    <Box
       role="tablist"
       aria-label="Open lab tabs"
       data-testid="lab-tabs"
-      style={{
+      sx={{
         display: "flex",
         alignItems: "stretch",
-        width: "100%",
-        height: TAB_BAR_HEIGHT,
-        boxSizing: "border-box",
-        borderBottom: `1px solid ${BASE_BORDER_COLOR}`,
+        minWidth: 0,
+        height: "100%",
         overflowX: "auto",
         overflowY: "hidden",
-        backgroundColor: INACTIVE_BG
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" }
       }}
     >
       {tabs.map((tab) => {
         const active = tab.id === activeTabId;
         return (
-          <div
+          <Box
             key={tab.id}
             role="tab"
             tabIndex={active ? 0 : -1}
             aria-selected={active}
             data-testid={`lab-tab-${tab.id}`}
+            title={tab.path ?? tab.title}
             onClick={() => onActivate(tab.id)}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
@@ -75,36 +75,52 @@ export function LabTabsBar({
                 onClose(tab.id);
               }
             }}
-            style={{
+            sx={{
               position: "relative",
               display: "flex",
               alignItems: "center",
-              gap: 8,
-              minWidth: 150,
-              maxWidth: 300,
-              padding: "0 10px",
-              borderRight: `1px solid ${BASE_BORDER_COLOR}`,
-              borderTop: active ? `2px solid ${ACTIVE_BORDER}` : "2px solid transparent",
-              backgroundColor: active ? ACTIVE_BG : INACTIVE_BG,
-              color: active ? ACTIVE_FG : INACTIVE_FG,
+              gap: 0.75,
+              minWidth: { xs: 110, sm: 140 },
+              maxWidth: 260,
+              pl: 1.5,
+              pr: 0.75,
+              borderRight: 1,
+              borderColor: "divider",
+              bgcolor: active ? "background.default" : "transparent",
+              color: active ? "text.primary" : "text.secondary",
               cursor: "pointer",
               userSelect: "none",
-              flexShrink: 0
-            }}
-            title={tab.path ?? tab.title}
-            onMouseEnter={(event) => {
-              if (!active) {
-                event.currentTarget.style.backgroundColor = HOVER_BG;
-              }
-            }}
-            onMouseLeave={(event) => {
-              if (!active) {
-                event.currentTarget.style.backgroundColor = INACTIVE_BG;
-              }
+              flexShrink: 0,
+              // The active tab opens into the document below: its accent sits on top, and it hides the header's
+              // bottom border underneath it.
+              "&::before": active ? {
+                content: '""',
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                height: "2px",
+                bgcolor: "primary.main"
+              } : undefined,
+              "&::after": active ? {
+                content: '""',
+                position: "absolute",
+                bottom: "-1px",
+                left: 0,
+                right: 0,
+                // "1px", not 1: in sx a bare 1 on height means 100%.
+                height: "1px",
+                bgcolor: "background.default"
+              } : undefined,
+              "&:hover": active ? undefined : { bgcolor: "action.hover", color: "text.primary" },
+              "& .lab-tab-close": { opacity: active ? 1 : 0 },
+              "&:hover .lab-tab-close, & .lab-tab-close:focus-visible": { opacity: 1 },
+              "@media (hover: none)": { "& .lab-tab-close": { opacity: 1 } }
             }}
           >
-            <span
-              style={{
+            <Box
+              component="span"
+              sx={{
                 fontSize: 12,
                 fontWeight: active ? 600 : 500,
                 overflow: "hidden",
@@ -114,85 +130,57 @@ export function LabTabsBar({
               }}
             >
               {tab.title}
-              {tab.dirty ? " *" : ""}
-            </span>
+              {tab.dirty ? " ●" : ""}
+            </Box>
             {tab.subtitle ? (
-              <span
-                style={{
+              <Box
+                component="span"
+                sx={{
                   fontSize: 10,
                   lineHeight: "14px",
-                  padding: "0 4px",
-                  borderRadius: 4,
-                  border: `1px solid ${BASE_BORDER_COLOR}`,
-                  opacity: 0.85,
+                  px: 0.5,
+                  borderRadius: 0.5,
+                  border: 1,
+                  borderColor: "divider",
+                  color: "text.secondary",
                   whiteSpace: "nowrap"
                 }}
               >
                 {tab.subtitle}
-              </span>
+              </Box>
             ) : null}
             {tab.externalUrl ? (
-              <button
-                type="button"
-                aria-label={`Open ${tab.title} in a browser tab`}
-                title="Open in a browser tab"
-                data-testid={`lab-tab-external-${tab.id}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  window.open(tab.externalUrl, "_blank", "noopener,noreferrer");
-                }}
-                style={{
-                  width: 18,
-                  height: 18,
-                  border: "none",
-                  borderRadius: 4,
-                  padding: 0,
-                  color: active ? ACTIVE_FG : INACTIVE_FG,
-                  backgroundColor: "transparent",
-                  cursor: "pointer",
-                  flexShrink: 0
-                }}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.backgroundColor = HOVER_BG;
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.backgroundColor = "transparent";
-                }}
-              >
-                ↗
-              </button>
+              <Tooltip title="Open in a browser tab">
+                <IconButton
+                  size="small"
+                  aria-label={`Open ${tab.title} in a browser tab`}
+                  data-testid={`lab-tab-external-${tab.id}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    window.open(tab.externalUrl, "_blank", "noopener,noreferrer");
+                  }}
+                  sx={TAB_ICON_SX}
+                >
+                  <OpenInNewIcon sx={{ fontSize: 14 }} />
+                </IconButton>
+              </Tooltip>
             ) : null}
-            <button
-              type="button"
+            <IconButton
+              size="small"
+              className="lab-tab-close"
               aria-label={`Close ${tab.title}`}
               data-testid={`lab-tab-close-${tab.id}`}
               onClick={(event) => {
                 event.stopPropagation();
                 onClose(tab.id);
               }}
-              style={{
-                width: 18,
-                height: 18,
-                border: "none",
-                borderRadius: 4,
-                padding: 0,
-                color: active ? ACTIVE_FG : INACTIVE_FG,
-                backgroundColor: "transparent",
-                cursor: "pointer",
-                flexShrink: 0
-              }}
-              onMouseEnter={(event) => {
-                event.currentTarget.style.backgroundColor = HOVER_BG;
-              }}
-              onMouseLeave={(event) => {
-                event.currentTarget.style.backgroundColor = "transparent";
-              }}
+              sx={TAB_ICON_SX}
             >
-              x
-            </button>
-          </div>
+              <CloseIcon sx={{ fontSize: 14 }} />
+            </IconButton>
+          </Box>
         );
       })}
-    </div>
+    </Box>
   );
 }

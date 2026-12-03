@@ -1,5 +1,7 @@
 import { Suspense, lazy } from "react";
 import { createPortal } from "react-dom";
+import { Box } from "@mui/material";
+import { SESSION_DOCK_LAYER_Z } from "./layers";
 import { DEMO_MODE, type OpenFileTab, type OpenWebTab, type RuntimeSnackbarState } from "../../lifecycle/types";
 import type { TopologyRef } from "../../hooks/useTabManager";
 import type { ValidationIssue } from "../../hooks/useLabLifecycle";
@@ -14,22 +16,16 @@ import type { UnitInfo } from "../../panels/units-dock/types";
 import { LabToolDialogs } from "../dialogs/LabToolDialogs";
 import { CanvasLabOverlays } from "./CanvasLabOverlays";
 
-const FileEditorTabPanel = lazy(() =>
-  import("../FileEditorTabPanel").then((m) => ({ default: m.FileEditorTabPanel }))
-);
 const WebTabPanel = lazy(() => import("../WebTabPanel").then((m) => ({ default: m.WebTabPanel })));
 const SessionDock = lazy(() => import("../../terminal/SessionDock").then((m) => ({ default: m.SessionDock })));
 
 interface AppCanvasOverlaysProps {
-  portalContainer: Element | null;
+  /** clab-ui's editor region (see useCanvasOverlayContainer). */
+  portalContainer: HTMLElement | null;
   activeFileTab: OpenFileTab | null;
   activeWebTab: OpenWebTab | null;
   webTabs: OpenWebTab[];
   themeMode: AppThemeMode;
-  handleFileTabChange: (tabId: string, content: string) => void;
-  handleCloseLab: (id: string) => Promise<void>;
-  handleFileTabSave: (id: string) => Promise<void>;
-  handleFileTabReload: (tabId: string) => void;
   sessionId: string | null;
   validationIssues: ValidationIssue[];
   setValidationIssues: (issues: ValidationIssue[]) => void;
@@ -50,10 +46,6 @@ export function AppCanvasOverlays({
   activeWebTab,
   webTabs,
   themeMode,
-  handleFileTabChange,
-  handleCloseLab,
-  handleFileTabSave,
-  handleFileTabReload,
   sessionId,
   validationIssues,
   setValidationIssues,
@@ -70,13 +62,6 @@ export function AppCanvasOverlays({
   return (
     <>
       {!DEMO_MODE && <LabToolDialogs />}
-      {portalContainer && activeFileTab && createPortal(
-        <Suspense fallback={null}>
-          <FileEditorTabPanel tab={activeFileTab} themeMode={themeMode} onChange={handleFileTabChange} onClose={(id) => void handleCloseLab(id)} onSave={(id) => void handleFileTabSave(id)} onReload={handleFileTabReload} />
-        </Suspense>,
-        portalContainer
-      )}
-
       {/* Web tabs stay mounted while hidden so Grafana keeps its state. */}
       {portalContainer && webTabs.length > 0 && createPortal(
         <Suspense fallback={null}>
@@ -111,10 +96,10 @@ export function AppCanvasOverlays({
               )
             }
           />
-          <CanvasLabOverlays container={portalContainer as HTMLElement} sessionId={sessionId} onToast={addToast} onRefresh={refreshCanvas} />
+          <CanvasLabOverlays container={portalContainer} sessionId={sessionId} onToast={addToast} onRefresh={refreshCanvas} />
           <NetlabLenses
             sessionId={sessionId}
-            container={portalContainer as HTMLElement}
+            container={portalContainer}
             state={netlabLenses}
             themeMode={themeMode}
             onToast={addToast}
@@ -135,13 +120,14 @@ export function AppCanvasOverlays({
 }
 
 /* Session dock lives in the canvas overlay container but renders for file tabs too (VS Code-style panel over the
-   editor) so shells and log streams survive tab switches. */
+   editor) so shells and log streams survive tab switches: its layer sits above documents and the canvas toolbar. */
 function SessionDockOverlay({ portalContainer, sessionId, sessionDock, openShell, handleSessionPopOut }: Pick<
   AppCanvasOverlaysProps,
   "portalContainer" | "sessionId" | "sessionDock" | "openShell" | "handleSessionPopOut"
 >) {
   if (!portalContainer || !sessionId || DEMO_MODE || sessionDock.tabs.length === 0) return null;
   return createPortal(
+    <Box sx={{ position: "absolute", inset: 0, zIndex: SESSION_DOCK_LAYER_Z, pointerEvents: "none" }}>
     <Suspense fallback={null}>
       <SessionDock
         sessionId={sessionId}
@@ -156,7 +142,8 @@ function SessionDockOverlay({ portalContainer, sessionId, sessionDock, openShell
         onNewTerminal={sessionDock.openTerminal}
         onPopOut={handleSessionPopOut}
       />
-    </Suspense>,
+    </Suspense>
+    </Box>,
     portalContainer
   );
 }
