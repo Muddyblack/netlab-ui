@@ -74,3 +74,12 @@ exports, so each upgrade is a version bump.
 1. Decide: minimal compile-fix first, or go straight to the new shell.
 2. Ask upstream (srl-labs/containerlab-app) to export the form kit and stores.
 3. Re-author patches in the order above; `npx patch-package @containerlab/clab-ui --append <name>`.
+
+## Themes (clab-ui 0.5 appearance system)
+
+clab-ui 0.5 ships 18 theme presets plus custom/imported themes, stored under the `clab-standalone-*` localStorage
+keys. `frontend/src/theme.ts` now reads and paints that appearance (`applyStandaloneAppearance`) instead of a bare
+light/dark flag, and Settings → General embeds clab-ui's `AppearanceSettingsContent` (exported by patch 003).
+Our own `--netlab-ui-on-*` / status-shade variables are still applied per light/dark mode on top of the theme.
+Known limit: `index.html` pins the orange accent (`--vscode-button-background` etc. with `!important`), so a
+theme's own accent colour does not reach buttons; that is deliberate netlab branding.
