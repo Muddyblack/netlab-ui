@@ -3,7 +3,7 @@
 import React from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Card, Chip, Divider, Link, Stack, Typography } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { alpha } from "@mui/material/styles";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -69,7 +69,7 @@ function VersionRow({
     }
     const statusColor = statusHex(chipColor);
     return (
-        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+        <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 2 }}>
             <Typography variant="body2" color={TEXT_SECONDARY}>{label}</Typography>
             <Chip
                 size="small"
@@ -99,8 +99,8 @@ function ComponentsCategoryGroup({ category, components }: { category: NetlabCom
     if (items.length === 0) return null;
     return (
         <Box sx={{ mb: 1 }}>
-            <Typography variant="caption" color={TEXT_SECONDARY} fontWeight={600}>{CATEGORY_LABELS[category]}</Typography>
-            <Stack direction="row" gap={0.5} flexWrap="wrap" sx={{ mt: 0.5 }}>
+            <Typography variant="caption" color={TEXT_SECONDARY} sx={{ fontWeight: 600 }}>{CATEGORY_LABELS[category]}</Typography>
+            <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap", mt: 0.5 }}>
                 {items.map((item) => (
                     <Chip
                         key={`${category}:${item.name}`}
@@ -130,9 +130,9 @@ function ComponentsAccordion({
             <Divider />
             <Accordion disableGutters elevation={0} sx={{ bgcolor: "transparent", "&::before": { display: "none" } }}>
                 <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0, minHeight: 34, "& .MuiAccordionSummary-content": { my: 0.5 } }}>
-                    <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
                         {hasProblem ? <ErrorOutlineIcon color="error" fontSize="small" /> : <CheckCircleIcon color="success" fontSize="small" />}
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {hasProblem ? "Environment needs attention" : "Core dependencies healthy"}
                         </Typography>
                         {missingAnsible.length > 0 && <Chip size="small" color="warning" variant="outlined" label="Ansible missing" />}
@@ -303,7 +303,7 @@ export const NetlabAboutModal: React.FC<{ isOpen: boolean; onClose: () => void; 
 export const NetlabAboutContent: React.FC = () => (
     <Stack spacing={2.5}>
         <Box>
-            <Typography variant="subtitle2" fontWeight={650} gutterBottom>Documentation</Typography>
+            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>Documentation</Typography>
             <RepoCard
                 name="Netlab Docs"
                 description="Official netlab documentation"
@@ -321,7 +321,7 @@ export const NetlabAboutContent: React.FC = () => (
         <Divider />
 
         <Box>
-            <Typography variant="subtitle2" fontWeight={650} gutterBottom>Team</Typography>
+            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>Team</Typography>
             <AuthorCard
                 avatarUrl="https://github.com/ipspace.png"
                 name="ipSpace / Ivan Pepelnjak"
@@ -343,7 +343,7 @@ export const NetlabAboutContent: React.FC = () => (
         <Divider />
 
         <Box>
-            <Typography variant="subtitle2" fontWeight={650} gutterBottom>Acknowledgements</Typography>
+            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>Acknowledgements</Typography>
             <RepoCard
                 name="SRL Labs / Nokia"
                 description="Open-source TopoViewer and clab-ui foundation"
@@ -360,7 +360,7 @@ export const NetlabAboutContent: React.FC = () => (
         <Divider />
 
         <Box>
-            <Typography variant="subtitle2" fontWeight={650} gutterBottom>Source Code</Typography>
+            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>Source Code</Typography>
             <RepoCard
                 name="netlab"
                 description="Source code"

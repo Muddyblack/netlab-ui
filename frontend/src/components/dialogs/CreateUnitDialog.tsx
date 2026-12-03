@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import AutoAwesomeMotionIcon from "@mui/icons-material/AutoAwesomeMotion";
 
 import { useNodes, useEdges } from "@containerlab/clab-ui";
@@ -141,7 +141,7 @@ export function CreateUnitDialog({ open, onClose, sessionId, existingUnits, onSa
       onClose={saving ? undefined : onClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{ sx: { borderRadius: 2, overflow: "hidden" } }}
+      slotProps={{ paper: { sx: { borderRadius: 2, overflow: "hidden" } } }}
     >
       <DialogTitle sx={{ px: 3, py: 2.25, borderBottom: 1, borderColor: "divider" }}>
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
@@ -189,7 +189,7 @@ export function CreateUnitDialog({ open, onClose, sessionId, existingUnits, onSa
             autoFocus
             required
             helperText={nameCollision ? `A unit named "${trimmed}" exists — it will be overwritten.` : " "}
-            FormHelperTextProps={{ sx: { color: nameCollision ? "warning.main" : "text.secondary" } }}
+            slotProps={{ formHelperText: { sx: { color: nameCollision ? "warning.main" : "text.secondary" } } }}
           />
 
           {packaging ? (

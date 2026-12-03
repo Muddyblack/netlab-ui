@@ -52,7 +52,7 @@ function DeploymentLogTitle({ log, loading, copied, onReload, onCopy, asText }: 
   const exitLabel = exitLabelFor(log);
   const exitColor = exitColorFor(log);
   return (
-    <Stack direction="row" alignItems="center" spacing={1}>
+    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
           Last run output{log?.action ? ` · netlab ${log.action}` : ""}
@@ -90,7 +90,7 @@ function LogSectionFilter({ log, sections, section, setSection }: {
 }) {
   if (sections.length <= 1) return null;
   return (
-    <Stack direction="row" gap={0.75} flexWrap="wrap" aria-label="Log section filter">
+    <Stack direction="row" aria-label="Log section filter" sx={{ gap: 0.75, flexWrap: "wrap" }}>
       <Chip size="small" label={`All · ${log.lines.length}`} color={section === null ? "primary" : "default"} variant={section === null ? "filled" : "outlined"} onClick={() => setSection(null)} />
       {sections.map((name) => {
         const count = log.lines.filter((entry) => entry.section === name).length;

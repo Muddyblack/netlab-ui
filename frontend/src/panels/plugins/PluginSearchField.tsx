@@ -23,7 +23,7 @@ export function PluginSearchField({ value, onChange }: PluginSearchFieldProps) {
           "& fieldset": { borderColor: "divider" },
         }
       }}
-      InputProps={{
+      slotProps={{ input: {
         startAdornment: (
           <InputAdornment position="start">
             <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
@@ -41,7 +41,7 @@ export function PluginSearchField({ value, onChange }: PluginSearchFieldProps) {
             </IconButton>
           </InputAdornment>
         ) : null
-      }}
+      } }}
     />
   );
 }

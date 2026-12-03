@@ -17,7 +17,7 @@ interface BridgeTypePickerProps {
  * it is a setting, not something to place. */
 export function BridgeTypePicker({ bridgeType, saving, onChange }: BridgeTypePickerProps) {
   return (
-    <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>LANs use</Typography>
       <ToggleButtonGroup
         exclusive

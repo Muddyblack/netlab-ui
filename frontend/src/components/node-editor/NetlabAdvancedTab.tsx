@@ -54,7 +54,7 @@ export const NetlabAdvancedTab: React.FC<NodeEditorTabProps> = ({ data: rawData,
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
       {/* Resource Limits Section */}
-      <PanelSection title="Resource Limits" withTopDivider={false} bodySx={{ p: 2 }}>
+      <PanelSection title="Resource Limits" bodySx={{ p: 2 }}>
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.5 }}>
           <InputField
             id="node-cpu"

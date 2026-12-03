@@ -43,7 +43,7 @@ export function PhysicalLensView({ selectedNode, selectedRef, setSelectedRef, de
   }
   return (
     <Stack spacing={1}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
         <Typography variant="body2">Selected {shortRef(selectedRef!)}</Typography>
         <Button size="small" onClick={() => setSelectedRef(null)}>Clear</Button>
       </Stack>
@@ -61,7 +61,7 @@ export function SelectedSegmentSummary({ segment }: { segment: Segment }) {
       <Divider />
       <Typography variant="overline" color="text.secondary">Selected segment</Typography>
       <Typography variant="body2">{segment.nodeIds.join(" ↔ ")}</Typography>
-      <Stack direction="row" gap={0.5} flexWrap="wrap">{Object.entries(segment.prefixes).map(([key, value]) => <Chip key={key} size="small" label={`${key} ${value}`} />)}</Stack>
+      <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap" }}>{Object.entries(segment.prefixes).map(([key, value]) => <Chip key={key} size="small" label={`${key} ${value}`} />)}</Stack>
       <Chip size="small" variant="outlined" label={`${segment.assignmentOrigin} assignment`} />
     </Stack>
   );

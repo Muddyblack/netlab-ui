@@ -21,7 +21,7 @@ export function CanvasDeploymentProgress({ progress }: { progress: DeploymentPro
   const finished = entries.filter(([, state]) => ["ready", "stopped", "failed"].includes(state)).length;
   return (
     <Paper elevation={6} sx={{ position: "absolute", zIndex: 12, top: 12, right: 12, width: 280, maxHeight: "50%", overflow: "auto", p: 1.25, border: 1, borderColor: "divider" }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>netlab {progress.action}</Typography>
         <Typography variant="caption" color="text.secondary">{finished}/{entries.length}</Typography>
       </Stack>

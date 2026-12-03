@@ -1,6 +1,6 @@
 import { Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
+import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutlined";
 import TonalityIcon from "@mui/icons-material/Tonality";
 
 import { PROVIDER_CAPABILITIES, PROVIDER_NAMES, type ProviderId, type Support } from "../netlabProviders";

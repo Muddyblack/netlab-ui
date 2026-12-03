@@ -6,7 +6,7 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
         # Preserve third-party patch context and generated SVG artwork.
-        exclude: '(^frontend/patches/|\.svg$)'
+        exclude: '(^frontend/patches[^/]*/|\.svg$)'
       - id: check-merge-conflict
         args: [--assume-in-merge]
       - id: check-yaml

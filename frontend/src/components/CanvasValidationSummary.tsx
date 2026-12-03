@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { Box, Chip, Collapse, IconButton, Paper, Stack, Typography } from "@mui/material";
 
@@ -39,7 +39,7 @@ export function CanvasValidationSummary({ issues, onClose }: { issues: Validatio
           overflow: "hidden"
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.25, py: 0.8 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", px: 1.25, py: 0.8 }}>
           {errors ? <ErrorOutlineIcon color="error" /> : <WarningAmberIcon color="warning" />}
           <Typography variant="body2" sx={{ fontWeight: 700, flex: 1 }}>netlab validation found {issues.length} {issues.length === 1 ? "issue" : "issues"}</Typography>
           {errors > 0 && <Chip size="small" color="error" label={`${errors} error${errors === 1 ? "" : "s"}`} />}

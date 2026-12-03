@@ -17,6 +17,9 @@ function withFixes(outer: Theme): Theme {
   }
   const alert = outer.components?.MuiAlert;
   const overrides = (alert?.styleOverrides ?? {}) as Record<string, object | undefined>;
+  const root = (overrides.root ?? {}) as Record<string, object | undefined>;
+  const standardWarning = "&.MuiAlert-standard.MuiAlert-colorWarning";
+  const filledWarning = "&.MuiAlert-filled.MuiAlert-colorWarning";
   const readable = { color: "var(--vscode-foreground)" };
   return {
     ...outer,
@@ -27,8 +30,12 @@ function withFixes(outer: Theme): Theme {
         ...alert,
         styleOverrides: {
           ...overrides,
-          standardWarning: { ...overrides.standardWarning, ...readable },
-          filledWarning: { ...overrides.filledWarning, ...readable },
+          // MUI 9 dropped the combined standardWarning/filledWarning keys; target the same state via root selectors.
+          root: {
+            ...root,
+            [standardWarning]: { ...root[standardWarning], ...readable },
+            [filledWarning]: { ...root[filledWarning], ...readable },
+          },
         },
       },
     },

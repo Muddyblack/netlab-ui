@@ -56,7 +56,7 @@ export function DockHeader({
             "& .MuiOutlinedInput-input": { py: 0.5 }
           }
         }}
-        InputProps={{
+        slotProps={{ input: {
           startAdornment: (
             <InputAdornment position="start">
               <SearchIcon sx={{ fontSize: 16, color: "text.secondary" }} />
@@ -69,7 +69,7 @@ export function DockHeader({
               </IconButton>
             </InputAdornment>
           ) : null
-        }}
+        } }}
       />
       <Button
         variant="contained"

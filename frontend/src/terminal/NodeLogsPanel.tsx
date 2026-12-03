@@ -49,9 +49,9 @@ export function NodeLogsPanel({ node, sessionId }: { node: string; sessionId: st
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
-      <Stack direction="row" alignItems="center" spacing={0.75} sx={{ px: 1.25, py: 0.75, borderBottom: 1, borderColor: "divider" }}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", px: 1.25, py: 0.75, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="subtitle2" sx={{ fontFamily: "monospace", mr: 0.5 }}>{node} logs</Typography>
-        <TextField size="small" placeholder="Filter logs…" value={filter} onChange={(event) => setFilter(event.target.value)} sx={{ flex: 1 }} InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17 }} /></InputAdornment> }} />
+        <TextField size="small" placeholder="Filter logs…" value={filter} onChange={(event) => setFilter(event.target.value)} sx={{ flex: 1 }} slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17 }} /></InputAdornment> } }} />
         <Chip size="small" clickable label="stdout" color={showStdout ? "primary" : "default"} variant={showStdout ? "filled" : "outlined"} onClick={() => setShowStdout((value) => !value)} />
         <Chip size="small" clickable label="stderr" color={showStderr ? "error" : "default"} variant={showStderr ? "filled" : "outlined"} onClick={() => setShowStderr((value) => !value)} />
         <Tooltip title={paused ? "Resume stream" : "Pause display"}><IconButton size="small" onClick={() => setPaused((value) => !value)}>{paused ? <PlayArrowIcon /> : <PauseIcon />}</IconButton></Tooltip>

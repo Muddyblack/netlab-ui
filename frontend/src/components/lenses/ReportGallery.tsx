@@ -238,7 +238,7 @@ export function ReportGallery({ open, sessionId, onClose, onSelectObjects, theme
       slotProps={{ paper: { "aria-label": "Reports", sx: { pointerEvents: "auto", m: 1.5, mt: 8, width: "min(680px, 52vw)", maxWidth: "none", height: "auto", maxHeight: "none", flex: "0 0 auto", boxShadow: 8 } } }}
     >
       <Stack spacing={1.5} sx={{ p: 2, height: "100%", minHeight: 0 }}>
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Autocomplete
             size="small"
             fullWidth
@@ -263,7 +263,7 @@ export function ReportGallery({ open, sessionId, onClose, onSelectObjects, theme
               </li>
             )}
             renderInput={(params) => (
-              <TextField {...params} placeholder="Find a report" slotProps={{ input: { ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }} />
+              <TextField {...params} placeholder="Find a report" slotProps={{ input: { ...params.slotProps.input, startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }} />
             )}
           />
           <Tooltip title="Refresh report">
@@ -272,11 +272,11 @@ export function ReportGallery({ open, sessionId, onClose, onSelectObjects, theme
           <IconButton size="small" onClick={onClose} aria-label="Close reports"><CloseIcon fontSize="small" /></IconButton>
         </Stack>
 
-        {loading && <Stack alignItems="center" justifyContent="center" sx={{ py: 6 }}><CircularProgress size={28} /></Stack>}
+        {loading && <Stack sx={{ alignItems: "center", justifyContent: "center", py: 6 }}><CircularProgress size={28} /></Stack>}
 
         {!loading && result && (
           <>
-            <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start", justifyContent: "space-between" }}>
               <Box sx={{ minWidth: 0 }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.3 }}>{result.report.name}</Typography>
                 {result.report.description && result.report.description !== result.report.name && (
@@ -286,7 +286,7 @@ export function ReportGallery({ open, sessionId, onClose, onSelectObjects, theme
               <ExportMenu result={result} sessionId={sessionId} />
             </Stack>
             {result.tables.length > 0 && (
-              <Stack direction="row" alignItems="center" spacing={1.5}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
                 <TextField size="small" placeholder="Filter rows" value={rowFilter} onChange={(event) => setRowFilter(event.target.value)}
                   slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
                   sx={{ width: 200 }} />

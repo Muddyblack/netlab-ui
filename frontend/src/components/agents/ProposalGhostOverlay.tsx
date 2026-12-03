@@ -185,7 +185,7 @@ function ProposalChip({ proposal, onApplied }: { proposal: AssistantProposal; on
   const { working, error, resolve } = useResolveProposal(proposal, onApplied);
   return (
     <Paper elevation={4} sx={{ pointerEvents: "auto", px: 1.25, py: 0.75, maxWidth: 420, border: 1, borderColor: ADD }}>
-      <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap">
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
         <Chip size="small" label="Proposed" sx={{ bgcolor: ADD, color: "#fff", fontWeight: 600 }} />
         <Typography variant="body2" sx={{ fontWeight: 600 }}>{proposal.summary || "Proposed change"}</Typography>
         <Typography variant="caption" color="text.secondary">{changeCounts(proposal)}</Typography>

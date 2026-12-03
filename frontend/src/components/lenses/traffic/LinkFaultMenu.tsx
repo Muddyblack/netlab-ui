@@ -114,8 +114,7 @@ function CustomImpairmentDialog({ open, name, onClose, onApply }: {
               value={values[key] ?? ""}
               onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
               error={Boolean(values[key]) && !/^\d+(\.\d+)?$/.test(values[key].trim())}
-              inputProps={{ inputMode: "decimal" }}
-              InputProps={{ endAdornment: <InputAdornment position="end">{unit}</InputAdornment> }}
+              slotProps={{ htmlInput: { inputMode: "decimal" }, input: { endAdornment: <InputAdornment position="end">{unit}</InputAdornment> } }}
             />
           ))}
         </Stack>

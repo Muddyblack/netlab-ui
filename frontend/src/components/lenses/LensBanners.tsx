@@ -1,6 +1,6 @@
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
@@ -35,7 +35,7 @@ export function LensWarnings({ warnings, noun, emptyText, onSelectRef }: {
   const [open, setOpen] = useState(warnings.length <= 4);
   if (!warnings.length) {
     return (
-      <Stack direction="row" spacing={0.5} alignItems="center">
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
         <CheckCircleOutlinedIcon sx={{ fontSize: 15 }} color="success" />
         <Typography variant="caption" color="success.main">{emptyText}</Typography>
       </Stack>

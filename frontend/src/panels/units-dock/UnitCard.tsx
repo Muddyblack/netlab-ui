@@ -13,7 +13,7 @@ import type { UnitInfo } from "./types";
 function VersionBadges({ version, outdatedCount }: { version: number | undefined; outdatedCount: number }) {
   if (!outdatedCount && !((version ?? 1) > 1)) return null;
   return (
-    <Stack direction="row" spacing={0.5} justifyContent="center" sx={{ mt: -0.25 }}>
+    <Stack direction="row" spacing={0.5} sx={{ justifyContent: "center", mt: -0.25 }}>
       {(version ?? 1) > 1 && (
         <Chip size="small" variant="outlined" label={`v${version}`} sx={{ height: 16, "& .MuiChip-label": { px: 0.6, fontSize: "0.62rem" } }} />
       )}

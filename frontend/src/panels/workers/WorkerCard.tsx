@@ -106,7 +106,7 @@ export function WorkerCard({
               label="Weight"
               type="number"
               defaultValue={worker.weight}
-              inputProps={{ min: 1 }}
+              slotProps={{ htmlInput: { min: 1 } }}
               onBlur={(e) => {
                 const v = Math.max(1, Number(e.target.value) || 1);
                 if (v !== worker.weight) onPatch(index, { weight: v });
@@ -123,8 +123,11 @@ export function WorkerCard({
           options={groupOptions}
           value={worker.groups ?? []}
           onChange={(_, value) => onPatch(index, { groups: value as string[] })}
-          renderTags={(value, getTagProps) =>
-            value.map((option, i) => <Chip size="small" label={option} {...getTagProps({ index: i })} key={option} />)
+          renderValue={(value, getItemProps) =>
+            value.map((option, i) => {
+              const { key: _key, ...tagProps } = getItemProps({ index: i });
+              return <Chip size="small" label={option} {...tagProps} key={option} />;
+            })
           }
           renderInput={(params) => <TextField {...params} label="Groups on this worker" placeholder="add group" />}
         />
@@ -136,8 +139,11 @@ export function WorkerCard({
           options={memberOptions}
           value={worker.members ?? []}
           onChange={(_, value) => onPatch(index, { members: value as string[] })}
-          renderTags={(value, getTagProps) =>
-            value.map((option, i) => <Chip size="small" label={option} {...getTagProps({ index: i })} key={option} />)
+          renderValue={(value, getItemProps) =>
+            value.map((option, i) => {
+              const { key: _key, ...tagProps } = getItemProps({ index: i });
+              return <Chip size="small" label={option} {...tagProps} key={option} />;
+            })
           }
           renderInput={(params) => <TextField {...params} label="Individual nodes" placeholder="add node" />}
         />

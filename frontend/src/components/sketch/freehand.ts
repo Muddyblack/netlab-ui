@@ -30,7 +30,7 @@ interface FreehandApi {
   persist: (client: unknown) => Promise<void>;
 }
 
-/** Added to clab-ui by patches/@containerlab+clab-ui+*+freehand-annotation.patch; absent if that patch did not apply. */
+/** Added to clab-ui by the netlab-host-extensions clab-ui patch; absent if that patch did not apply. */
 export const freehandApi = (clabUi as unknown as { freehand?: FreehandApi }).freehand;
 
 type CanvasNode = ReturnType<typeof clabUi.useNodes>[number];

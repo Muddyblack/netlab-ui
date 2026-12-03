@@ -16,10 +16,10 @@ export function RunningLabInstanceCard({ instance, running, onAction }: RunningL
   const forceCleanupAllowed = instance.directoryExists || (instance.providers.length === 1 && instance.providers[0] === "clab");
   return (
     <Box sx={{ border: 1, borderColor: "divider", borderRadius: 1.5, p: 2 }}>
-      <Stack direction="row" spacing={1} alignItems="flex-start">
+      <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography variant="subtitle1" fontWeight={700}>{instance.name}</Typography>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{instance.name}</Typography>
             <Chip size="small" label={`id: ${instance.id}`} variant="outlined" />
             {instance.providers.map((provider) => <Chip key={provider} size="small" label={provider} />)}
           </Stack>
@@ -44,7 +44,7 @@ export function RunningLabInstanceCard({ instance, running, onAction }: RunningL
         </Alert>
       )}
       <Divider sx={{ my: 1.5 }} />
-      <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
         <Button
           size="small"
           variant="outlined"

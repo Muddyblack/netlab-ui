@@ -258,19 +258,16 @@ function AgentHint({ harnesses, hovered, connect, runningTotal, runningHovered, 
     <Stack
       direction="row"
       spacing={1.25}
-      alignItems="center"
       role="status"
       aria-live="polite"
-      sx={{
-        minHeight: 68,
+      sx={{ alignItems: "center", minHeight: 68,
         px: 1.25,
         py: 0.75,
         border: 1,
         borderRadius: 1.5,
         borderColor: angry ? "error.main" : "divider",
         bgcolor: angry ? (theme) => `${theme.palette.error.main}1a` : "action.hover",
-        transition: "border-color 120ms ease, background-color 120ms ease",
-      }}
+        transition: "border-color 120ms ease, background-color 120ms ease", }}
     >
       <NetlabMascot size={44} state={mood} showCaption={false} />
       <Box sx={{ minWidth: 0 }}>
@@ -337,7 +334,7 @@ function StartAgent({ capabilities, onStartAgent }: {
           label={<Typography variant="body2">Start without permission prompts</Typography>}
         />
       </Tooltip>
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <Typography variant="body2">Show the terminal</Typography>
         <ToggleButtonGroup
           size="small"
@@ -389,7 +386,7 @@ function ConnectTool({ mcp, harnesses }: { mcp: McpInfo; harnesses: Harness[] })
           <Typography variant="caption" color="text.secondary">
             For an agent you run yourself, in another terminal or your editor.
           </Typography>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Select size="small" value={snippet.id} onChange={(event) => setClient(event.target.value)} sx={{ minWidth: 150, fontSize: "0.85rem" }}>
               {snippets.map((item) => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}
             </Select>
@@ -424,7 +421,7 @@ function AgentInPanel({ agentId, sessionId, harnesses, onApplied, onStartAgent, 
   const installed = harnesses.filter((item) => item.available);
   return (
     <Stack sx={{ height: "100%", minHeight: 0 }}>
-      <Stack direction="row" spacing={0.75} alignItems="center" sx={{ p: 0.75, flexShrink: 0, overflowX: "auto", borderBottom: 1, borderColor: "divider" }}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", p: 0.75, flexShrink: 0, overflowX: "auto", borderBottom: 1, borderColor: "divider" }}>
         <Tooltip title="All agents">
           <IconButton size="small" aria-label="Back to all agents" onClick={() => focusAgent(null)}>
             <ArrowBackIcon fontSize="small" />

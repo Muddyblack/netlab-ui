@@ -58,7 +58,7 @@ function StageTimeline({ deployment, onShowLog }: { deployment: DeploymentOvervi
   const failed = deployment.stage === "failed";
   const activeIndex = failed ? Math.max(0, stages.length - 2) : Math.max(0, stages.indexOf(deployment.stage));
   return (
-    <Stack direction="row" alignItems="flex-start" sx={{ mt: 1.25 }}>
+    <Stack direction="row" sx={{ alignItems: "flex-start", mt: 1.25 }}>
       {stages.map((stage, index) => {
         const complete = deployment.done && !failed ? true : index < activeIndex;
         const active = !deployment.done && index === activeIndex;
@@ -67,14 +67,14 @@ function StageTimeline({ deployment, onShowLog }: { deployment: DeploymentOvervi
         if (active || (failed && index === activeIndex)) color = meta.color;
         if (complete) color = STATE_META.ready.color;
         return (
-          <Stack key={stage} direction="row" alignItems="flex-start" sx={{ flex: index === stages.length - 1 ? "0 0 auto" : 1, minWidth: 0 }}>
+          <Stack key={stage} direction="row" sx={{ alignItems: "flex-start", flex: index === stages.length - 1 ? "0 0 auto" : 1, minWidth: 0 }}>
             <Tooltip title={`View ${meta.label.toLowerCase()} log`}>
               <ButtonBase
                 onClick={() => onShowLog(stage)}
                 aria-label={`View ${meta.label} log`}
                 sx={{ minWidth: 38, borderRadius: 1, py: 0.25, mx: -0.25, "&:hover": { bgcolor: alpha(color, 0.1) } }}
               >
-                <Stack alignItems="center" spacing={0.4}>
+                <Stack spacing={0.4} sx={{ alignItems: "center" }}>
                   <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: color, boxShadow: active ? `0 0 0 4px ${alpha(color, 0.18)}` : "none" }} />
                   <Typography variant="caption" sx={{ color: statusText(color), fontSize: "0.64rem", textAlign: "center", lineHeight: 1.15, whiteSpace: "nowrap" }}>{meta.label}</Typography>
                 </Stack>
@@ -94,7 +94,7 @@ function NodeInspector({ detail }: { detail: DeploymentNodeDetail }) {
   const events = detail.events.slice(-12).reverse();
   return (
     <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, borderLeft: `3px solid ${meta.color}` }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Typography variant="subtitle2" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{detail.node}</Typography>
         <Chip size="small" variant="outlined" label={meta.label} sx={{ color: statusText(meta.color), borderColor: alpha(meta.color, 0.6), bgcolor: alpha(meta.color, 0.08) }} />
       </Stack>
@@ -106,7 +106,7 @@ function NodeInspector({ detail }: { detail: DeploymentNodeDetail }) {
       )}
       {detail.lastError && <Alert severity="error" sx={{ mt: 1, py: 0.25, "& .MuiAlert-message": { overflowWrap: "anywhere" } }}>{detail.lastError}</Alert>}
       {recap.length > 0 && (
-        <Stack direction="row" gap={0.5} flexWrap="wrap" sx={{ mt: 1 }}>
+        <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap", mt: 1 }}>
           {recap.map(([name, value]) => (
             <Chip
               key={name}
@@ -127,12 +127,12 @@ function NodeInspector({ detail }: { detail: DeploymentNodeDetail }) {
               const eventColor = event.status === "failed" || event.status === "fatal" || event.status === "unreachable" ? statusText(STATE_META.failed.color) : "text.secondary";
               return (
                 <Box key={event.sequence} sx={{ px: 0.8, py: 0.55, borderRadius: 1, bgcolor: "action.hover", minWidth: 0 }}>
-                  <Stack direction="row" justifyContent="space-between" spacing={1}>
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between" }}>
                     <Typography variant="caption" sx={{ color: eventColor, fontWeight: 600 }}>{event.status}</Typography>
                     <Typography variant="caption" color="text.disabled">#{event.sequence}</Typography>
                   </Stack>
-                  {event.task && <Typography variant="caption" display="block" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{event.task}</Typography>}
-                  {event.message && <Typography variant="caption" color="text.secondary" display="block" sx={{ overflowWrap: "anywhere" }}>{event.message}</Typography>}
+                  {event.task && <Typography variant="caption" sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{event.task}</Typography>}
+                  {event.message && <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>{event.message}</Typography>}
                 </Box>
               );
             })}
@@ -203,7 +203,7 @@ function DeploymentStatusHeader({ deployment, loading, onRefresh, onRerun, onSho
   const statusLabel = statusLabelFor(deployment);
   return (
     <Paper variant="outlined" sx={{ p: 1.25, borderRadius: 2, borderColor: alpha(statusColor, 0.45), bgcolor: alpha(statusColor, 0.07) }}>
-      <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
         <StatusIcon sx={{ color: statusText(statusColor), fontSize: 21 }} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{deployment.action ? `netlab ${deployment.action}` : "Deployment"}</Typography>
@@ -226,7 +226,7 @@ function DeploymentStatusHeader({ deployment, loading, onRefresh, onRerun, onSho
 
 function DeploymentSummaryChips({ summaryEntries }: { summaryEntries: [string, number][] }) {
   return (
-    <Stack direction="row" gap={0.5} flexWrap="wrap">
+    <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap" }}>
       {summaryEntries.map(([state, count]) => {
         const meta = STATE_META[state];
         return <Chip key={state} size="small" label={`${meta?.label ?? state} ${count}`} sx={{ color: statusText(meta?.color ?? "#64748b"), borderColor: alpha(meta?.color ?? "#64748b", 0.55), bgcolor: alpha(meta?.color ?? "#64748b", 0.08) }} variant="outlined" />;
@@ -240,7 +240,7 @@ function FailedNodesCard({ failedNodes, onSelectNode }: { failedNodes: string[];
   return (
     <Paper variant="outlined" sx={{ p: 1.1, borderRadius: 2 }}>
       <Typography variant="overline" sx={{ color: statusText(STATE_META.failed.color) }}>Failed nodes · {failedNodes.length}</Typography>
-      <Stack direction="row" gap={0.5} flexWrap="wrap" sx={{ mt: 0.5 }}>
+      <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap", mt: 0.5 }}>
         <NodeSetChips names={shownFailedNodes} onSelect={onSelectNode} sx={{ color: statusText(STATE_META.failed.color), borderColor: alpha(STATE_META.failed.color, 0.5) }} />
         {failedNodes.length > shownFailedNodes.length && <Chip size="small" label={`+${failedNodes.length - shownFailedNodes.length} more`} />}
       </Stack>

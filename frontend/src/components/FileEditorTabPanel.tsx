@@ -32,7 +32,6 @@ const ERROR_BG = "var(--vscode-inputValidation-errorBackground, rgba(127, 29, 29
 const ERROR_BORDER = "var(--vscode-inputValidation-errorBorder, #be1100)";
 const WARN_BG = "var(--vscode-inputValidation-warningBackground, rgba(120, 90, 10, 0.35))";
 const WARN_BORDER = "var(--vscode-inputValidation-warningBorder, #b89500)";
-const TAB_BAR_OFFSET = 45;
 
 const LANGUAGE_PATTERNS: Array<[RegExp, string]> = [
   [/\.(ya?ml)$/, "yaml"],
@@ -156,7 +155,7 @@ export function FileEditorTabPanel({
       data-testid="file-editor-tab-panel"
       style={{
         position: "absolute",
-        top: TAB_BAR_OFFSET,
+        top: 0,
         left: 0,
         right: 0,
         bottom: 0,

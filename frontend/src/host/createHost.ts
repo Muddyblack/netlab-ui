@@ -8,7 +8,6 @@ import { postLinkCommand } from "../api/linkCommands";
 import { requestCapture } from "./captureStore";
 import { parseIconListResponse, parseIconNamesResponse, parseTemplatesFile, selectFile, selectIconFile, type CustomIconListItem } from "./iconHelpers";
 import { createImagesHost } from "./imagesHost";
-import { openNodeConfigsDialog } from "./nodeConfigsStore";
 import { runningLabMatches } from "./runningMatch";
 import type { RunningLabsStatus } from "../hooks/useAppData";
 
@@ -465,12 +464,14 @@ export function createApiClabUiHost(options?: {
       }
     },
 
-    openNodeConfigs(nodeName: string) {
-      if (currentSessionId) openNodeConfigsDialog({ sessionId: currentSessionId, node: nodeName });
-    },
-
     captureInterface(nodeName: string, interfaceName: string) {
       openCapture(nodeName, interfaceName);
+    },
+    captureInterfaces(nodeName: string, interfaceNames: string[]) {
+      for (const interfaceName of interfaceNames) openCapture(nodeName, interfaceName);
+    },
+    captureTargets(targets: { nodeName: string; interfaceName: string }[]) {
+      for (const target of targets) openCapture(target.nodeName, target.interfaceName);
     },
     setLinkImpairment(nodeName: string, interfaceName: string, data: unknown) {
       if (!currentSessionId) return;

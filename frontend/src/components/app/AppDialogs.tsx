@@ -22,7 +22,6 @@ interface AppDialogsProps {
   settingsTab: SettingsTab;
   setSettingsTab: (tab: SettingsTab) => void;
   themeMode: AppThemeMode;
-  handleThemeChange: (mode: AppThemeMode) => void;
   notificationsSupported: boolean;
   notificationsEnabled: boolean;
   notificationPermission: NotificationPermission | "unavailable";
@@ -69,7 +68,6 @@ export function AppDialogs({
   setSettingsOpen,
   settingsTab,
   themeMode,
-  handleThemeChange,
   notificationsSupported,
   notificationsEnabled,
   notificationPermission,
@@ -109,7 +107,6 @@ export function AppDialogs({
         onClose={() => setSettingsOpen(false)}
         initialTab={settingsTab}
         themeMode={themeMode}
-        onToggleTheme={() => handleThemeChange(themeMode === "dark" ? "light" : "dark")}
         notificationsSupported={notificationsSupported}
         notificationsEnabled={notificationsEnabled}
         notificationPermission={notificationPermission}

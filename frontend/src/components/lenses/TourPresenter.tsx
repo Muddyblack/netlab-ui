@@ -62,13 +62,13 @@ export function TourPresenter({ sessionId, document: doc, index, setIndex, onExi
         elevation={6}
         sx={{ position: "absolute", top: 12, right: 12, pointerEvents: "auto", borderRadius: 2, px: 1, py: 0.25 }}
       >
-        <Stack direction="row" alignItems="center" spacing={0.5}>
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
           <Typography variant="caption" color="text.secondary" sx={{ pl: 0.5 }}>
             {doc.title}
           </Typography>
           {progress.graded > 0 && (
             <Tooltip title="Exercise steps passed — kept in this browser. Click to start over.">
-              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ pl: 1, cursor: "pointer" }} onClick={progress.reset}>
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", pl: 1, cursor: "pointer" }} onClick={progress.reset}>
                 <LinearProgress variant="determinate" value={(100 * progress.done) / progress.graded} sx={{ width: 90, height: 6, borderRadius: 3 }} />
                 <Typography variant="caption">{progress.done}/{progress.graded}</Typography>
               </Stack>
@@ -90,7 +90,7 @@ export function TourPresenter({ sessionId, document: doc, index, setIndex, onExi
             py: 1,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <IconButton disabled={atStart} onClick={() => setIndex((i) => Math.max(0, i - 1))} aria-label="Previous step">
               <ChevronLeftIcon />
             </IconButton>
@@ -107,7 +107,7 @@ export function TourPresenter({ sessionId, document: doc, index, setIndex, onExi
             >
               {step ? (
                 <>
-                  <Typography variant="subtitle1" fontWeight={700} noWrap>
+                  <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700 }}>
                     {step.checks.length > 0 && progress.passed.has(step.id) && (
                       <CheckCircleIcon fontSize="small" color="success" sx={{ mr: 0.5, verticalAlign: "text-bottom" }} />
                     )}

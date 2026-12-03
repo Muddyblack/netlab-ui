@@ -35,7 +35,7 @@ export function AgentGuideCard() {
         borderColor: "primary.main"
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="flex-start">
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
         <SmartToyOutlinedIcon color="primary" sx={{ mt: 0.25 }} />
         <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="caption" color="text.secondary">

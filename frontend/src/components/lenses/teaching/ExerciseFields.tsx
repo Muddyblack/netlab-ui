@@ -22,7 +22,10 @@ export function ExerciseFields({ step, tests, onChange }: {
         value={step.checks}
         onChange={(_event, value) => onChange({ checks: value })}
         onClick={stop}
-        renderTags={(value, getTagProps) => value.map((name, index) => <Chip {...getTagProps({ index })} key={name} size="small" label={name} />)}
+        renderValue={(value, getItemProps) => value.map((name, index) => {
+          const { key: _key, ...tagProps } = getItemProps({ index });
+          return <Chip {...tagProps} key={name} size="small" label={name} />;
+        })}
         renderOption={(props, name) => {
           const test = tests.find((item) => item.name === name);
           return (

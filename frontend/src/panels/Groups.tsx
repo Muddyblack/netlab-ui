@@ -39,7 +39,7 @@ function GroupsHeader({ groupCount, selectedNodeCount, onCreate }: {
 }) {
   return (
     <Box sx={{ flexShrink: 0 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Configuration groups</Typography>
           <Typography variant="caption" color="text.secondary">
@@ -69,14 +69,14 @@ function GroupsSearchBar({ searchQuery, setSearchQuery, showExpandToggle, allExp
   onToggleExpandAll: () => void;
 }) {
   return (
-    <Stack direction="row" spacing={0.75} alignItems="center" sx={{ flexShrink: 0 }}>
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", flexShrink: 0 }}>
       <TextField
         size="small"
         fullWidth
         placeholder="Search groups, members, modules…"
         value={searchQuery}
         onChange={(event) => setSearchQuery(event.target.value)}
-        InputProps={{
+        slotProps={{ input: {
           startAdornment: (
             <InputAdornment position="start">
               <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
@@ -89,7 +89,7 @@ function GroupsSearchBar({ searchQuery, setSearchQuery, showExpandToggle, allExp
               </IconButton>
             </InputAdornment>
           ) : undefined
-        }}
+        } }}
         sx={{ "& .MuiOutlinedInput-root": { bgcolor: "background.paper" } }}
       />
       {showExpandToggle && (

@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
+import { useTheme } from "@mui/material/styles";
+import { DOCUMENT_LAYER_Z } from "./app/layers";
 import type { OpenWebTab } from "../lifecycle/types";
 
-const TAB_BAR_OFFSET = 45;
 const PANEL_BG = "var(--clab-ui-editor-background, var(--vscode-editor-background, #1e1e1e))";
 
 /** The tallest ancestor of clab-ui's right-hand panel tab strip that still sits on the right edge:
@@ -70,17 +71,20 @@ function embeddedUrl(url: string): string {
 export function WebTabPanel({ tab, active }: { tab: OpenWebTab; active: boolean }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const inset = useRightPanelInset(ref, active);
+  // The document layer: over clab-ui's canvas toolbar, under its side panel.
+  const zIndex = DOCUMENT_LAYER_Z(useTheme());
   return (
     <div
       ref={ref}
       data-testid="web-tab-panel"
       style={{
         position: "absolute",
-        top: TAB_BAR_OFFSET,
+        top: 0,
         left: 0,
         right: inset,
         bottom: 0,
         display: active ? "flex" : "none",
+        zIndex,
         flexDirection: "column",
         backgroundColor: PANEL_BG,
         pointerEvents: "auto",

@@ -101,7 +101,7 @@ export function CommandStreamDialog({ request, onClose, onDone }: {
   return (
     <Dialog open onClose={state === "running" ? undefined : close} maxWidth="md" fullWidth>
       <DialogTitle>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Box sx={{ flex: 1 }}>{request.title}</Box>
           {chip}
         </Stack>

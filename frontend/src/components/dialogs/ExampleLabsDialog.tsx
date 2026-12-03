@@ -83,8 +83,8 @@ export function ExampleLabsDialog({ open, onClose, onClone }: Props) {
                 >
                   <ListItemText
                     primary={
-                      <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="body2" fontWeight={600}>{lab.name}</Typography>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{lab.name}</Typography>
                         <Chip
                           icon={<StarIcon sx={{ fontSize: 14 }} />}
                           label={lab.stars}
