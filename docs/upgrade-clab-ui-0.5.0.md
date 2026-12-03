@@ -81,5 +81,4 @@ clab-ui 0.5 ships 18 theme presets plus custom/imported themes, stored under the
 keys. `frontend/src/theme.ts` now reads and paints that appearance (`applyStandaloneAppearance`) instead of a bare
 light/dark flag, and Settings → General embeds clab-ui's `AppearanceSettingsContent` (exported by patch 003).
 Our own `--netlab-ui-on-*` / status-shade variables are still applied per light/dark mode on top of the theme.
-Known limit: `index.html` pins the orange accent (`--vscode-button-background` etc. with `!important`), so a
-theme's own accent colour does not reach buttons; that is deliberate netlab branding.
+Accent: netlab's orange is painted only over the stock themes (light/dark modern, classic, black); every other preset or custom theme keeps its own accent (`BRAND_VARS` in `theme.ts`).

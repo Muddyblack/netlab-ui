@@ -100,9 +100,30 @@ const EXTRA_VARS: Record<AppThemeMode, Record<string, string>> = {
 export const statusText = (color: string): string =>
   `color-mix(in srgb, ${color}, black var(--netlab-ui-status-shade, 0%))`;
 
+/** netlab's orange accent. Painted over the stock themes only; any other preset or custom theme keeps its own accent. */
+const BRAND_VARS: Record<string, string> = {
+  "--clab-ui-button-background": "#ff9800",
+  "--vscode-button-background": "#ff9800",
+  "--vscode-focusBorder": "#ff9800",
+  "--clab-ui-focus-border": "#ff9800",
+  "--vscode-badge-background": "rgba(255, 152, 0, 0.2)",
+  "--vscode-textLink-foreground": "#ffb300",
+  "--vscode-textLink-activeForeground": "#ffc247",
+  "--vscode-progressBar-background": "#ff9800",
+  "--vscode-list-focusOutline": "#ff9800"
+};
+const BRANDED_THEMES = new Set(["light-modern", "light-classic", "dark-modern", "black"]);
+
 export function applyResolvedThemeVars(mode?: AppThemeMode): void {
   // Paints the selected theme (any of clab-ui's built-ins or a custom one) and returns the mode it ended up in.
-  const painted = applyStandaloneAppearance(readStandaloneAppearance(), mode);
+  const appearance = readStandaloneAppearance();
+  const painted = applyStandaloneAppearance(appearance, mode);
   const root = document.documentElement;
   for (const [key, value] of Object.entries(EXTRA_VARS[painted])) root.style.setProperty(key, value);
+  const themeId = painted === "light" ? appearance.lightTheme : appearance.darkTheme;
+  const branded = BRANDED_THEMES.has(themeId);
+  for (const [key, value] of Object.entries(BRAND_VARS)) {
+    if (branded) root.style.setProperty(key, value);
+    else if (root.style.getPropertyValue(key) === value) root.style.removeProperty(key);
+  }
 }

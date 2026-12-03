@@ -159,7 +159,7 @@ export function SketchOverlay({ container, sessionId }: { container: HTMLElement
       )}
       {!sketch.active && createPortal(
         <Tooltip title={locked ? "Unlock the lab to draw" : "Draw on the canvas"}>
-          <Paper elevation={3} sx={{ position: "absolute", bottom: 16, left: 16, zIndex: 8, borderRadius: "50%" }}>
+          <Paper elevation={3} sx={{ position: "absolute", bottom: 112, left: 12, zIndex: 8, borderRadius: "50%" /* above clab-ui's zoom controls */ }}>
             <span>
               <IconButton size="small" aria-label="Draw on the canvas" disabled={!drawable} onClick={() => setSketchActive(true)}><BrushIcon fontSize="small" /></IconButton>
             </span>

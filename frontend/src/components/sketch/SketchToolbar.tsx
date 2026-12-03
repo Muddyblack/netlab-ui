@@ -102,7 +102,7 @@ export function SketchToolbar({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <Paper data-sketch-ui elevation={4} sx={{ position: "absolute", bottom: 16, left: 16, zIndex: 9, px: 0.75, py: 0.25 }}>
+    <Paper data-sketch-ui elevation={4} sx={{ position: "absolute", bottom: 16, left: 60, zIndex: 9, px: 0.75, py: 0.25 }}>
       <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
         <Tooltip title="Pen: the left button draws. Middle drag pans, wheel zooms, right click opens the canvas menu, Esc leaves draw mode"><IconButton size="small" color={sketch.tool === "pen" ? "primary" : "default"} onClick={() => setSketchTool("pen")}><BrushIcon fontSize="small" /></IconButton></Tooltip>
         {COLORS.map((color) => (
