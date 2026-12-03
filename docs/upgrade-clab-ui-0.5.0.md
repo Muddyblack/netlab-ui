@@ -23,19 +23,22 @@ Our patches edit the minified, content-hashed chunks (`chunk-WM5ZW3ZW.js`, …).
 to apply (verified with `patch --dry-run`). They have to be re-authored against 0.5.0, or dropped where upstream
 now covers the need.
 
-| Patch | What it does | 0.5.0 verdict |
+| Patch (0.3.2) | What it does | Status on 0.5.0 |
 |---|---|---|
-| 001 initial | lead palette tab ordering, misc | `customPaletteTabs` no longer exists: palette/rail redesigned. **Rework** |
-| 002 lifecycle-context | extra action buttons in the lifecycle modal | `showOn` gone; check new `LifecycleOptionsDialog`. **Rework or drop** |
-| 003 editor-host-fields | `extraData.hostFields` for custom editor tabs | not upstream. **Re-author** (and `NodeEditorTabProps` moved) |
-| 004 link-actions | link context-menu actions (`onLinkAction`) | not upstream. **Re-author** |
-| 005 runtime-link-status | sync edge `linkStatus` with class | `linkStatus` still exists in 3 chunks. **Re-check, may be fixed** |
-| 006 sticky-tab-request | apply a tab request once | **Re-check**, probably still needed |
-| 007 node-config-files | node "Config files" menu | **Drop**: replaced by `openLabFile` host method |
-| 008 freehand-annotation | freehand sketch annotation type | no freehand upstream. **Re-author** (largest, 7 hunks) |
-| 009 phone-panel | context panel closed on phones | no equivalent found. **Re-author** (tiny) |
-| 010 lazy-elk | load `elkjs` lazily (1.5 MB) | still a static import. **Re-author** (tiny) |
-| 011 netlab-action-icons | icons for `netlab.workspace.*` actions | map still exists. **Re-author** (tiny) |
+| 001 initial | root re-exports, lead palette tab order, split-view timing | **Ported**: exports in `001+exports`, the rest in `002+netlab-host-extensions`. The Save-enabled fix is upstream now |
+| 002 lifecycle-context | extra footer actions + lab name in the lifecycle modal | **Ported** |
+| 003 editor-host-fields | `extraData.hostFields` for custom editor tabs | **Ported** |
+| 004 link-actions | link context-menu "Take link down / up" | **Ported** (`runLinkAction` on the host) |
+| 005 runtime-link-status | keep edge `linkStatus` in step with the class | **Ported** |
+| 006 sticky-tab-request | apply a tab request once, and last | **Ported** |
+| 007 node-config-files | node "Config Files" context-menu item | **Ported** (kept, because `openLabFile` is for files a topology references, not netlab's generated configs) |
+| 008 freehand-annotation | freehand sketch annotation type + `freehand` API | **Ported** |
+| 009 phone-panel | phone panel sizing | **Partly upstream** (panel starts closed); width fit ported |
+| 010 lazy-elk | load `elkjs` lazily | **Dropped**: upstream already lazy-loads the auto-layout chunk |
+| 011 netlab-action-icons | icons for `netlab.*` actions | **Ported** |
+
+Correction: an earlier version of this table said several hooks were gone (`customPaletteTabs`, requested tab). That
+came from searching only `dist/chunks`; the main code now lives in `dist/index.js`. They are present.
 
 ## Typecheck on 0.5.0 with no patches: 111 errors in 27 files
 

@@ -1,0 +1,491 @@
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/LifecycleProgressModal-KFBKROID.js b/node_modules/@containerlab/clab-ui/dist/chunks/LifecycleProgressModal-KFBKROID.js
+index 6d09495..1e623e2 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/LifecycleProgressModal-KFBKROID.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/LifecycleProgressModal-KFBKROID.js
+@@ -104,6 +104,7 @@ var LifecycleProgressModal = ({
+   status,
+   statusMessage,
+   labName,
++  actions,
+   logs,
+   onClose,
+   onCancel
+@@ -301,7 +302,25 @@ var LifecycleProgressModal = ({
+             "data-testid": "lifecycle-cancel-btn",
+             children: "Cancel"
+           }
+-        ) : /* @__PURE__ */ jsx(Button, { variant: "text", size: "small", onClick: onClose, "data-testid": "lifecycle-ok-btn", children: "Close" }) })
++        ) : /* @__PURE__ */ jsxs(React.Fragment, { children: [
++          ...(Array.isArray(actions) ? actions : []).filter((action) => !action.showOn || action.showOn === status).map(
++            (action) => /* @__PURE__ */ jsx(
++              Button,
++              {
++                variant: "text",
++                size: "small",
++                onClick: () => {
++                  onClose();
++                  action.onClick();
++                },
++                "data-testid": `lifecycle-action-${action.id}`,
++                children: action.label
++              },
++              action.id
++            )
++          ),
++          /* @__PURE__ */ jsx(Button, { variant: "text", size: "small", onClick: onClose, "data-testid": "lifecycle-ok-btn", children: "Close" })
++        ] }) })
+       ]
+     }
+   );
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-7GPJAHQN.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-7GPJAHQN.js
+index 4c200e1..7dbfd5a 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-7GPJAHQN.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-7GPJAHQN.js
+@@ -5179,7 +5179,9 @@ function applyRuntimeUpdateToEdge(edge, update) {
+   const currentExtraData = getRecordUnknown(data.extraData) ?? {};
+   const nextExtraData = mergeRuntimeExtraData(currentExtraData, update.extraData);
+   const nextClassName = update.classes ?? edge.className;
+-  if (nextExtraData === currentExtraData && nextClassName === edge.className) {
++  // netlab-ui: the edge renderer colours by data.linkStatus, not the class: keep them in step.
++  const nextLinkStatus = typeof nextClassName === "string" && nextClassName.includes("link-up") ? "up" : typeof nextClassName === "string" && nextClassName.includes("link-down") ? "down" : data.linkStatus;
++  if (nextExtraData === currentExtraData && nextClassName === edge.className && nextLinkStatus === data.linkStatus) {
+     return edge;
+   }
+   return {
+@@ -5187,7 +5189,8 @@ function applyRuntimeUpdateToEdge(edge, update) {
+     ...update.classes === void 0 ? {} : { className: nextClassName },
+     data: {
+       ...data,
+-      extraData: nextExtraData
++      extraData: nextExtraData,
++      ...nextLinkStatus === void 0 ? {} : { linkStatus: nextLinkStatus }
+     }
+   };
+ }
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-BV5NJEGP.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-BV5NJEGP.js
+index f4e9c87..39567f6 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-BV5NJEGP.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-BV5NJEGP.js
+@@ -288,6 +288,8 @@ function freeShapeToNode(annotation) {
+       borderStyle: annotation.borderStyle,
+       rotation: annotation.rotation,
+       cornerRadius: annotation.cornerRadius,
++      // netlab-ui: freehand strokes: points normalised to the box (0..1)
++      points: annotation.points,
+       // Store groupId for membership tracking
+       groupId: annotation.groupId,
+       geoCoordinates: annotation.geoCoordinates,
+@@ -441,6 +443,7 @@ function nodeToFreeShape(node) {
+     cornerRadius: data.cornerRadius,
+     zIndex
+   };
++  if (Array.isArray(data.points)) annotation.points = data.points;
+   const groupId = toOptionalString(data.groupId);
+   if (groupId !== void 0) annotation.groupId = groupId;
+   const geoCoordinates = toLatLng(data.geoCoordinates);
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-ITQWW543.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-ITQWW543.js
+index 422257d..b2b82c5 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-ITQWW543.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-ITQWW543.js
+@@ -1813,6 +1813,12 @@ function parseStagesProps(extra) {
+     ...inheritedStages.length > 0 ? { inheritedStages } : {}
+   };
+ }
++// netlab-ui: host-owned node fields, an opaque object a host keeps under extraData.hostFields.
++// Custom editor tabs edit it; it is dirty-checked and saved with the node like any built-in field.
++function parseHostFields(extra) {
++  const hostFields = getRecordUnknown(extra.hostFields);
++  return hostFields ? { hostFields: { ...hostFields } } : {};
++}
+ function convertToEditorData(rawData) {
+   if (!rawData) return null;
+   const extra = getRecordUnknown(rawData.extraData) ?? {};
+@@ -1825,6 +1831,7 @@ function convertToEditorData(rawData) {
+     ...parseCertProps(extra),
+     ...parseHealthCheckProps(extra),
+     ...parseComponentsProps(extra),
++    ...parseHostFields(extra),
+     ...parseKindConfigProps(extra),
+     ...parseOtherConfigProps(extra),
+     ...parseStagesProps(extra),
+@@ -2094,6 +2101,7 @@ function convertEditorDataToYaml(data, options = {}) {
+     extraData.stages = serializeNodeStages(data.stages);
+   }
+   convertCredentialsToYaml(data, extraData);
++  if ("hostFields" in data) extraData.hostFields = getRecordUnknown(data.hostFields) ?? null;
+   return extraData;
+ }
+ var SAVE_YAML_OPTIONS = { keepExplicitDefaults: true };
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-VMTVOXP5.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-VMTVOXP5.js
+index 919be99..546a1f4 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-VMTVOXP5.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-VMTVOXP5.js
+@@ -39,7 +39,7 @@ function getShapeBorder(borderWidth, borderStyle, borderColor) {
+ }
+ var FALLBACK_SHAPE_DATA = { shapeType: "rectangle" };
+ function isShapeType(value) {
+-  return value === "rectangle" || value === "circle" || value === "line";
++  return value === "rectangle" || value === "circle" || value === "line" || value === "freehand";
+ }
+ function isFreeShapeNodeData(value) {
+   if (typeof value !== "object" || value === null) return false;
+@@ -74,6 +74,37 @@ function CircleShape(props) {
+   };
+   return /* @__PURE__ */ jsx("div", { style, className: "free-shape-circle" });
+ }
++// netlab-ui: a pen stroke; points are fractions (0..1) of the box, so resizing scales it.
++function FreehandShape(props) {
++  const { borderWidth, borderColor, selected, points } = props;
++  const list = Array.isArray(points) ? points : [];
++  let d = "";
++  for (let i = 0; i < list.length; i++) {
++    const p = list[i];
++    if (!Array.isArray(p) || p.length < 2) continue;
++    if (d === "") {
++      d = `M${p[0]},${p[1]}`;
++      continue;
++    }
++    const prev = list[i - 1];
++    d += `Q${prev[0]},${prev[1]} ${(prev[0] + p[0]) / 2},${(prev[1] + p[1]) / 2}`;
++  }
++  return /* @__PURE__ */ jsxs(
++    "svg",
++    {
++      width: "100%",
++      height: "100%",
++      viewBox: "0 0 1 1",
++      preserveAspectRatio: "none",
++      style: { overflow: "visible", outline: selected ? `2px solid ${SELECTION_COLOR}` : "none", outlineOffset: 1 },
++      className: "free-shape-freehand",
++      children: [
++        /* @__PURE__ */ jsx("rect", { width: 1, height: 1, fill: "transparent" }),
++        /* @__PURE__ */ jsx("path", { d, fill: "none", stroke: borderColor, strokeWidth: borderWidth, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" })
++      ]
++    }
++  );
++}
+ function ArrowMarker({ id, size, reversed, color }) {
+   const points = reversed ? `${size},0 ${size},${size} 0,${size / 2}` : `0,0 ${size},${size / 2} 0,${size}`;
+   return /* @__PURE__ */ jsx(
+@@ -294,7 +325,7 @@ function BoxNode({
+         onRotationEnd
+       }
+     ),
+-    data.shapeType === "rectangle" ? /* @__PURE__ */ jsx(RectangleShape, { ...shapeProps, cornerRadius: data.cornerRadius ?? 0 }) : /* @__PURE__ */ jsx(CircleShape, { ...shapeProps })
++    data.shapeType === "rectangle" ? /* @__PURE__ */ jsx(RectangleShape, { ...shapeProps, cornerRadius: data.cornerRadius ?? 0 }) : data.shapeType === "freehand" ? /* @__PURE__ */ jsx(FreehandShape, { ...shapeProps, points: data.points }) : /* @__PURE__ */ jsx(CircleShape, { ...shapeProps })
+   ] });
+ }
+ var FreeShapeNodeComponent = ({ id, data, selected }) => {
+diff --git a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-Z26NS4O2.js b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-Z26NS4O2.js
+index 91c7e92..8b850ee 100644
+--- a/node_modules/@containerlab/clab-ui/dist/chunks/chunk-Z26NS4O2.js
++++ b/node_modules/@containerlab/clab-ui/dist/chunks/chunk-Z26NS4O2.js
+@@ -565,6 +565,20 @@ var ACTION_ICON_BY_COMMAND = {
+   "containerlab.endpoint.reconnect": RefreshRoundedIcon,
+   "containerlab.endpoint.remove": DeleteOutlineIcon,
+   "containerlab.endpoint.copyurl": ContentCopyOutlinedIcon,
++  // netlab-ui: netlab's own actions, which otherwise all fall through to the generic icon.
++  "netlab.workspace.addtoworkspace": FolderOpenOutlinedIcon,
++  "netlab.workspace.clonehere": SourceOutlinedIcon,
++  "netlab.workspace.remove": DeleteOutlineIcon,
++  "netlab.lab.clonerepo": SourceOutlinedIcon,
++  "netlab.examples.browse": AccountTreeOutlinedIcon,
++  "netlab.labs.running": ManageSearchRoundedIcon,
++  "netlab.lab.initial": PlayArrowRoundedIcon,
++  "netlab.lab.create-configs": NoteAddOutlinedIcon,
++  "netlab.lab.validate": ManageSearchRoundedIcon,
++  "netlab.lab.collect": DownloadOutlinedIcon,
++  "netlab.lab.shell.tools": OpenInBrowserOutlinedIcon,
++  "netlab.lab.shell.monitoring": OpenInBrowserOutlinedIcon,
++  "netlab.lab.addtoworkspace.clabtarball": DownloadOutlinedIcon,
+   "containerlab.connection.signout": LogoutOutlinedIcon,
+   "containerlab.connection.manage": DnsOutlinedIcon,
+   "containerlab.connection.openworkspace": FolderOpenOutlinedIcon,
+diff --git a/node_modules/@containerlab/clab-ui/dist/core/types/graph.d.ts b/node_modules/@containerlab/clab-ui/dist/core/types/graph.d.ts
+index 974a942..01bc8c8 100644
+--- a/node_modules/@containerlab/clab-ui/dist/core/types/graph.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/core/types/graph.d.ts
+@@ -69,7 +69,9 @@ export interface FreeTextNodeData extends TextStyle {
+  * Node data for free shape annotations
+  */
+ export interface FreeShapeNodeData {
+-    shapeType: "rectangle" | "circle" | "line";
++    shapeType: "rectangle" | "circle" | "line" | "freehand";
++    /** netlab-ui: freehand strokes: points as fractions (0..1) of the box, so resizing scales the stroke. */
++    points?: Array<[number, number]>;
+     width?: number;
+     height?: number;
+     /** Absolute end position for lines (for updating annotation state) */
+diff --git a/node_modules/@containerlab/clab-ui/dist/core/types/topology.d.ts b/node_modules/@containerlab/clab-ui/dist/core/types/topology.d.ts
+index fe432b2..bc4c5be 100644
+--- a/node_modules/@containerlab/clab-ui/dist/core/types/topology.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/core/types/topology.d.ts
+@@ -95,7 +95,9 @@ export interface FreeTextAnnotation extends TextStyle {
+  */
+ export interface FreeShapeAnnotation {
+     id: string;
+-    shapeType: "rectangle" | "circle" | "line";
++    shapeType: "rectangle" | "circle" | "line" | "freehand";
++    /** netlab-ui: freehand strokes: points as fractions (0..1) of the box, so resizing scales the stroke. */
++    points?: Array<[number, number]>;
+     position: {
+         x: number;
+         y: number;
+diff --git a/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts b/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
+index d588a4f..bc82f75 100644
+--- a/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
+@@ -188,6 +188,15 @@ export interface ClabUiTopoViewerHost {
+      */
+     openLabFile?(request: LabFileRequest): void;
+     runNodeAction(action: TopoViewerNodeAction, nodeName: string): void;
++    /** netlab-ui: take a deployed link down or bring it back up (adds the link context-menu item). */
++    runLinkAction?(action: "down" | "up", endpoints: {
++        sourceNode?: string;
++        sourceEndpoint?: string;
++        targetNode?: string;
++        targetEndpoint?: string;
++    }): void;
++    /** netlab-ui: show the node's generated configuration files (adds the node context-menu item). */
++    openNodeConfigs?(nodeName: string): void;
+     /**
+      * Start, stop or restart several nodes at once (`--node a,b`). Hosts that
+      * omit it get one `runNodeAction` per node.
+diff --git a/node_modules/@containerlab/clab-ui/dist/index.d.ts b/node_modules/@containerlab/clab-ui/dist/index.d.ts
+index 66574d7..8b26c47 100644
+--- a/node_modules/@containerlab/clab-ui/dist/index.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/index.d.ts
+@@ -14,3 +14,9 @@ export { generateEncodedSVG, ICON_INK, BUILT_IN_ICON_LABELS } from "./icons/SvgG
+ export { BUILTIN_ICONS, resolveBuiltInIcon } from "./core/types/icons";
+ export { DEFAULT_ICON_COLOR } from "./core/types/graph";
+ export { InputField, SelectField, type SelectOption, ColorField, DynamicList, KeyValueList, FilterableDropdown, type FilterableDropdownOption, IconPreview, PanelSection, PanelAddSection, PanelSectionHeader } from "./components/ui/form";
++/** netlab-ui: freehand strokes are free-shape annotations (shapeType "freehand"). */
++export declare const freehand: {
++    add: (annotation: import("./core/types/topology").FreeShapeAnnotation) => void;
++    remove: (id: string) => void;
++    persist: (client: unknown) => Promise<void>;
++};
+diff --git a/node_modules/@containerlab/clab-ui/dist/index.js b/node_modules/@containerlab/clab-ui/dist/index.js
+index 2c02f4f..78c5d0d 100644
+--- a/node_modules/@containerlab/clab-ui/dist/index.js
++++ b/node_modules/@containerlab/clab-ui/dist/index.js
+@@ -9051,6 +9051,8 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+ import LanIcon from "@mui/icons-material/Lan";
+ import LayersIcon from "@mui/icons-material/Layers";
+ import LinkIcon from "@mui/icons-material/Link";
++import LinkOffIcon from "@mui/icons-material/LinkOff";
++import DescriptionIcon from "@mui/icons-material/Description";
+ import ManageSearchIcon from "@mui/icons-material/ManageSearch";
+ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+ import RemoveIcon from "@mui/icons-material/Remove";
+@@ -9568,6 +9570,18 @@ function buildNodeContextMenu(ctx) {
+     }
+     const filesItem = isEditMode || isNetworkNode ? void 0 : buildNodeFilesItem(ctx);
+     if (filesItem) items.push(filesItem);
++    // netlab-ui: the node's generated configuration files (hidden without openNodeConfigs).
++    if (ctx.onNodeConfigs && !isNetworkNode) {
++      items.push({
++        id: "configs-node",
++        label: "Config Files",
++        icon: React14.createElement(DescriptionIcon, { fontSize: "small" }),
++        onClick: () => {
++          ctx.onNodeConfigs(targetId);
++          closeContextMenu();
++        }
++      });
++    }
+     if (ctx.copyKubectlExec && isDeployed && !isNetworkNode) {
+       const copy = ctx.copyKubectlExec;
+       items.push({
+@@ -9632,9 +9646,26 @@ function buildEdgeContextMenu(ctx) {
+     editEdge,
+     handleDeleteEdge,
+     showLinkInfo,
+-    showLinkImpairment
++    showLinkImpairment,
++    onLinkAction,
++    sourceNode,
++    targetNode,
++    sourceEndpoint,
++    targetEndpoint,
++    extraData
+   } = ctx;
+   const captureItems = buildEdgeCaptureItems(ctx);
++  // netlab-ui: take a deployed link down or bring it back (the host decides how; hidden without runLinkAction).
++  const linkIsDown = [getExtraDataString(extraData, "clabSourceInterfaceState"), getExtraDataString(extraData, "clabTargetInterfaceState")].some((state) => typeof state === "string" && state.toLowerCase() === "down");
++  const linkStateItem = onLinkAction ? {
++    id: linkIsDown ? "link-up" : "link-down",
++    label: linkIsDown ? "Bring Link Up" : "Take Link Down",
++    icon: React14.createElement(linkIsDown ? LinkIcon : LinkOffIcon, { fontSize: "small" }),
++    onClick: () => {
++      onLinkAction(linkIsDown ? "up" : "down", { sourceNode, sourceEndpoint, targetNode, targetEndpoint });
++      closeContextMenu();
++    }
++  } : void 0;
+   const impairmentItem = {
+     id: "impair-edge",
+     label: "Link Impairments",
+@@ -9664,6 +9695,7 @@ function buildEdgeContextMenu(ctx) {
+     else if (ctx.impairLinksUnavailable !== void 0) {
+       items.push({ ...impairmentItem, disabled: true, disabledReason: ctx.impairLinksUnavailable });
+     }
++    if (linkStateItem) items.push(linkStateItem);
+   }
+   if (isEditMode) {
+     if (items.length > 0) {
+@@ -9928,6 +9960,7 @@ function buildNodeItems(params) {
+     isDeployed: params.deploymentState === "deployed",
+     isLocked: params.isLocked,
+     onNodeAction: params.onNodeAction,
++    onNodeConfigs: params.onNodeConfigs,
+     selectedNodeIds: params.nodes.filter((node) => node.selected === true && node.type === "topology-node").map((node) => node.id),
+     onNodesAction: params.onNodesAction,
+     labOperations: params.labOperations,
+@@ -9978,7 +10011,8 @@ function buildEdgeItems(params) {
+     editEdge: params.editEdge,
+     handleDeleteEdge: params.handleDeleteEdge,
+     showLinkInfo: params.showLinkInfo,
+-    showLinkImpairment: params.showLinkImpairment
++    showLinkImpairment: params.showLinkImpairment,
++    onLinkAction: params.onLinkAction
+   });
+ }
+ function buildPaneItems(params) {
+@@ -10085,6 +10119,8 @@ function useContextMenuItems(params) {
+     return resolveContextMenuItems({
+       ...params,
+       onNodeAction: (action, nodeName) => runNodeAction(topoViewer, action, nodeName),
++      onNodeConfigs: typeof topoViewer.openNodeConfigs === "function" ? (nodeName) => topoViewer.openNodeConfigs(nodeName) : void 0,
++      onLinkAction: typeof topoViewer.runLinkAction === "function" ? (action, endpoints) => topoViewer.runLinkAction(action, endpoints) : void 0,
+       onNodesAction: nodesActionHandler(topoViewer),
+       labOperations: hasLabOperations ? { support: labOperationSupport, open: openLabOperation } : void 0,
+       renderCapturePanel: hostCanCapture(labHostInfo) ? renderCapturePanel : void 0,
+@@ -16487,7 +16523,13 @@ var PaletteSection = ({
+         title: sourceTabTitle(t.id, yamlFileName, annotationsFileName, isTemplate)
+       }));
+       const custom = (customPaletteTabs ?? []).map((t) => ({ id: t.id, label: t.label })).filter((t) => !disabledTabIds?.includes(t.id));
+-      return [...base, ...custom];
++      // netlab-ui: host tabs lead the strip (the assistant) or sit before the source tabs.
++      const LEAD_TAB_IDS = ["netlab-assistant"];
++      const lead = custom.filter((t) => LEAD_TAB_IDS.includes(t.id));
++      const rest = custom.filter((t) => !LEAD_TAB_IDS.includes(t.id));
++      const yamlStart = base.findIndex((t) => t.id === "yaml" || t.id === "json");
++      const body = yamlStart === -1 ? [...base, ...rest] : [...base.slice(0, yamlStart), ...rest, ...base.slice(yamlStart)];
++      return [...lead, ...body];
+     },
+     [
+       showInfoTab,
+@@ -16501,18 +16543,15 @@ var PaletteSection = ({
+     ]
+   );
+   const [userTab, setUserTab] = useState11("nodes");
+-  useEffect20(() => {
+-    const requestedTabId = requestedTab?.tabId;
+-    if (requestedTabId !== void 0 && requestedTabId.length > 0 && visibleTabs.some((t) => t.id === requestedTabId)) {
+-      setUserTab(requestedTabId);
+-    }
+-  }, [requestedTab, visibleTabs]);
+   useEffect20(() => {
+     if (showEditTab && !showInfoTab) setUserTab("edit");
+   }, [showEditTab, showInfoTab]);
+   useEffect20(() => {
+-    if (showInfoTab) setUserTab("info");
+-  }, [showInfoTab]);
++    if (showInfoTab) {
++      // netlab-ui: do not pull the user off a host tab when something is selected.
++      setUserTab((prev) => (customPaletteTabs ?? []).some((t) => t.id === prev) ? prev : "info");
++    }
++  }, [showInfoTab, customPaletteTabs]);
+   const handledEditorRequest = useRef18(editorRequest);
+   useEffect20(() => {
+     if (editorRequest === handledEditorRequest.current) return;
+@@ -16535,6 +16574,18 @@ var PaletteSection = ({
+     const fallback = visibleTabs.find((t) => t.id !== "guide" || guideFileName !== void 0);
+     setUserTab(fallback?.id ?? "");
+   }, [guideFileName, visibleTabs, userTab]);
++  // netlab-ui: an explicit tab request must win over the fallback effect above when both fire in the
++  // same commit (a host tab registering async as the request is made), so it runs last; and each
++  // request applies once, so a later change of the tab list does not pull the user back.
++  const appliedTabRequestRef = useRef18(void 0);
++  useEffect20(() => {
++    if (requestedTab === appliedTabRequestRef.current) return;
++    const requestedTabId = requestedTab?.tabId;
++    if (requestedTabId !== void 0 && requestedTabId.length > 0 && visibleTabs.some((t) => t.id === requestedTabId)) {
++      appliedTabRequestRef.current = requestedTab;
++      setUserTab(requestedTabId);
++    }
++  }, [requestedTab, visibleTabs]);
+   const activeTab = userTab;
+   useEffect20(() => {
+     let idleCallbackId = null;
+@@ -17401,7 +17452,7 @@ function RotationControl({
+ // src/components/panels/free-shape-editor/FreeShapeFormContent.tsx
+ import { Fragment as Fragment12, jsx as jsx31, jsxs as jsxs21 } from "react/jsx-runtime";
+ function toShapeType(value) {
+-  if (value === "rectangle" || value === "circle" || value === "line") {
++  if (value === "rectangle" || value === "circle" || value === "line" || value === "freehand") {
+     return value;
+   }
+   return "rectangle";
+@@ -20910,7 +20961,9 @@ function usePanelResize(sideRef) {
+     },
+     [sideRef]
+   );
+-  return { panelWidth, isDragging, handleResizeStart };
++  // netlab-ui: never wider than a phone screen, less a strip for the toggle handle (which sits at panelWidth).
++  const fitted = typeof window !== "undefined" && window.innerWidth < 600 ? Math.min(panelWidth, window.innerWidth - 36) : panelWidth;
++  return { panelWidth: fitted, isDragging, handleResizeStart };
+ }
+ function haveFooterHandlersChanged(prev, next) {
+   return prev?.handleApply !== next?.handleApply || prev?.handleSave !== next?.handleSave || prev?.handleDiscard !== next?.handleDiscard;
+@@ -21944,7 +21997,9 @@ function selectLifecycleModalState(state) {
+     lifecycleStatus: state.lifecycleStatus,
+     lifecycleStatusMessage: state.lifecycleStatusMessage,
+     labName: state.labName,
+-    lifecycleLogs: state.lifecycleLogs
++    lifecycleLogs: state.lifecycleLogs,
++    lifecycleLabName: state.lifecycleLabName,
++    lifecycleActions: state.lifecycleActions
+   };
+ }
+ var LifecycleModalHost = React56.memo(
+@@ -21961,7 +22016,10 @@ var LifecycleModalHost = React56.memo(
+         mode: state.processingMode,
+         status: state.lifecycleStatus,
+         statusMessage: state.lifecycleStatusMessage,
+-        labName: state.labName,
++        // netlab-ui: host-provided via useTopoViewerStore.setState: the lab a running command targets when
++        // it is not the canvas lab, and extra footer actions offered once the command has finished.
++        labName: state.lifecycleLabName || state.labName,
++        actions: state.lifecycleActions,
+         logs: state.lifecycleLogs,
+         onClose,
+         onCancel
+@@ -22644,8 +22702,14 @@ var AppContent = ({
+     if (!hasActiveTopology) {
+       return;
+     }
++    // netlab-ui: switching to the YAML tab while the closed panel is still animating open makes Monaco
++    // measure it mid-transition and jump; wait for the transition when the panel was closed.
+     panelVisibility.handleOpenContextPanel("manual");
+-    setPaletteTabRequest({ tabId: "yaml" });
++    if (panelVisibility.isContextPanelOpen) {
++      setPaletteTabRequest({ tabId: "yaml" });
++    } else {
++      window.setTimeout(() => setPaletteTabRequest({ tabId: "yaml" }), 260);
++    }
+   }, [hasActiveTopology, panelVisibility]);
+   const isBulkLinkModalOpen = shouldShowBulkLinkModal(
+     hasActiveTopology,
+@@ -23055,3 +23119,11 @@ export {
+ } from "./chunks/chunk-3BSOWGG2.js";
+ import { useGraphStore as __netlabUseGraphStore } from "./chunks/chunk-UXQNEVFL.js";
+ export const useNodes = () => __netlabUseGraphStore((state) => state.nodes);
++// netlab-ui: freehand strokes are free-shape annotations (shapeType "freehand"); this is how the host app creates them.
++import { freeShapeToNode as __netlabFreeShapeToNode } from "./chunks/chunk-BV5NJEGP.js";
++import { saveAnnotationNodesFromGraph as __netlabSaveAnnotations } from "./chunks/chunk-2CMZUM36.js";
++export const freehand = {
++  add: (annotation) => __netlabUseGraphStore.getState().addNode(__netlabFreeShapeToNode(annotation)),
++  remove: (id) => __netlabUseGraphStore.getState().removeNode(id),
++  persist: (client) => __netlabSaveAnnotations(client, void 0, { applySnapshot: false })
++};

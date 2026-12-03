@@ -8,7 +8,6 @@ import { postLinkCommand } from "../api/linkCommands";
 import { requestCapture } from "./captureStore";
 import { parseIconListResponse, parseIconNamesResponse, parseTemplatesFile, selectFile, selectIconFile, type CustomIconListItem } from "./iconHelpers";
 import { createImagesHost } from "./imagesHost";
-import { openNodeConfigsDialog } from "./nodeConfigsStore";
 import { runningLabMatches } from "./runningMatch";
 import type { RunningLabsStatus } from "../hooks/useAppData";
 
