@@ -334,7 +334,7 @@ export function UnitsDock({ sessionId, refreshKey, onRefresh, onToast, onOpenUni
       ref={rootRef}
       sx={{
         position: "absolute",
-        bottom: sessionDockBottomOffset,
+        bottom: sessionDockBottomOffset + 28, // clear clab-ui's centred "N nodes · annotations" stats line
         left: insets.left,
         right: insets.right,
         zIndex: 5,

@@ -1,64 +1,34 @@
-import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { App as ClabUiApp } from "@containerlab/clab-ui";
+import { useRef, type ReactNode } from "react";
+import { Box } from "@mui/material";
+import { App as ClabUiApp, type AppLayoutOptions } from "@containerlab/clab-ui";
 import type { createClabUiRuntime, ClabUiRuntime } from "@containerlab/clab-ui/host";
 import { NodeEditorSessionProvider } from "../node-editor/NodeEditorSessionContext";
-import { TransformIndicator } from "../TransformIndicator";
-import { AttractorEmptyState } from "../AttractorEmptyState";
 import { INITIAL_GRAPH_DATA } from "../../icons";
-import type { LabFileEntry } from "../../api/client";
-import type { TopologyRef } from "../../hooks/useTabManager";
+import { useCanvasOverlayContainer } from "../../hooks/useCanvasOverlayContainer";
 
 interface AppCanvasAreaProps {
   runtime: ReturnType<typeof createClabUiRuntime> | null;
   appRuntime: ClabUiRuntime;
   sessionId: string | null;
-  transformRunning: boolean;
-  activeFileTab: unknown;
-  portalContainer: Element | null;
-  labFiles: LabFileEntry[];
-  handleOpenLab: (topoRef: TopologyRef, opts?: { fitView?: boolean }) => Promise<void>;
-  onCreateWithAi?: () => void;
-  navbarPortalContainer: HTMLElement | null;
-  toolbarActions: ReactNode;
+  /** The shell's composition, through clab-ui's public layout slots. */
+  slots: NonNullable<AppLayoutOptions["slots"]>;
+  /** Canvas overlays, given the editor region to portal into once clab-ui has rendered it. */
+  overlays: (container: HTMLElement | null) => ReactNode;
 }
 
-export function AppCanvasArea({
-  runtime,
-  appRuntime,
-  sessionId,
-  transformRunning,
-  activeFileTab,
-  portalContainer,
-  labFiles,
-  handleOpenLab,
-  onCreateWithAi,
-  navbarPortalContainer,
-  toolbarActions
-}: AppCanvasAreaProps) {
+/** clab-ui's App, composed with the shell's slots, inside a wrapper the shell owns. */
+export function AppCanvasArea({ runtime, appRuntime, sessionId, slots, overlays }: AppCanvasAreaProps) {
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const overlayContainer = useCanvasOverlayContainer(scopeRef);
+
   return (
-    <>
+    <Box ref={scopeRef} sx={{ flex: 1, minWidth: 0, height: "100%", position: "relative" }}>
       {runtime && (
         <NodeEditorSessionProvider value={sessionId}>
-          <ClabUiApp
-            initialData={INITIAL_GRAPH_DATA}
-            runtime={appRuntime}
-          />
+          <ClabUiApp initialData={INITIAL_GRAPH_DATA} runtime={appRuntime} slots={slots} />
         </NodeEditorSessionProvider>
       )}
-
-      {sessionId && <TransformIndicator active={transformRunning} />}
-
-      {!sessionId && !activeFileTab && portalContainer && createPortal(
-        <AttractorEmptyState
-          labs={labFiles}
-          onOpenLab={(topologyRef) => void handleOpenLab(topologyRef)}
-          onCreateWithAi={onCreateWithAi}
-        />,
-        portalContainer
-      )}
-
-      {navbarPortalContainer && createPortal(toolbarActions, navbarPortalContainer)}
-    </>
+      {overlays(overlayContainer)}
+    </Box>
   );
 }

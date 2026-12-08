@@ -3,7 +3,7 @@
 // under the import(max-dependencies) budget — each dependency still lives in
 // its own file, this just re-exports them.
 export { useAppData } from "../hooks/useAppData";
-export { usePortalInjection } from "../hooks/usePortalInjection";
+export { useNetlabLinksPalettePortal } from "../hooks/useNetlabLinksPalettePortal";
 export { useDeployLogCopyButton } from "../hooks/useDeployLogCopyButton";
 export { useTabManager } from "../hooks/useTabManager";
 export { useLabLifecycle, setLifecycleActions, type ValidationIssue, type DeployDecision, type LifecycleCompletion, type LifecycleModalAction } from "../hooks/useLabLifecycle";

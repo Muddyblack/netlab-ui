@@ -38,7 +38,7 @@ export function StatTile({ label, value, detail, tone }: { label: string; value:
   return (
     <Box sx={{ border: 1, borderColor: "divider", borderRadius: 2, px: 1.25, py: 1, minWidth: 0, bgcolor: "background.paper" }}>
       <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>{label}</Typography>
-      <Stack direction="row" alignItems="center" spacing={0.75}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
         {tone === "critical" && <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: TRAFFIC_COLORS.errors, flexShrink: 0 }} />}
         <Typography variant="h6" noWrap sx={{ fontWeight: 600, lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>{value}</Typography>
       </Stack>
@@ -62,9 +62,9 @@ export function LinkRateChart({ link, history }: { link: LinkTraffic; history: M
         <Box component="span" sx={{ color: "text.secondary", fontWeight: 400 }}> — {formatBps(link.bps)}</Box>
       </Typography>
       {/* Legend doubles as the direct label: series colour, direction, current value. */}
-      <Stack direction="row" columnGap={2} rowGap={0.25} flexWrap="wrap" sx={{ mt: 0.5 }}>
+      <Stack direction="row" sx={{ columnGap: 2, rowGap: 0.25, flexWrap: "wrap", mt: 0.5 }}>
         {[{ label: forwardLabel, color: colors.forward, value: last?.forward }, { label: reverseLabel, color: colors.reverse, value: last?.reverse }].map((item) => (
-          <Stack key={item.label} direction="row" spacing={0.75} alignItems="center">
+          <Stack key={item.label} direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
             <Box sx={{ width: 12, height: 8, borderRadius: 1, bgcolor: item.color, opacity: 0.85 }} />
             <Typography variant="caption" color="text.secondary">{item.label}</Typography>
             <Typography variant="caption" sx={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{formatBps(item.value ?? null)}</Typography>

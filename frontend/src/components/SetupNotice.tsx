@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Button, IconButton, Paper, Stack, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import type { HealthStatus } from "../api/client";
 import { useContainerDiagnostics } from "./ContainerSetup";
@@ -162,7 +162,7 @@ export function SetupNotice({ health, onOpenSettings }: { health: HealthStatus |
           role="alert"
           sx={{ p: 1.5, pl: 2, borderRadius: 2, borderLeft: 3, borderLeftColor: `${accent}.main` }}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Icon fontSize="small" color={accent} />
             <Typography variant="subtitle2" sx={{ flex: 1, fontWeight: 600 }}>
               {inContainer && containerProblem ? "This container can't deploy labs yet" : "Labs can't be deployed yet"}
@@ -183,7 +183,7 @@ export function SetupNotice({ health, onOpenSettings }: { health: HealthStatus |
               </Typography>
             )}
           </Box>
-          <Stack direction="row" justifyContent="flex-end" spacing={0.5} sx={{ mt: 1, mb: -0.5 }}>
+          <Stack direction="row" spacing={0.5} sx={{ justifyContent: "flex-end", mt: 1, mb: -0.5 }}>
             {missing.length > 0 && (
               <Button size="small" variant="text" color="inherit" onClick={() => setGuideOpen(true)}>
                 Install guide

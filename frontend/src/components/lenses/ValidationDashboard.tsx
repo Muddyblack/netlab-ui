@@ -1,8 +1,8 @@
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlined";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
@@ -150,7 +150,7 @@ export function ValidationDashboard({
         <SummaryTile count={summary.unknown} label="Idle" color={STATE_META.unknown.color} active={stateFilter === "unknown"} onClick={() => setStateFilter((v) => v === "unknown" ? "all" : "unknown")} />
       </Stack>
 
-      <Stack direction="row" spacing={0.75} alignItems="center">
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
         <Button
           variant="contained"
           size="small"
@@ -242,7 +242,7 @@ export function ValidationDashboard({
               <AccordionDetails sx={{ px: 1.25, pt: 0, pb: 1.25 }}>
                 <Stack spacing={1}>
                   {test.nodes.length > 0 && (
-                    <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                    <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
                       {test.nodes.map((node) => (
                         <Chip key={node} size="small" label={node} onClick={() => onSelectRef(`node:${node}`)} sx={{ height: 22, cursor: "pointer" }} />
                       ))}

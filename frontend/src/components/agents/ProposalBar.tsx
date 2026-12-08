@@ -21,7 +21,7 @@ export function ProposalBar({ proposal, onApplied }: { proposal: AssistantPropos
 
   return (
     <Box sx={{ border: 1, borderColor: "primary.main", borderRadius: 1, px: 1, py: 0.5 }}>
-      <Stack direction="row" spacing={0.5} alignItems="center">
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="body2" noWrap sx={{ fontWeight: 600 }} title={proposal.summary}>
             {proposal.summary || "Proposed change"}

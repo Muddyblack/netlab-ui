@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, Card, IconButton, Stack, Tooltip, Typography } from "@mui/material";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { api, type ContainerCheck, type ContainerDiagnostics } from "../api/client";
@@ -40,8 +40,8 @@ export function ContainerSetupPanel({ active }: { active: boolean }) {
   const flags = suggestedFlags(data.checks);
   return (
     <Box>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-        <Typography variant="subtitle2" fontWeight={650}>Container Setup</Typography>
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 650 }}>Container Setup</Typography>
         <Button size="small" onClick={() => void reload()}>Re-check</Button>
       </Stack>
       {!data.inspected && (
@@ -53,10 +53,10 @@ export function ContainerSetupPanel({ active }: { active: boolean }) {
       <Card variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={1.5}>
           {data.checks.map((check) => (
-            <Stack key={check.id} direction="row" spacing={1.25} alignItems="flex-start">
+            <Stack key={check.id} direction="row" spacing={1.25} sx={{ alignItems: "flex-start" }}>
               <CheckIcon check={check} />
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={600}>{check.title}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>{check.title}</Typography>
                 <Typography variant="caption" color="text.secondary" component="div">{check.detail}</Typography>
                 {!check.ok && check.fix && (
                   <Typography variant="caption" component="code" sx={{ fontFamily: "monospace", display: "block", mt: 0.5 }}>
@@ -69,7 +69,7 @@ export function ContainerSetupPanel({ active }: { active: boolean }) {
         </Stack>
       </Card>
       {failing.length > 0 && flags && (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1 }}>
           <Typography variant="caption" color="text.secondary">
             Recreate the container with these extra flags to fix the issues above.
           </Typography>

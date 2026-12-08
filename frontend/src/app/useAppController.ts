@@ -20,7 +20,7 @@ import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useT
 
 import {
   useAppData,
-  usePortalInjection,
+  useNetlabLinksPalettePortal,
   useDeployLogCopyButton,
   useTabManager,
   useLabLifecycle,
@@ -276,7 +276,7 @@ export function useAppController() {
     persistAgentsPanelOpen(assistantOpen);
   }, [assistantOpen]);
 
-  // ── Left sidebar toggle ──────────────────────────────────────────────────────
+  // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
   const handleToggleLeftSidebar = useCallback(() => {
@@ -331,49 +331,10 @@ export function useAppController() {
     }, []),
   });
 
-  const { portalContainer, navbarPortalContainer, tabBarContainer, leftSidebarToggleContainer, netlabLinksPaletteContainer } = usePortalInjection();
+  const netlabLinksPaletteContainer = useNetlabLinksPalettePortal();
 
   // Drop a "Copy" button into clab-ui's vendored deploy-progress modal.
   useDeployLogCopyButton();
-
-  // Sync left sidebar open/closed state to the DOM.
-  // Matches the structural selector used in usePortalInjection (no data-testid needed in clab-ui).
-  useEffect(() => {
-    const app = document.querySelector<HTMLElement>('[data-testid="topoviewer-app"]');
-    const layoutRow = app?.children[1] as HTMLElement | undefined;
-    const pane = layoutRow?.firstElementChild as HTMLElement | null;
-    if (!pane) return;
-
-    pane.style.transition = [
-      "width 250ms cubic-bezier(0.4, 0, 0.2, 1)",
-      "min-width 250ms cubic-bezier(0.4, 0, 0.2, 1)",
-      "max-width 250ms cubic-bezier(0.4, 0, 0.2, 1)",
-      "border-color 250ms cubic-bezier(0.4, 0, 0.2, 1)"
-    ].join(", ");
-
-    // On a phone the explorer slides over the canvas instead of squeezing it: almost full width, leaving a strip
-    // for the handle, so the lab keeps the whole screen once a tab is open.
-    const row = layoutRow as HTMLElement;
-    row.style.position = isPhone ? "relative" : "";
-    Object.assign(pane.style, isPhone
-      ? { position: "absolute", top: "0", bottom: "0", left: "0", zIndex: "1250", boxShadow: isLeftSidebarOpen ? "0 0 24px rgba(0,0,0,.35)" : "none" }
-      : { position: "", top: "", bottom: "", left: "", zIndex: "", boxShadow: "" });
-
-    if (isLeftSidebarOpen) {
-      const width = isPhone ? "calc(100% - 36px)" : "";
-      pane.style.width = width;
-      pane.style.minWidth = width;
-      pane.style.maxWidth = width;
-      pane.style.borderRightWidth = "";
-      pane.style.pointerEvents = "";
-    } else {
-      pane.style.width = "0px";
-      pane.style.minWidth = "0px";
-      pane.style.maxWidth = "0px";
-      pane.style.borderRightWidth = "0px";
-      pane.style.pointerEvents = "none";
-    }
-  }, [isLeftSidebarOpen, isPhone, leftSidebarToggleContainer]); // the handle exists once clab-ui rendered the pane
 
   // Stable data refs consumed by the explorer controller (avoids rebuilding controller on every render)
   const labFilesRef = useRef(labFiles); labFilesRef.current = labFiles;
@@ -1288,7 +1249,7 @@ export function useAppController() {
     handleOpenLab, handleActivateLabTab, handleCloseLab,
     handleFileTabChange, handleFileTabSave, handleFileTabReload,
     handleCreateLab, openNewLabWithAi, getOrCreateSession,
-    portalContainer, navbarPortalContainer, tabBarContainer, leftSidebarToggleContainer, netlabLinksPaletteContainer,
+    netlabLinksPaletteContainer,
     isLeftSidebarOpen, handleToggleLeftSidebar, isPhone,
     themeMode, handleThemeChange,
     labFiles, workspaces, setWorkspaces, fetchFiles,

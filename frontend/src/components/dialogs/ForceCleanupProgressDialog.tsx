@@ -81,7 +81,7 @@ export function ForceCleanupProgressDialog({ open, instanceId, onClose, onDone }
   return (
     <Dialog open={open} onClose={running ? undefined : onClose} maxWidth="md" fullWidth>
       <DialogTitle sx={{ pb: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Force cleanup{instanceId ? ` · ${instanceId}` : ""}

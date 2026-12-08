@@ -39,7 +39,7 @@ export function ManagedNetlabCard({ netlabFound, onChanged }: { netlabFound: boo
 
   return (
     <Card variant="outlined" sx={{ p: 1.5, borderColor: netlabFound ? undefined : "primary.main" }}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.25 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 0.25 }}>
         <DownloadIcon fontSize="small" color="primary" />
         <Typography variant="subtitle2">{netlabFound ? "netlab managed by netlab-ui" : "No netlab yet?"}</Typography>
       </Stack>

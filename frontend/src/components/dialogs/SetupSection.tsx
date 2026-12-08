@@ -12,7 +12,7 @@ export function SetupSection({ title, value, action, children, defaultExpanded }
   defaultExpanded?: boolean;
 }) {
   const head = (
-    <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 0 }}>
+    <Stack direction="row" spacing={1} sx={{ alignItems: "center", flex: 1, minWidth: 0 }}>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>{title}</Typography>
       <Box sx={{ flex: 1 }} />
       {value !== undefined && (

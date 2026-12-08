@@ -1,4 +1,4 @@
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
 import type { DeployDiffResult, DeployPlan } from "../api/client";
@@ -20,7 +20,7 @@ function ValidationSummaryAlert({ validationIssues, errors, warnings }: {
       </Typography>
       <Stack spacing={0.5} sx={{ maxHeight: 150, overflow: "auto" }}>
         {validationIssues.map((issue, index) => (
-          <Stack key={`${issue.entityType}:${issue.entityId}:${index}`} direction="row" spacing={0.75} alignItems="flex-start">
+          <Stack key={`${issue.entityType}:${issue.entityId}:${index}`} direction="row" spacing={0.75} sx={{ alignItems: "flex-start" }}>
             <Chip size="small" color={issue.severity === "error" ? "error" : "warning"} variant="outlined" label={issue.entityId || issue.entityType} />
             <Typography variant="caption" sx={{ pt: 0.4, overflowWrap: "anywhere" }}>{issue.message}</Typography>
           </Stack>

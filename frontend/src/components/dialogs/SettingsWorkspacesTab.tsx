@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Box, Button, Card, Chip, Divider, IconButton, InputAdornment, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import type { WorkspaceEntry } from "../../lifecycle/types";
@@ -56,9 +56,9 @@ export function SettingsWorkspacesTab({ workspaces, onAddWorkspace, onRemoveWork
 
   return (
     <Stack spacing={2.5}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
         <Box>
-          <Typography variant="subtitle2" fontWeight={650}>Workspace folders</Typography>
+          <Typography variant="subtitle2" sx={{ fontWeight: 650 }}>Workspace folders</Typography>
           <Typography variant="caption" color="text.secondary">
             Netlab automatically discovers topology YAML files inside these directories.
           </Typography>
@@ -79,17 +79,17 @@ export function SettingsWorkspacesTab({ workspaces, onAddWorkspace, onRemoveWork
             const wsName = ws.path.split("/").filter(Boolean).pop() || ws.path;
             return (
               <Card key={ws.path} variant="outlined" sx={{ p: 1.5 }}>
-                <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5}>
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", justifyContent: "space-between" }}>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
                     <FolderOpenIcon color="primary" fontSize="small" />
                     <Box sx={{ minWidth: 0 }}>
-                      <Stack direction="row" alignItems="center" spacing={1}>
-                        <Typography variant="body2" fontWeight={600} noWrap>{wsName}</Typography>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                        <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{wsName}</Typography>
                         {ws.labCount !== undefined && (
                           <Chip size="small" variant="outlined" label={`${ws.labCount} labs`} sx={{ height: 18, fontSize: "0.7rem" }} />
                         )}
                       </Stack>
-                      <Typography variant="caption" color="text.secondary" sx={{ fontFamily: "monospace" }} noWrap display="block">
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontFamily: "monospace" }} noWrap>
                         {ws.path}
                       </Typography>
                     </Box>
@@ -109,7 +109,7 @@ export function SettingsWorkspacesTab({ workspaces, onAddWorkspace, onRemoveWork
       <Divider />
 
       <Box>
-        <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
           Add workspace folder
         </Typography>
         <Stack direction="row" spacing={1}>
@@ -121,13 +121,13 @@ export function SettingsWorkspacesTab({ workspaces, onAddWorkspace, onRemoveWork
             onChange={(e) => setNewPath(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); }}
             disabled={loading}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <FolderOutlinedIcon fontSize="small" color="action" />
                 </InputAdornment>
               )
-            }}
+            } }}
           />
           <Button variant="outlined" onClick={() => setBrowseOpen(true)} disabled={loading} sx={{ whiteSpace: "nowrap" }}>
             Browse...

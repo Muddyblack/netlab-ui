@@ -82,7 +82,7 @@ export function FolderBrowserDialog({ open, onClose, onChoose }: Props) {
       <DialogTitle>Add Folder to Workspace</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={1.5}>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Button
               size="small"
               startIcon={<ArrowUpwardIcon fontSize="small" />}

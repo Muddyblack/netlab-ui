@@ -472,6 +472,12 @@ export function createApiClabUiHost(options?: {
     captureInterface(nodeName: string, interfaceName: string) {
       openCapture(nodeName, interfaceName);
     },
+    captureInterfaces(nodeName: string, interfaceNames: string[]) {
+      for (const interfaceName of interfaceNames) openCapture(nodeName, interfaceName);
+    },
+    captureTargets(targets: { nodeName: string; interfaceName: string }[]) {
+      for (const target of targets) openCapture(target.nodeName, target.interfaceName);
+    },
     setLinkImpairment(nodeName: string, interfaceName: string, data: unknown) {
       if (!currentSessionId) return;
       const fields = typeof data === "object" && data !== null ? data : {};

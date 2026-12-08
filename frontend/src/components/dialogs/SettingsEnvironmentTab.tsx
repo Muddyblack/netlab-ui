@@ -17,7 +17,7 @@ function cleanVersion(value?: string | null): string {
 
 function InfoRow({ label, value }: { label: string; value?: string | null }) {
   return (
-    <Stack direction="row" justifyContent="space-between" gap={2}>
+    <Stack direction="row" sx={{ justifyContent: "space-between", gap: 2 }}>
       <Typography variant="body2" color={TEXT_SECONDARY}>{label}</Typography>
       <Typography variant="body2" sx={{ fontFamily: "monospace", textAlign: "right", overflowWrap: "anywhere" }}>
         {value || "—"}
@@ -59,7 +59,7 @@ function ResolvedEnvironment({ environment }: { environment: NetlabEnvironment |
   const toolEnv = Object.entries(env.toolEnv ?? {}).map(([k, v]) => `${k}=${v}`).join("  ");
   return (
     <Box>
-      <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+      <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
         Resolved Environment Details
       </Typography>
       <Card variant="outlined" sx={{ p: 2 }}>
@@ -87,7 +87,7 @@ function NetlabPathField({ value, onChange, busy, onSave }: {
 }) {
   return (
     <Box>
-      <Typography variant="subtitle2" fontWeight={650} gutterBottom>
+      <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
         Netlab Executable Location
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>

@@ -19,7 +19,7 @@ const TEST_HINTS: Record<string, string> = {
 function Section({ icon, title, hint, children }: { icon: React.ReactNode; title: string; hint: string; children: React.ReactNode }) {
   return (
     <Card variant="outlined" sx={{ p: 1.5 }}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.25 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 0.25 }}>
         {icon}
         <Typography variant="subtitle2">{title}</Typography>
       </Stack>
@@ -99,7 +99,7 @@ export function NetlabSetupHelpers() {
       {catalog.tests.length > 0 && (
         <Section icon={<FactCheckIcon fontSize="small" color="primary" />} title="Check my setup"
           hint="Runs netlab test: a real deploy of a tiny lab, the fastest proof a provider works on this host.">
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
             {catalog.tests.map((provider) => (
               <Button key={provider} size="small" variant={provider === "clab" ? "contained" : "outlined"}
                 title={TEST_HINTS[provider]} onClick={() => selfTest(provider)}>
@@ -115,7 +115,7 @@ export function NetlabSetupHelpers() {
           hint="netlab install: missing Ansible, containerlab, libvirt or GraphViz, installed the way netlab expects.">
           <Stack spacing={0.5}>
             {catalog.install.map((item) => (
-              <Stack key={item.id} direction="row" spacing={1} alignItems="center">
+              <Stack key={item.id} direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Chip size="small" label={item.id} sx={{ minWidth: 92, fontFamily: "monospace" }} />
                 <Typography variant="body2" sx={{ flex: 1 }}>{item.description}</Typography>
                 <Button size="small" variant="text" onClick={() => install(item.id, item.description)}>Install…</Button>
@@ -130,7 +130,7 @@ export function NetlabSetupHelpers() {
           hint="netlab clab build: images for devices netlab builds itself (BIRD, dnsmasq, …).">
           <Stack spacing={0.5}>
             {catalog.builds.map((item) => (
-              <Stack key={item.id} direction="row" spacing={1} alignItems="center">
+              <Stack key={item.id} direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Chip size="small" label={item.id} sx={{ minWidth: 92, fontFamily: "monospace" }} />
                 <Typography variant="body2" sx={{ flex: 1 }}>{item.description}</Typography>
                 <Button size="small" variant="text" onClick={() => build(item.id, item.description)}>Build…</Button>
@@ -143,7 +143,7 @@ export function NetlabSetupHelpers() {
       {catalog.boxes.length > 0 && (
         <Section icon={<BuildIcon fontSize="small" color="primary" />} title="Vagrant boxes for libvirt"
           hint="netlab libvirt config: the step-by-step recipe for turning a vendor disk image into a Vagrant box.">
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <TextField select size="small" label="Device" value={box} onChange={(event) => setBox(event.target.value)} sx={{ minWidth: 180 }}>
               {catalog.boxes.map((device) => <MenuItem key={device} value={device}>{device}</MenuItem>)}
             </TextField>

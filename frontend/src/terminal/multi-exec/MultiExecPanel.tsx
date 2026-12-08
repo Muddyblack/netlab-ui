@@ -8,7 +8,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
 import PlaylistPlayIcon from "@mui/icons-material/PlaylistPlay";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 
 import { useNodes } from "@containerlab/clab-ui";
 
@@ -294,7 +294,7 @@ export function MultiExecPanel({ sessionId }: { sessionId: string }) {
             setSelection([...new Set(next)]);
           }}
           getOptionLabel={(option) => (typeof option === "string" ? option : option.label)}
-          isOptionEqualToValue={(a, b) => a.value === b.value}
+          isOptionEqualToValue={(a, b) => (typeof b === "string" ? a.value === b : a.value === b.value)}
           groupBy={(option) => GROUP_HEADINGS[option.kind]}
           renderOption={(props, option) => (
             <li {...props} key={option.value}>
@@ -303,8 +303,8 @@ export function MultiExecPanel({ sessionId }: { sessionId: string }) {
               </Typography>
             </li>
           )}
-          renderTags={(value, getTagProps) => value.map((option, index) => {
-            const { key: _key, ...tagProps } = getTagProps({ index });
+          renderValue={(value, getItemProps) => value.map((option, index) => {
+            const { key: _key, ...tagProps } = getItemProps({ index });
             const item = typeof option === "string" ? patternOption(option) : option;
             return (
               <Chip
@@ -340,7 +340,7 @@ export function MultiExecPanel({ sessionId }: { sessionId: string }) {
           inputRef={commandRef}
           placeholder={mode === "shell" ? "ip route | head" : "show ip route"}
           title="Enter runs it · ↑/↓ browse history"
-          inputProps={{ "aria-label": "Command", style: { fontFamily: "monospace" } }}
+          slotProps={{ htmlInput: { "aria-label": "Command", style: { fontFamily: "monospace" } } }}
           sx={{ flex: "3 1 160px", minWidth: 140 }}
         />
         {busy ? (

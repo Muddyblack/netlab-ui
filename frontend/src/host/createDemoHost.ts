@@ -74,6 +74,8 @@ export function createDemoClabUiHost(options?: { explorer?: WindowHostOptions["e
       }
     },
     captureInterface() {},
+    captureInterfaces() {},
+    captureTargets() {},
     setLinkImpairment() {},
     saveCustomNode() {},
     deleteCustomNode() {},

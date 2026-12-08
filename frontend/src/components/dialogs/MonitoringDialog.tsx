@@ -33,7 +33,7 @@ import { useIsPhone } from "../../hooks/useIsPhone";
 import { MonitoringOptions, type MonitoringOptionChange } from "./MonitoringOptions";
 import { MonitoringScopeEditor } from "./MonitoringScopeEditor";
 import { SetupSection } from "./SetupSection";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ShowChartIcon from "@mui/icons-material/ShowChart";
@@ -217,7 +217,7 @@ function DashboardMenu({ port, dash, nodes, live }: {
 function MissingList({ missing }: { missing: MonitoringSummary["missing"] }) {
   if (missing.length === 0) {
     return (
-      <Stack direction="row" spacing={0.75} alignItems="center">
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
         <CheckCircleOutlineIcon fontSize="small" color="success" />
         <Typography variant="body2" color="text.secondary">
           Every session and adjacency the topology defines is up.
@@ -285,7 +285,7 @@ function HealthTab({ state, summary, updatedAt }: {
         <>
           {/* What is down comes first: it's the reason to look. */}
           <MissingList missing={summary.missing} />
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
             <HealthTile label="Nodes up" up={summary.nodesUp} expected={summary.nodes} />
             {protocols.map((item) => (
               <HealthTile key={item.label} label={item.label} up={item.up} expected={item.expected} />
@@ -520,8 +520,7 @@ function DefinedFaultRow({ fault, last, disabled, onRun }: {
     <Stack
       direction="row"
       spacing={1.5}
-      alignItems="center"
-      sx={{ px: 1.25, py: 0.75, border: 1, borderColor: "divider", borderRadius: 1 }}
+      sx={{ alignItems: "center", px: 1.25, py: 0.75, border: 1, borderColor: "divider", borderRadius: 1 }}
     >
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -612,7 +611,7 @@ function QuickTest({ links, prefill, hasDefined, validationTests, running, busy,
     <Typography variant="overline" color="text.secondary" sx={{ mb: -1.5 }}>
       {hasDefined ? "Quick test" : "Test a link"}
     </Typography>
-    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
       <Autocomplete
         size="small"
         options={links.map((item) => item.link)}
@@ -733,9 +732,7 @@ function LatestRun({ run: latest }: { run: ScenarioRun }) {
       <Stack
         direction="row"
         spacing={1}
-        alignItems="baseline"
-        sx={{ mb: 0.75 }}
-        flexWrap="wrap"
+        sx={{ alignItems: "baseline", flexWrap: "wrap", mb: 0.75 }}
         useFlexGap
       >
         <Typography variant="subtitle2">
@@ -938,7 +935,7 @@ function SetupTab({
         ) : (
           <Stack spacing={0.75}>
             {[...groups.entries()].map(([methods, nodes]) => (
-              <Stack key={methods} direction="row" spacing={1} alignItems="center">
+              <Stack key={methods} direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Stack direction="row" spacing={0.5} sx={{ minWidth: 90 }}>
                   {methods.split(" + ").map((method) => (
                     <Tooltip key={method} title={METHOD_HELP[method] ?? method}>
@@ -1057,7 +1054,7 @@ function MonitoringTabContent({ c, sessionId, prefill }: { c: MonitoringControll
 function MonitoringTitleRow({ c }: { c: MonitoringController }) {
   const { state, busy, toggle, status } = c;
   return (
-    <Stack direction="row" spacing={1.5} alignItems="center">
+    <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
       <Typography variant="h6" component="span">
         Monitoring
       </Typography>
@@ -1075,7 +1072,7 @@ function MonitoringTitleRow({ c }: { c: MonitoringController }) {
         <Tooltip
           title={state.enabled ? "Stop monitoring this lab" : "Monitor this lab (every deploy)"}
         >
-          <Stack direction="row" alignItems="center">
+          <Stack direction="row" sx={{ alignItems: "center" }}>
             <Typography variant="body2" color="text.secondary" sx={{ display: { xs: "none", sm: "block" } }}>
               Monitor this lab
             </Typography>
@@ -1097,7 +1094,7 @@ function MonitoringIntro({ c }: { c: MonitoringController }) {
   const { state, error } = c;
   if (!state) {
     return error ? null : (
-      <Stack alignItems="center" sx={{ py: 4 }}>
+      <Stack sx={{ alignItems: "center", py: 4 }}>
         <CircularProgress size={24} />
       </Stack>
     );
@@ -1179,7 +1176,7 @@ export function MonitoringPanel({ sessionId }: { sessionId: string }) {
   const { state, busy, error, setError, tab, setTab, toggle, status } = c;
   return (
     <Box sx={{ p: 1.5, overflow: "auto", height: "100%" }}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
         <Typography variant="subtitle1">Monitoring</Typography>
         {status && <Chip size="small" color={status.color} variant={status.color === "default" ? "outlined" : "filled"} label={status.label} />}
         {busy && <CircularProgress size={14} />}
@@ -1208,7 +1205,7 @@ export function MonitoringPanel({ sessionId }: { sessionId: string }) {
         </Alert>
       )}
       {!state && !error && (
-        <Stack alignItems="center" sx={{ py: 3 }}>
+        <Stack sx={{ alignItems: "center", py: 3 }}>
           <CircularProgress size={22} />
         </Stack>
       )}

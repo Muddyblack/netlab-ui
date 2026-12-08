@@ -74,13 +74,13 @@ export function DerivationInspector({ node }: { node: DerivationNode | undefined
 
   return (
     <Stack spacing={1}>
-      <Stack direction="row" alignItems="center" spacing={0.75}>
+      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
         <AccountTreeOutlinedIcon fontSize="small" color="action" />
         <Typography variant="overline" color="text.secondary">Derivation · {node.node}</Typography>
       </Stack>
 
       {node.groups.length > 0 && (
-        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
           <Typography variant="caption" color="text.secondary">groups</Typography>
           {node.groups.map((group) => <Chip key={group} size="small" variant="outlined" label={group} sx={{ height: 20 }} />)}
         </Stack>
@@ -88,9 +88,9 @@ export function DerivationInspector({ node }: { node: DerivationNode | undefined
 
       <OriginBar node={node} />
 
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
         {(["authored", "inherited", "computed"] as const).map((origin) => (
-          <Stack key={origin} direction="row" spacing={0.5} alignItems="center">
+          <Stack key={origin} direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
             <Box sx={{ width: 10, height: 10, borderRadius: "2px", bgcolor: ORIGIN_COLOR[origin] }} />
             <Typography variant="caption" color="text.secondary">{ORIGIN_LABEL[origin]}</Typography>
           </Stack>

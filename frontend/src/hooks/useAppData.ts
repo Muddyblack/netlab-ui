@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type HealthStatus, type LabFileEntry } from "../api/client";
 import { getApiBase } from "../api/endpoint";
+import { effectiveStandaloneTheme, readStandaloneAppearance } from "@containerlab/clab-ui/workspace/state";
 import {
   applyResolvedThemeVars,
-  persistThemeMode,
-  readPersistedThemeMode,
-  resolveThemeMode,
+  setAppearance,
+  useStandaloneAppearance,
   type AppThemeMode
 } from "../theme";
 import {
@@ -97,7 +97,8 @@ export function useAppData({ hostRef, onFilesChanged, onTransformDone }: Options
     const cached = readCachedHealth();
     return cached ? { status: "ready", health: cached, error: null } : { status: "checking", health: null, error: null };
   });
-  const [themeMode, setThemeMode] = useState<AppThemeMode>(() => resolveThemeMode());
+  const appearance = useStandaloneAppearance();
+  const themeMode: AppThemeMode = effectiveStandaloneTheme(appearance.mode);
   const [labFiles, setLabFiles] = useState<LabFileEntry[]>([]);
   const [runningLabsStatus, setRunningLabsStatus] = useState<RunningLabsStatus>({});
   const [workspaces, setWorkspaces] = useState<WorkspaceEntry[]>([]);
@@ -159,23 +160,10 @@ export function useAppData({ hostRef, onFilesChanged, onTransformDone }: Options
   }, [startup.status]);
 
   // ── Theme sync ───────────────────────────────────────────────────────────────
-  useEffect(() => { applyResolvedThemeVars(themeMode); }, [themeMode]);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => { if (!readPersistedThemeMode()) setThemeMode(resolveThemeMode()); };
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    }
-    // Safari < 14 fallback — addListener/removeListener are deprecated but
-    // still declared on MediaQueryList, so no cast is needed.
-    mq.addListener(onChange);
-    return () => mq.removeListener(onChange);
-  }, []);
+  useEffect(() => { applyResolvedThemeVars(themeMode); }, [themeMode, appearance]);
 
   const handleThemeChange = useCallback((next: AppThemeMode) => {
-    setThemeMode(next);
-    persistThemeMode(next);
+    setAppearance({ ...readStandaloneAppearance(), mode: next });
   }, []);
 
   // ── Files + workspaces ───────────────────────────────────────────────────────

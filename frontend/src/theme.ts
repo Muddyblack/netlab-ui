@@ -1,8 +1,14 @@
-import { applyThemeVars } from "@containerlab/clab-ui/theme";
+import { useSyncExternalStore } from "react";
+import {
+  applyStandaloneAppearance,
+  effectiveStandaloneTheme,
+  persistStandaloneAppearance,
+  readStandaloneAppearance,
+  watchStandaloneAppearance,
+  type StandaloneAppearance
+} from "@containerlab/clab-ui/workspace/state";
 
 export type AppThemeMode = "light" | "dark";
-
-const THEME_STORAGE_KEY = "clab-standalone-theme";
 
 export function parseThemeMode(value: unknown): AppThemeMode | undefined {
   return value === "light" || value === "dark" ? value : undefined;
@@ -15,24 +21,54 @@ export function getSystemThemeMode(): AppThemeMode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function readPersistedThemeMode(): AppThemeMode | undefined {
-  try {
-    return parseThemeMode(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    return undefined;
-  }
+/** The light/dark mode the stored appearance (mode "system" included) resolves to right now. */
+export function resolveThemeMode(): AppThemeMode {
+  return effectiveStandaloneTheme(readStandaloneAppearance().mode);
 }
 
-export function resolveThemeMode(): AppThemeMode {
-  return readPersistedThemeMode() ?? getSystemThemeMode();
+/** An explicit light/dark choice was stored (as opposed to following the system). */
+export function readPersistedThemeMode(): AppThemeMode | undefined {
+  const mode = readStandaloneAppearance().mode;
+  return mode === "system" ? undefined : mode;
 }
 
 export function persistThemeMode(mode: AppThemeMode): void {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, mode);
-  } catch {
-    // Ignore persistence failures.
-  }
+  persistStandaloneAppearance({ ...readStandaloneAppearance(), mode });
+}
+
+/** Saves the appearance (mode, per-mode theme ids, custom themes), repaints and notifies subscribers. */
+export function setAppearance(next: StandaloneAppearance): void {
+  persistStandaloneAppearance(next);
+  applyResolvedThemeVars(effectiveStandaloneTheme(next.mode));
+  for (const listener of listeners) listener();
+}
+
+const listeners = new Set<() => void>();
+let cachedAppearance: StandaloneAppearance | undefined;
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  const stop = watchStandaloneAppearance(() => {
+    cachedAppearance = undefined;
+    applyResolvedThemeVars(resolveThemeMode());
+    listener();
+  });
+  return () => {
+    listeners.delete(listener);
+    stop();
+  };
+}
+
+function snapshot(): StandaloneAppearance {
+  // useSyncExternalStore needs a stable reference between changes.
+  const fresh = readStandaloneAppearance();
+  if (!cachedAppearance || JSON.stringify(cachedAppearance) !== JSON.stringify(fresh)) cachedAppearance = fresh;
+  return cachedAppearance;
+}
+
+/** The stored appearance, live: re-renders when this or another window changes it. */
+export function useStandaloneAppearance(): StandaloneAppearance {
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
 /**
@@ -64,11 +100,30 @@ const EXTRA_VARS: Record<AppThemeMode, Record<string, string>> = {
 export const statusText = (color: string): string =>
   `color-mix(in srgb, ${color}, black var(--netlab-ui-status-shade, 0%))`;
 
-export function applyResolvedThemeVars(mode: AppThemeMode): void {
-  applyThemeVars(mode);
-  const root = document.documentElement;
-  for (const [key, value] of Object.entries(EXTRA_VARS[mode])) root.style.setProperty(key, value);
-  root.style.setProperty("color-scheme", mode);
-  root.classList.toggle("light", mode === "light");
-}
+/** netlab's orange accent. Painted over the stock themes only; any other preset or custom theme keeps its own accent. */
+const BRAND_VARS: Record<string, string> = {
+  "--clab-ui-button-background": "#ff9800",
+  "--vscode-button-background": "#ff9800",
+  "--vscode-focusBorder": "#ff9800",
+  "--clab-ui-focus-border": "#ff9800",
+  "--vscode-badge-background": "rgba(255, 152, 0, 0.2)",
+  "--vscode-textLink-foreground": "#ffb300",
+  "--vscode-textLink-activeForeground": "#ffc247",
+  "--vscode-progressBar-background": "#ff9800",
+  "--vscode-list-focusOutline": "#ff9800"
+};
+const BRANDED_THEMES = new Set(["light-modern", "light-classic", "dark-modern", "black"]);
 
+export function applyResolvedThemeVars(mode?: AppThemeMode): void {
+  // Paints the selected theme (any of clab-ui's built-ins or a custom one) and returns the mode it ended up in.
+  const appearance = readStandaloneAppearance();
+  const painted = applyStandaloneAppearance(appearance, mode);
+  const root = document.documentElement;
+  for (const [key, value] of Object.entries(EXTRA_VARS[painted])) root.style.setProperty(key, value);
+  const themeId = painted === "light" ? appearance.lightTheme : appearance.darkTheme;
+  const branded = BRANDED_THEMES.has(themeId);
+  for (const [key, value] of Object.entries(BRAND_VARS)) {
+    if (branded) root.style.setProperty(key, value);
+    else if (root.style.getPropertyValue(key) === value) root.style.removeProperty(key);
+  }
+}

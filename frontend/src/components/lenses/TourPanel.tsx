@@ -2,7 +2,7 @@ import AddAPhotoOutlinedIcon from "@mui/icons-material/AddAPhotoOutlined";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import CloseIcon from "@mui/icons-material/Close";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import ReplayIcon from "@mui/icons-material/Replay";
 import SaveIcon from "@mui/icons-material/Save";
@@ -141,10 +141,10 @@ export function TourPanel({
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "hidden" }}>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 0.5, py: 0.5 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", px: 0.5, py: 0.5 }}>
         <PlayArrowIcon color="warning" fontSize="small" />
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="subtitle2" fontWeight={700}>Tour</Typography>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Tour</Typography>
           <Typography variant="caption" color="text.secondary">Arrange the canvas, capture it, then present</Typography>
         </Box>
         <Tooltip title="Save alongside the topology">
@@ -200,10 +200,10 @@ export function TourPanel({
                       "&:hover": { bgcolor: "action.hover" },
                     }}
                   >
-                    <Stack direction="row" alignItems="center" spacing={1}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                       <Chip size="small" label={index + 1} sx={{ height: 20, minWidth: 24 }} />
                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography variant="body2" fontWeight={500} noWrap>
+                        <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
                           {step.caption || "Untitled step"}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" noWrap>
@@ -234,7 +234,7 @@ export function TourPanel({
                           sx={{ mt: 1 }}
                         />
                         <ExerciseFields step={step} tests={tests} onChange={(patch) => updateCurrentStep((s) => ({ ...s, ...patch }))} />
-                        <Stack direction="row" justifyContent="space-between" sx={{ mt: 0.5 }}>
+                        <Stack direction="row" sx={{ justifyContent: "space-between", mt: 0.5 }}>
                           <Tooltip title="Re-snapshot this step from the current canvas">
                             <Button size="small" startIcon={<ReplayIcon fontSize="small" />} onClick={(event) => { event.stopPropagation(); recaptureStep(); }}>
                               Recapture

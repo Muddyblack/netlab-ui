@@ -31,7 +31,7 @@ export function ProposalCard({
 
   return (
     <Box sx={{ border: 1, borderColor: pending ? "primary.main" : "divider", borderRadius: 1, p: 1.25 }}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.75 }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 0.75 }}>
         <Typography variant="subtitle2" sx={{ flex: 1 }}>
           {proposal.summary || "Proposed change"}
         </Typography>
@@ -65,7 +65,7 @@ export function ProposalCard({
       )}
 
       {pending && (
-        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 0.75 }}>
+        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", mt: 0.75 }}>
           <Button size="small" variant="text" startIcon={<CloseIcon />} disabled={working} onClick={() => void resolve("reject")}>
             Reject
           </Button>

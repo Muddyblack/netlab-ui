@@ -69,7 +69,7 @@ function ConfigDiffWorkspace({ result, onlyChanged, themeMode }: { result: Confi
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "260px minmax(0, 1fr)" }, gap: 1.5, flex: 1, minHeight: 0 }}>
       <Box sx={{ display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden", border: 1, borderColor: "divider", borderRadius: 2, bgcolor: "background.paper" }}>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.5, py: 1.25, borderBottom: 1, borderColor: "divider", bgcolor: "action.hover" }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", px: 1.5, py: 1.25, borderBottom: 1, borderColor: "divider", bgcolor: "action.hover" }}>
           <FolderOutlinedIcon sx={{ fontSize: 18, color: "text.secondary" }} />
           <Typography variant="subtitle2" sx={{ flex: 1 }}>Configuration files</Typography>
           <Chip size="small" label={visibleFiles.length} sx={{ height: 22, minWidth: 30 }} />
@@ -88,7 +88,7 @@ function ConfigDiffWorkspace({ result, onlyChanged, themeMode }: { result: Confi
                   primary={file.module}
                   secondary={file.path}
                   slotProps={{
-                    primary: { variant: "body2", fontWeight: 600 },
+                    primary: { variant: "body2", sx: { fontWeight: 600 } },
                     secondary: { noWrap: true, title: file.path },
                   }}
                   sx={{ my: 0, minWidth: 0 }}
@@ -125,7 +125,7 @@ function ConfigDiffToolbar({ nodes, left, right, setLeft, setRight, onlyChanged,
 }) {
   return (
     <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5, bgcolor: "action.hover", borderBottom: 1, borderColor: "divider" }}>
-      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} spacing={1}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { xs: "stretch", sm: "center" } }}>
         <FormControl size="small" sx={{ minWidth: 180, flex: { sm: 1 }, maxWidth: { sm: 300 } }}>
           <InputLabel>Original node</InputLabel>
           <Select label="Original node" value={left} onChange={(event) => setLeft(event.target.value)}>
@@ -197,7 +197,7 @@ function ConfigDiffResultBody({ loading, errorMsg, nodes, result, left, right, o
   }
   return (
     <Stack spacing={1.5} sx={{ flex: 1, minHeight: 0 }}>
-      <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+      <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
         <Chip size="small" color={result.summary.different ? "warning" : "default"} variant="outlined" label={`${result.summary.different} changed`} />
         <Chip size="small" variant="outlined" label={`${result.summary.same} identical`} />
         <Chip size="small" color={result.summary.onlyLeft ? "error" : "default"} variant="outlined" label={`${result.summary.onlyLeft} only in ${left}`} />
@@ -270,7 +270,7 @@ export function ConfigDiffDialog({ open, sessionId, nodes: fallbackNodes, themeM
       slotProps={{ paper: { sx: { height: { xs: "94vh", md: "86vh" }, borderRadius: { xs: 0, sm: 2.5 }, overflow: "hidden" } } }}
     >
       <DialogTitle sx={{ px: { xs: 2, sm: 2.5 }, py: 1.75 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           <Box sx={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 2, bgcolor: "primary.main", color: "primary.contrastText", flexShrink: 0 }}>
             <DifferenceOutlinedIcon fontSize="small" />
           </Box>

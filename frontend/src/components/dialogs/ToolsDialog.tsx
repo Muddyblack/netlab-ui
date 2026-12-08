@@ -60,13 +60,13 @@ function ToolRow({ tool, labDeployed, busy, onToggle, onAction, onConnect }: {
   const note = hint(tool, labDeployed);
   return (
     <Box sx={{ border: 1, borderColor: tool.enabled ? "primary.main" : "divider", borderRadius: 1.5, p: 1.5 }}>
-      <Stack direction="row" spacing={1.5} alignItems="flex-start">
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
         <Tooltip title={tool.enabled ? "Stop starting it with the lab" : "Start it with the lab"}>
           <Switch checked={tool.enabled} disabled={busy} onChange={(_event, on) => onToggle(on)}
             slotProps={{ input: { "aria-label": `Start ${tool.title} with the lab` } }} />
         </Tooltip>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
             <Typography variant="subtitle2">{tool.title}</Typography>
             {statusChip(tool, labDeployed)}
             {busy && <CircularProgress size={14} />}
@@ -74,7 +74,7 @@ function ToolRow({ tool, labDeployed, busy, onToggle, onAction, onConnect }: {
           {tool.description && <Typography variant="body2" color="text.secondary">{tool.description}</Typography>}
           {note && <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>{note}</Typography>}
           {tool.deployed && (
-            <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mt: 1 }} useFlexGap>
               {tool.running && tool.urls.map((url, index) => (
                 <Button key={url} size="small" variant="contained" startIcon={<OpenInNewIcon />}
                   href={reachableUrl(url)} target="_blank" rel="noopener noreferrer">
@@ -160,7 +160,7 @@ export function ToolsDialog() {
             {error.tool ? `${error.tool}: ` : ""}{error.text}
           </Alert>
         )}
-        {!data && !error && <Stack alignItems="center" sx={{ py: 4 }}><CircularProgress size={24} /></Stack>}
+        {!data && !error && <Stack sx={{ alignItems: "center", py: 4 }}><CircularProgress size={24} /></Stack>}
         {data && tools.length === 0 && (
           <Typography color="text.secondary">This netlab defines no external tools.</Typography>
         )}

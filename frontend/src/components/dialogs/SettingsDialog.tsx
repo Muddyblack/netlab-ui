@@ -38,7 +38,6 @@ export interface SettingsDialogProps {
 
   // General
   themeMode: AppThemeMode;
-  onToggleTheme: () => void;
   notificationsSupported: boolean;
   notificationsEnabled: boolean;
   notificationPermission: NotificationPermission | "unavailable";
@@ -61,7 +60,6 @@ export function SettingsDialog({
   onClose,
   initialTab = "general",
   themeMode,
-  onToggleTheme,
   notificationsSupported,
   notificationsEnabled,
   notificationPermission,
@@ -96,7 +94,7 @@ export function SettingsDialog({
           sx={{ width: 42, height: 42 }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+          <Typography variant="h6" sx={{ lineHeight: 1.2, fontWeight: 700 }}>
             netlab-ui
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -127,7 +125,6 @@ export function SettingsDialog({
         {activeTab === 0 && (
           <SettingsGeneralTab
             themeMode={themeMode}
-            onToggleTheme={onToggleTheme}
             notificationsSupported={notificationsSupported}
             notificationsEnabled={notificationsEnabled}
             notificationPermission={notificationPermission}

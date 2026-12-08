@@ -104,13 +104,13 @@ export function ConfigsDialog() {
   const close = () => openConfigsDialog(null);
 
   return (
-    <Dialog open onClose={close} maxWidth="lg" fullWidth PaperProps={{ sx: { height: "82vh" } }}>
+    <Dialog open onClose={close} maxWidth="lg" fullWidth slotProps={{ paper: { sx: { height: "82vh" } } }}>
       <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1, pr: 6 }}>
         Running configurations
         <IconButton aria-label="Close" onClick={close} sx={{ position: "absolute", right: 8, top: 8 }}><CloseIcon /></IconButton>
       </DialogTitle>
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 1.5, minHeight: 0 }}>
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap" }}>
           <Typography variant="body2" color="text.secondary">Compare</Typography>
           <Select size="small" value={left} displayEmpty onChange={(event) => { setLeft(event.target.value); setNode(null); }} sx={{ minWidth: 280 }}
             renderValue={(value) => {
@@ -127,7 +127,7 @@ export function ConfigsDialog() {
             ))}
           </Select>
           <Box sx={{ flex: 1 }} />
-          {busy && <Stack direction="row" spacing={1} alignItems="center"><CircularProgress size={14} /><Typography variant="caption">{busy}</Typography></Stack>}
+          {busy && <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}><CircularProgress size={14} /><Typography variant="caption">{busy}</Typography></Stack>}
           <Tooltip title="Re-read the live configurations">
             <span><IconButton size="small" aria-label="Refresh drift" disabled={!left || Boolean(busy)} onClick={() => setRefresh((value) => value + 1)}>
               <RefreshIcon fontSize="small" />
@@ -148,7 +148,7 @@ export function ConfigsDialog() {
           <List dense sx={{ width: 220, flexShrink: 0, overflow: "auto", border: 1, borderColor: "divider", borderRadius: 1 }}>
             {(drift ?? []).map((row) => (
               <ListItemButton key={row.node} selected={row.node === node} onClick={() => setNode(row.node)}>
-                <ListItemText primary={row.node} primaryTypographyProps={{ fontFamily: "monospace" }} />
+                <ListItemText primary={row.node} slotProps={{ primary: { sx: { fontFamily: "monospace" } } }} />
                 <DriftChip row={row} />
               </ListItemButton>
             ))}

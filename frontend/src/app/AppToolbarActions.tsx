@@ -3,6 +3,8 @@ import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import SearchIcon from "@mui/icons-material/Search";
 import SettingsIcon from "@mui/icons-material/Settings";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import { NetlabMascot } from "../components/agents/NetlabMascot";
 import { terminalShortcutLabel, useQuickOpenShortcut } from "./terminalShortcut";
 
@@ -20,6 +22,10 @@ interface AppToolbarActionsProps {
   assistantStatus: "connecting" | "ready" | "absent";
   hasLab: boolean;
   onToggleAssistant: () => void;
+  themeMode: "light" | "dark";
+  onToggleTheme: () => void;
+  /** Phone: keep only what a phone is for (theme, settings); quick open, agents and notifications are desktop tools. */
+  compact?: boolean;
 }
 
 function assistantTooltip(status: AppToolbarActionsProps["assistantStatus"], open: boolean, hasLab: boolean): string {
@@ -45,14 +51,17 @@ export function AppToolbarActions({
   assistantOpen,
   assistantStatus,
   hasLab,
-  onToggleAssistant
+  onToggleAssistant,
+  themeMode,
+  onToggleTheme,
+  compact = false
 }: AppToolbarActionsProps) {
   const notificationTooltip = notificationTooltipFor(notificationsEnabled, notificationPermission);
   const quickOpenShortcut = useQuickOpenShortcut();
 
   return (
-    <Stack direction="row" spacing={0.5} alignItems="center">
-      <Tooltip title={`Quick open: labs, files, nodes and commands (${terminalShortcutLabel(quickOpenShortcut)})`} arrow>
+    <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }}>
+      {!compact && <Tooltip title={`Quick open: labs, files, nodes and commands (${terminalShortcutLabel(quickOpenShortcut)})`} arrow>
         <IconButton
           size="small"
           onClick={(e) => {
@@ -63,10 +72,10 @@ export function AppToolbarActions({
         >
           <SearchIcon fontSize="small" />
         </IconButton>
-      </Tooltip>
+      </Tooltip>}
 
       {/* Always shown: it is the way into the AI agents panel. What it can do right now is in the tooltip. */}
-      <Tooltip title={assistantTooltip(assistantStatus, assistantOpen, hasLab)} arrow>
+      {!compact && <Tooltip title={assistantTooltip(assistantStatus, assistantOpen, hasLab)} arrow>
         <span>
           <IconButton
             size="small"
@@ -79,9 +88,9 @@ export function AppToolbarActions({
             <NetlabMascot size={20} state={assistantOpen ? "idle" : "sleeping"} />
           </IconButton>
         </span>
-      </Tooltip>
+      </Tooltip>}
 
-      {notificationsSupported && (
+      {notificationsSupported && !compact && (
         <Tooltip title={notificationTooltip} arrow>
           <IconButton
             size="small"
@@ -95,6 +104,20 @@ export function AppToolbarActions({
           </IconButton>
         </Tooltip>
       )}
+
+      <Tooltip title={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"} arrow>
+        <IconButton
+          size="small"
+          onClick={(e) => {
+            blurTrigger(e.currentTarget);
+            onToggleTheme();
+          }}
+          aria-label={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          data-testid="theme-toggle"
+        >
+          {themeMode === "dark" ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
+        </IconButton>
+      </Tooltip>
 
       <Tooltip title="Settings & Preferences" arrow>
         <IconButton

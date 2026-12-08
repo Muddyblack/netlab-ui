@@ -82,7 +82,7 @@ export function UpdateNotice() {
           borderLeftColor: "primary.main"
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <UpgradeIcon fontSize="small" color="primary" />
           <Typography variant="subtitle2" sx={{ flex: 1, fontWeight: 600 }}>
             netlab-ui {update.latest} is out
@@ -97,8 +97,7 @@ export function UpdateNotice() {
         {update.upgradeCommand && (
           <Stack
             direction="row"
-            alignItems="flex-start"
-            sx={{ mt: 1.25, pl: 1, borderRadius: 1, bgcolor: "action.hover", fontFamily: "monospace", fontSize: 12 }}
+            sx={{ alignItems: "flex-start", mt: 1.25, pl: 1, borderRadius: 1, bgcolor: "action.hover", fontFamily: "monospace", fontSize: 12 }}
           >
             <Box
               component="code"

@@ -20,17 +20,17 @@ export function HostSetupPanel({ active }: { active: boolean }) {
   if (!data || data.inContainer) return null;
   return (
     <Box>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-        <Typography variant="subtitle2" fontWeight={650}>Host Setup</Typography>
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 650 }}>Host Setup</Typography>
         <Button size="small" onClick={() => void reload()}>Re-check</Button>
       </Stack>
       <Card variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={1.5}>
           {data.checks.map((check) => (
-            <Stack key={check.id} direction="row" spacing={1.25} alignItems="flex-start">
+            <Stack key={check.id} direction="row" spacing={1.25} sx={{ alignItems: "flex-start" }}>
               <CheckIcon check={check} />
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={600}>{check.title}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>{check.title}</Typography>
                 <Typography variant="caption" color="text.secondary" component="div">{check.detail}</Typography>
                 {!check.ok && check.fix && (
                   <Typography variant="caption" component="code" sx={{ fontFamily: "monospace", display: "block", mt: 0.5 }}>
