@@ -1,8 +1,8 @@
 # Upgrading `@containerlab/clab-ui` 0.3.2 → 0.5.0
 
-Branch: `upgrade/clab-ui-0.5.0`. Status: **assessment only, the app does not build on this branch yet.**
-`frontend/package.json` is bumped to 0.5.0, our 11 patches are parked in `frontend/patches-0.3.2-archive/`
-(patch-package ignores that folder) and `frontend/patches/` is empty.
+Branch: `upgrade/clab-ui-0.5.0`. Status: **upgraded to 0.5.0** with three patches in `frontend/patches/`
+(`001+exports`, `002+netlab-host-extensions`, `003+appearance-export`); the 0.3.2 patch archive was removed
+(still available in git history).
 
 ## What changed upstream (from the 0.5.0 package and its INTEGRATORS.md)
 
