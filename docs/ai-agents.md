@@ -11,6 +11,14 @@ flowchart LR
 
 Open the **AI agents** panel with the mascot button in the toolbar or **Ctrl+I**. It has two ways to connect an agent.
 
+## Use the netlab-ui extension in VS Code
+
+The [VS Code extension](../vscode/README.md#use-vs-code-chat) registers the MCP
+server while the netlab-ui editor tab is open. Run **netlab-ui: Open VS Code Chat**
+to chat alongside the canvas. Use **AI agents** to review proposed edits or
+expand **Use another agent** for the embedded terminals. The manual VS Code
+configuration below is for connecting without the extension.
+
 ## Start an agent in netlab-ui
 
 The panel shows a card for each supported agent CLI: installed ones start in a terminal tab at the bottom of the window (Ctrl+` shows and hides that panel; pick another key in Settings → General if your keyboard layout has no plain backtick), the others link to their page. The "Connect the agent to this lab (MCP)" switch decides whether the agent starts connected or as a plain terminal.

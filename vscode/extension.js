@@ -3,6 +3,8 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const path = require('node:path');
 const os = require('node:os');
+const { randomBytes } = require('node:crypto');
+const { createProvider } = require('./mcp');
 const { startServer } = require('./server');
 
 async function launch(folders, signal) {
@@ -33,18 +35,43 @@ async function launch(folders, signal) {
   return startServer(local, folders, signal);
 }
 
-function html(uri, token) {
+function html(uri, token, nativeChat) {
+  const nonce = randomBytes(16).toString('hex');
   const url = new URL(uri.toString());
   url.searchParams.set('token', token);
+  if (nativeChat) url.searchParams.set('vscodeChat', '1');
   const src = url.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   return `<!doctype html>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${url.origin}; style-src 'unsafe-inline'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${url.origin}; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'">
     <style>body { padding: 0 } iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0 }</style>
-    <iframe title="netlab-ui" src="${src}" allow="clipboard-read; clipboard-write"></iframe>`;
+    <iframe title="netlab-ui" src="${src}" allow="clipboard-read; clipboard-write"></iframe>
+    <script nonce="${nonce}">
+      const vscode = acquireVsCodeApi();
+      const frame = document.querySelector('iframe');
+      window.addEventListener('message', event => {
+        if (event.source === frame.contentWindow && event.origin === new URL(frame.src).origin &&
+            event.data === 'netlab-ui.openChat') {
+          vscode.postMessage('netlab-ui.openChat');
+        }
+      });
+    </script>`;
 }
 
 function activate(context) {
   const panels = new Map();
+  const provider = createProvider(vscode);
+  const openChat = async () => {
+    try {
+      await vscode.commands.executeCommand('workbench.action.chat.open');
+    } catch {
+      void vscode.window.showWarningMessage('Enable Chat in VS Code or use another agent in the AI agents panel.');
+    }
+  };
+  context.subscriptions.push(
+    provider,
+    vscode.lm.registerMcpServerDefinitionProvider('netlab-ui.labs', provider),
+    vscode.commands.registerCommand('netlab-ui.openChat', openChat)
+  );
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
     const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
     if (resource) {
@@ -69,7 +96,8 @@ function activate(context) {
       controller.abort();
     });
     try {
-      panel.webview.html = '<p>Starting netlab-ui…</p>';
+      panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
+        <p>Starting netlab-ui…</p>`;
       const server = await launch(folders, signal);
       if (!server || signal.aborted) {
         panel.dispose();
@@ -77,7 +105,16 @@ function activate(context) {
       }
       const uri = await vscode.env.asExternalUri(vscode.Uri.parse(server.origin + '/'));
       if (signal.aborted) return;
-      panel.webview.html = html(uri, server.token);
+      const name = folders.length === 1 ? path.basename(folders[0]) : vscode.workspace.name || 'labs';
+      const nativeChat = await provider.add(server, name, signal).catch(() => {
+        if (!signal.aborted) void vscode.window.showWarningMessage('Could not connect netlab-ui to VS Code Chat.');
+        return false;
+      });
+      if (signal.aborted) return;
+      panel.webview.onDidReceiveMessage(message => {
+        if (nativeChat && message === 'netlab-ui.openChat') void openChat();
+      });
+      panel.webview.html = html(uri, server.token, nativeChat);
       server.closed.then(error => {
         if (!signal.aborted) {
           panel.dispose();

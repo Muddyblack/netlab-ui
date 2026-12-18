@@ -6,7 +6,7 @@ Python package on the machine that holds your workspace.
 ## Quick start
 
 1. Install the VSIX using **Extensions → … → Install from VSIX…**.
-2. Open a trusted folder in desktop VS Code and run **Open netlab-ui** from
+2. Open a trusted folder in desktop VS Code 1.102 or later and run **Open netlab-ui** from
    the Command Palette. If the launcher is missing, the extension offers to
    run `pipx install netlab-ui`. You can also set `netlab-ui.executable` to an
    absolute path in your user or remote settings.
@@ -32,6 +32,30 @@ Without a folder, the normal netlab-ui workspace configuration applies.
 Save edits before closing the panel. Closing it stops its server and leaves
 deployed labs running. Browser preferences and unsaved buffers may not carry
 over to the next server port.
+
+## Use VS Code Chat
+
+Open a lab and click the speech bubbles in the editor title bar or run
+**netlab-ui: Open VS Code Chat**. Chat opens in its usual VS Code location.
+Use a Chat model and agent that support MCP tools. Sign in if prompted.
+
+The extension registers each open panel's MCP server with VS Code. Find it
+under **MCP: List Servers** by folder name and port. Allow the server and its
+tools when prompted. The extension supplies credentials when VS Code connects
+and removes the registration when the tab closes. No workspace MCP file is needed.
+
+Try asking "Use the netlab tools to list the open labs. In sample, propose a
+link between r1 and r3." Open **AI agents** in the canvas to review the YAML
+diff and apply or reject the proposal. Ask for a proposal explicitly. Chat
+agents with file editing tools can also edit YAML directly.
+
+![VS Code Chat beside a pending MCP proposal on the sample topology](images/chat.png)
+
+The screenshot shows a scripted MCP proposal. The **Open VS Code Chat**
+button inside the canvas and **Use another agent** section require a Python
+package built with this frontend. With netlab-ui 0.0.4, use the editor title
+button. The extension registers MCP tools for VS Code Chat. Other extensions
+with their own chat panels may require separate [agent setup](../docs/ai-agents.md).
 
 ## Development
 
