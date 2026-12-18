@@ -303,6 +303,8 @@ def _set_annotations(path: str, cmd: dict[str, Any]) -> bool:
         ann["freeShapeAnnotations"] = payload["freeShapeAnnotations"]
     if "trafficRateAnnotations" in payload:
         ann["trafficRateAnnotations"] = payload["trafficRateAnnotations"]
+    if "scriptButtonAnnotations" in payload:
+        ann["scriptButtonAnnotations"] = payload["scriptButtonAnnotations"]
     if "groupStyleAnnotations" in payload:
         ann["groupStyleAnnotations"] = payload["groupStyleAnnotations"]
 

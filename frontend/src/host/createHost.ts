@@ -8,6 +8,7 @@ import { postLinkCommand } from "../api/linkCommands";
 import { requestCapture } from "./captureStore";
 import { parseIconListResponse, parseIconNamesResponse, parseTemplatesFile, selectFile, selectIconFile, type CustomIconListItem } from "./iconHelpers";
 import { createImagesHost } from "./imagesHost";
+import { createLabOperationsHost } from "./labOperationsHost";
 import { openNodeConfigsDialog } from "./nodeConfigsStore";
 import { runningLabMatches } from "./runningMatch";
 import type { RunningLabsStatus } from "../hooks/useAppData";
@@ -627,6 +628,12 @@ export function createApiClabUiHost(options?: {
       }
     },
     dumpCssVars(_vars: Record<string, string>) {},
+    labOperations: createLabOperationsHost({
+      safeFetch,
+      baseUrl: BASE,
+      getSessionId: () => currentSessionId,
+      onScriptOutput: (message, severity) => resultHost.onLinkResult?.(message, severity),
+    }),
 
     subscribe(handler: (event: ClabUiTopoViewerEvent) => void) {
       subscribers.add(handler);

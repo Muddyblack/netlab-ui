@@ -1857,6 +1857,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab/scripts/describe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Describe Host Script */
+        post: operations["describe_host_script_api_lab_scripts_describe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab/scripts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Host Script */
+        post: operations["run_host_script_api_lab_scripts_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lab/tools": {
         parameters: {
             query?: never;
@@ -4387,6 +4421,72 @@ export interface components {
              * @default []
              */
             checks: components["schemas"]["ContainerCheck"][];
+        };
+        /** HostScriptDescriptionResponse */
+        HostScriptDescriptionResponse: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file" | "inline";
+            /** Resolvedpath */
+            resolvedPath?: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Size */
+            size: number;
+            /** Owner */
+            owner?: string | null;
+            /** Foreign */
+            foreign: boolean;
+            /** Content */
+            content: string;
+            /** Truncated */
+            truncated: boolean;
+            /** Trustkey */
+            trustKey: string;
+        };
+        /** HostScriptResultResponse */
+        HostScriptResultResponse: {
+            /** Exitcode */
+            exitCode: number | null;
+            /** Stdout */
+            stdout: string;
+            /** Stderr */
+            stderr: string;
+            /** Timedout */
+            timedOut: boolean;
+            /**
+             * Cancelled
+             * @default false
+             */
+            cancelled: boolean;
+            /** Durationms */
+            durationMs: number;
+        };
+        /** HostScriptRunRequest */
+        HostScriptRunRequest: {
+            /** Sessionid */
+            sessionId: string;
+            /** Scriptpath */
+            scriptPath?: string | null;
+            /** Script */
+            script?: string | null;
+            /** Timeoutseconds */
+            timeoutSeconds?: number | null;
+            /** Expectedsha256 */
+            expectedSha256?: string | null;
+            /** Outputtitle */
+            outputTitle?: string | null;
+        };
+        /** HostScriptSourceRequest */
+        HostScriptSourceRequest: {
+            /** Sessionid */
+            sessionId: string;
+            /** Scriptpath */
+            scriptPath?: string | null;
+            /** Script */
+            script?: string | null;
         };
         /** IconInfo */
         IconInfo: {
@@ -10845,6 +10945,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    describe_host_script_api_lab_scripts_describe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostScriptSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostScriptDescriptionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_host_script_api_lab_scripts_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostScriptRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostScriptResultResponse"];
                 };
             };
             /** @description Validation Error */

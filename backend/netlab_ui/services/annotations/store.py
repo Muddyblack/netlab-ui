@@ -34,6 +34,7 @@ _CLAB_KEYS = {
     "freeTextAnnotations",
     "freeShapeAnnotations",
     "trafficRateAnnotations",
+    "scriptButtonAnnotations",
     "groupStyleAnnotations",
     "viewerSettings",
 }
@@ -61,6 +62,7 @@ def _empty() -> dict[str, Any]:
         "freeTextAnnotations": [],
         "freeShapeAnnotations": [],
         "trafficRateAnnotations": [],
+        "scriptButtonAnnotations": [],
         "groupStyleAnnotations": [],
         # Per-node view-state in the clab-ui shape ({id, groupId, ...}). Canvas
         # group membership lives here, NOT in the netlab YAML's ``groups:``.
