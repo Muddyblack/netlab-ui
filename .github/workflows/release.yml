@@ -193,8 +193,33 @@ jobs:
           path: vscode/*.vsix
           if-no-files-found: error
 
+  vscode-publish:
+    needs: [prepare, wheel, image, vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-vsix
+          path: dist/
+
+      - name: Publish to VS Code Marketplace
+        env:
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          args=(--oidc --packagePath dist/*.vsix)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--pre-release)
+          fi
+          npx --yes @vscode/vsce@latest publish "${args[@]}"
+
   github-release:
-    needs: [prepare, pypi, image-tags, vscode]
+    needs: [prepare, pypi, image-tags, vscode-publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
