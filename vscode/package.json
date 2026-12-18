@@ -1,0 +1,42 @@
+{
+  "name": "netlab-ui",
+  "displayName": "netlab-ui",
+  "description": "Open the netlab topology editor and manage network labs inside VS Code.",
+  "publisher": "Muddyblack",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/Muddyblack/netlab-ui.git", "directory": "vscode" },
+  "engines": { "vscode": "^1.96.0" },
+  "extensionKind": ["workspace"],
+  "categories": ["Visualization", "Other"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "netlab-ui.open", "title": "Open netlab-ui", "icon": "$(type-hierarchy)" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "netlab-ui.open", "when": "explorerResourceIsFolder || resourceExtname == .yml || resourceExtname == .yaml", "group": "navigation@9" }
+      ]
+    },
+    "configuration": {
+      "title": "netlab-ui",
+      "properties": {
+        "netlab-ui.executable": {
+          "type": "string",
+          "scope": "machine",
+          "default": "netlab-ui",
+          "description": "Path to the netlab-ui executable on the workspace host."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "npx --yes @vscode/vsce@3.6.2 package --no-dependencies"
+  }
+}
