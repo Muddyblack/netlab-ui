@@ -10,6 +10,7 @@ export default [
   "plugins.mjs",
   "shell.mjs",
   "run-on-nodes.mjs",
+  "script-buttons.mjs",
   "lenses.mjs",
   "link-faults.mjs",
   "validation.mjs",
