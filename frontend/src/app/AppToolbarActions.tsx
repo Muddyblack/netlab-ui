@@ -23,6 +23,7 @@ interface AppToolbarActionsProps {
   hasLab: boolean;
   onToggleAssistant: () => void;
   themeMode: "light" | "dark";
+  hideThemeToggle?: boolean;
   onToggleTheme: () => void;
   /** Phone: keep only what a phone is for (theme, settings); quick open, agents and notifications are desktop tools. */
   compact?: boolean;
@@ -53,6 +54,7 @@ export function AppToolbarActions({
   hasLab,
   onToggleAssistant,
   themeMode,
+  hideThemeToggle = false,
   onToggleTheme,
   compact = false
 }: AppToolbarActionsProps) {
@@ -105,19 +107,21 @@ export function AppToolbarActions({
         </Tooltip>
       )}
 
-      <Tooltip title={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"} arrow>
-        <IconButton
-          size="small"
-          onClick={(e) => {
-            blurTrigger(e.currentTarget);
-            onToggleTheme();
-          }}
-          aria-label={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          data-testid="theme-toggle"
-        >
-          {themeMode === "dark" ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
-        </IconButton>
-      </Tooltip>
+      {!hideThemeToggle && (
+        <Tooltip title={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"} arrow>
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              blurTrigger(e.currentTarget);
+              onToggleTheme();
+            }}
+            aria-label={themeMode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            data-testid="theme-toggle"
+          >
+            {themeMode === "dark" ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
+          </IconButton>
+        </Tooltip>
+      )}
 
       <Tooltip title="Settings & Preferences" arrow>
         <IconButton

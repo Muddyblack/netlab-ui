@@ -73,6 +73,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       docker: ${{ steps.filter.outputs.docker }}
       monitoring: ${{ steps.filter.outputs.monitoring }}
+      vscode: ${{ steps.filter.outputs.vscode }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,6 +93,7 @@ jobs:
               echo "frontend=true"
               echo "docker=true"
               echo "monitoring=true"
+              echo "vscode=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -126,6 +128,12 @@ jobs:
             echo "docker=true" >> "$GITHUB_OUTPUT"
           else
             echo "docker=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if match '^(vscode/|\.github/workflows/ci\.yml)'; then
+            echo "vscode=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "vscode=false" >> "$GITHUB_OUTPUT"
           fi
 
   backend:
@@ -237,3 +245,23 @@ jobs:
           # so tagging later is mostly cache hits.
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  vscode:
+    needs: changes
+    if: needs.changes.outputs.vscode == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Tests
+        run: npm test
+
+      - name: Package VSIX
+        run: npm run package

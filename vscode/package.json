@@ -4,6 +4,7 @@
   "description": "Open the netlab topology editor and manage network labs inside VS Code.",
   "publisher": "Muddyblack",
   "version": "0.1.0",
+  "icon": "images/icon.png",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "https://github.com/Muddyblack/netlab-ui.git", "directory": "vscode" },
   "engines": { "vscode": "^1.102.0" },

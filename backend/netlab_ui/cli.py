@@ -27,8 +27,32 @@ def _load_settings() -> config.Settings | None:
         return None
 
 
+def _watch_stdin_eof() -> None:
+    """Exit when stdin closes so a crashed parent process does not leave an orphan server."""
+    import signal
+    import threading
+
+    try:
+        fd = sys.stdin.fileno()
+    except (AttributeError, OSError):
+        return
+
+    def _wait() -> None:
+        try:
+            while os.read(fd, 1):
+                pass
+        except OSError:
+            pass
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=_wait, name="stdin-eof-watcher", daemon=True).start()
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
+
+    if os.environ.get("NETLAB_UI_EXIT_ON_STDIN_EOF") == "1":
+        _watch_stdin_eof()
 
     settings = _load_settings()
     if settings is None:

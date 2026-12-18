@@ -26,7 +26,7 @@ async function startServer(executable, folders, signal) {
   let child;
   try {
     signal.throwIfAborted();
-    const env = { ...process.env, NETLAB_UI_TOKEN: token };
+    const env = { ...process.env, NETLAB_UI_TOKEN: token, NETLAB_UI_EXIT_ON_STDIN_EOF: '1' };
     // Basic auth would also challenge the iframe's static asset requests.
     delete env.NETLAB_UI_AUTH;
     delete env.NETLAB_UI_AUTH_FILE;
@@ -36,7 +36,7 @@ async function startServer(executable, folders, signal) {
     }
     signal.throwIfAborted();
     child = spawn(executable, ['serve', '--host', host, '--port', String(port)], {
-      cwd: os.homedir(), env, stdio: ['ignore', 'ignore', 'pipe']
+      cwd: os.homedir(), env, stdio: ['pipe', 'ignore', 'pipe']
     });
   } catch (error) {
     await cleanup();

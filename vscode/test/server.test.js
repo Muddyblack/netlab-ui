@@ -18,7 +18,8 @@ test('launches on loopback with isolated roots, authenticates and stops on close
     const [command, hostFlag, host, portFlag, port] = process.argv.slice(2);
     require('node:assert').deepStrictEqual([command, hostFlag, host, portFlag],
       ['serve', '--host', '127.0.0.1', '--port']);
-    const { NETLAB_UI_TOKEN, NETLAB_WORKSPACE_CONFIG } = process.env;
+    const { NETLAB_UI_TOKEN, NETLAB_WORKSPACE_CONFIG, NETLAB_UI_EXIT_ON_STDIN_EOF } = process.env;
+    require('node:assert').strictEqual(NETLAB_UI_EXIT_ON_STDIN_EOF, '1');
     require('node:http').createServer((req, res) => {
       if (req.url !== '/api/user-state' || req.headers.authorization !== 'Bearer ' + NETLAB_UI_TOKEN) {
         res.writeHead(401).end();

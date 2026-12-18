@@ -7,6 +7,15 @@ const { randomBytes } = require('node:crypto');
 const { createProvider } = require('./mcp');
 const { startServer } = require('./server');
 
+async function hasCommand(cmd) {
+  try {
+    await promisify(execFile)(cmd, ['--version'], { timeout: 2000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function launch(folders, signal) {
   const executable = vscode.workspace.getConfiguration('netlab-ui').get('executable');
   try {
@@ -15,7 +24,7 @@ async function launch(folders, signal) {
     if (error.code !== 'ENOENT' || executable !== 'netlab-ui') throw error;
   }
 
-  // pipx's bin directory is often missing from a desktop or SSH session's PATH.
+  // pipx and uv tool bin directories are often missing from a desktop or SSH session's PATH.
   const local = path.join(process.env.PIPX_BIN_DIR || path.join(os.homedir(), '.local', 'bin'), executable);
   try {
     return await startServer(local, folders, signal);
@@ -23,23 +32,51 @@ async function launch(folders, signal) {
     if (error.code !== 'ENOENT') throw error;
   }
 
-  const install = 'Install with pipx';
+  const installers = [];
+  if (await hasCommand('pipx')) installers.push({ label: 'Install with pipx', name: 'pipx', cmd: 'pipx', args: ['install', 'netlab-ui'] });
+  if (await hasCommand('uv')) installers.push({ label: 'Install with uv', name: 'uv', cmd: 'uv', args: ['tool', 'install', 'netlab-ui'] });
+  const prompt = installers.length
+    ? `netlab-ui was not found. Install it on the workspace host?`
+    : 'netlab-ui was not found (and neither pipx nor uv is on PATH). Configure netlab-ui.executable on the workspace host?';
   const choice = await vscode.window.showInformationMessage(
-    'Run “pipx install netlab-ui” on the workspace host?', { modal: true }, install, 'Configure executable'
+    prompt, { modal: true }, ...installers.map(item => item.label), 'Configure executable'
   );
   if (choice === 'Configure executable') {
     await vscode.commands.executeCommand('workbench.action.openSettings', 'netlab-ui.executable');
   }
-  if (choice !== install || signal.aborted) return;
-  await promisify(execFile)('pipx', ['install', 'netlab-ui'], { cwd: os.homedir(), signal });
-  return startServer(local, folders, signal);
+  const picked = installers.find(item => item.label === choice);
+  if (!picked || signal.aborted) return;
+
+  await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: `Installing netlab-ui with ${picked.name}…`, cancellable: true },
+    async (_progress, token) => {
+      const cancel = new AbortController();
+      const sub = token.onCancellationRequested(() => cancel.abort());
+      try {
+        await promisify(execFile)(picked.cmd, picked.args, {
+          cwd: os.homedir(),
+          signal: AbortSignal.any([signal, cancel.signal])
+        });
+      } finally {
+        sub.dispose();
+      }
+    }
+  );
+  try {
+    return await startServer(executable, folders, signal);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return startServer(local, folders, signal);
+  }
 }
 
-function html(uri, token, nativeChat) {
+function html(uri, token, nativeChat, labPath) {
   const nonce = randomBytes(16).toString('hex');
   const url = new URL(uri.toString());
   url.searchParams.set('token', token);
+  url.searchParams.set('vscode', '1');
   if (nativeChat) url.searchParams.set('vscodeChat', '1');
+  if (labPath) url.searchParams.set('lab', labPath);
   const src = url.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   return `<!doctype html>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${url.origin}; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'">
@@ -48,10 +85,26 @@ function html(uri, token, nativeChat) {
     <script nonce="${nonce}">
       const vscode = acquireVsCodeApi();
       const frame = document.querySelector('iframe');
+      const frameOrigin = new URL(frame.src).origin;
+      function syncTheme() {
+        const style = getComputedStyle(document.documentElement);
+        const vars = {};
+        for (const name of style) {
+          if (name.startsWith('--vscode-')) vars[name] = style.getPropertyValue(name);
+        }
+        const bodyClass = document.body.className;
+        const mode = document.body.classList.contains('vscode-light') ? 'light' : 'dark';
+        frame.contentWindow?.postMessage({ type: 'netlab-ui.vscodeTheme', mode, bodyClass, vars }, frameOrigin);
+      }
+      frame.addEventListener('load', syncTheme);
+      new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+      new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('message', event => {
-        if (event.source === frame.contentWindow && event.origin === new URL(frame.src).origin &&
+        if (event.source === frame.contentWindow && event.origin === frameOrigin &&
             event.data === 'netlab-ui.openChat') {
           vscode.postMessage('netlab-ui.openChat');
+        } else if (event.source !== frame.contentWindow && event.data?.type === 'netlab-ui.openLab') {
+          frame.contentWindow?.postMessage(event.data, frameOrigin);
         }
       });
     </script>`;
@@ -74,14 +127,21 @@ function activate(context) {
   );
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
     const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
+    let labPath;
     if (resource) {
       const stat = await vscode.workspace.fs.stat(resource);
-      folders.splice(0, folders.length, stat.type & vscode.FileType.Directory
-        ? resource.fsPath : path.dirname(resource.fsPath));
+      if (stat.type & vscode.FileType.Directory) {
+        folders.splice(0, folders.length, resource.fsPath);
+      } else {
+        folders.splice(0, folders.length, path.dirname(resource.fsPath));
+        labPath = resource.fsPath;
+      }
     }
     const key = JSON.stringify(folders);
     if (panels.has(key)) {
-      panels.get(key).reveal();
+      const existing = panels.get(key);
+      existing.reveal();
+      if (labPath) void existing.webview.postMessage({ type: 'netlab-ui.openLab', yamlPath: labPath });
       return;
     }
     const panel = vscode.window.createWebviewPanel(
@@ -114,7 +174,7 @@ function activate(context) {
       panel.webview.onDidReceiveMessage(message => {
         if (nativeChat && message === 'netlab-ui.openChat') void openChat();
       });
-      panel.webview.html = html(uri, server.token, nativeChat);
+      panel.webview.html = html(uri, server.token, nativeChat, labPath);
       server.closed.then(error => {
         if (!signal.aborted) {
           panel.dispose();

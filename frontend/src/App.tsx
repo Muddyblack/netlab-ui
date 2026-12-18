@@ -12,6 +12,7 @@ import { LabHints } from "./components/LabHints";
 import { AppTheme } from "./AppTheme";
 import { StartupGate } from "./components/StartupGate";
 import { AppToolbarActions } from "./app/AppToolbarActions";
+import { isVscodeWebview } from "./theme";
 import { AppCanvasArea } from "./components/app/AppCanvasArea";
 import { AppHeader } from "./components/app/AppHeader";
 import { ExplorerSidebar } from "./components/app/ExplorerSidebar";
@@ -85,6 +86,7 @@ export default function App() {
         c.setAssistantOpen((open) => !open);
       }}
       themeMode={c.themeMode}
+      hideThemeToggle={isVscodeWebview()}
       compact={c.isPhone}
     />
   );

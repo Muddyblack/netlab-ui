@@ -4,8 +4,12 @@ import { getApiBase } from "../api/endpoint";
 import { effectiveStandaloneTheme, readStandaloneAppearance } from "@containerlab/clab-ui/workspace/state";
 import {
   applyResolvedThemeVars,
+  applyVscodeThemeVars,
+  getSystemThemeMode,
+  isVscodeWebview,
   setAppearance,
   useStandaloneAppearance,
+  useVscodeTheme,
   type AppThemeMode
 } from "../theme";
 import {
@@ -97,8 +101,12 @@ export function useAppData({ hostRef, onFilesChanged, onTransformDone }: Options
     const cached = readCachedHealth();
     return cached ? { status: "ready", health: cached, error: null } : { status: "checking", health: null, error: null };
   });
+  const vscodeHost = isVscodeWebview();
+  const vscodeTheme = useVscodeTheme();
   const appearance = useStandaloneAppearance();
-  const themeMode: AppThemeMode = effectiveStandaloneTheme(appearance.mode);
+  const themeMode: AppThemeMode = vscodeHost
+    ? (vscodeTheme?.mode ?? getSystemThemeMode())
+    : effectiveStandaloneTheme(appearance.mode);
   const [labFiles, setLabFiles] = useState<LabFileEntry[]>([]);
   const [runningLabsStatus, setRunningLabsStatus] = useState<RunningLabsStatus>({});
   const [workspaces, setWorkspaces] = useState<WorkspaceEntry[]>([]);
@@ -160,7 +168,10 @@ export function useAppData({ hostRef, onFilesChanged, onTransformDone }: Options
   }, [startup.status]);
 
   // ── Theme sync ───────────────────────────────────────────────────────────────
-  useEffect(() => { applyResolvedThemeVars(themeMode); }, [themeMode, appearance]);
+  useEffect(() => {
+    if (vscodeHost) applyVscodeThemeVars(vscodeTheme);
+    else applyResolvedThemeVars(themeMode);
+  }, [vscodeHost, vscodeTheme, themeMode, appearance]);
 
   const handleThemeChange = useCallback((next: AppThemeMode) => {
     setAppearance({ ...readStandaloneAppearance(), mode: next });

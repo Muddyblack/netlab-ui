@@ -3,7 +3,7 @@ import { Alert, Box, Button, Card, Divider, Stack, Switch, ToggleButton, ToggleB
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import { AppearanceSettingsContent } from "@containerlab/clab-ui/workspace/settings";
-import { setAppearance, useStandaloneAppearance, type AppThemeMode } from "../../theme";
+import { isVscodeWebview, setAppearance, useStandaloneAppearance, type AppThemeMode } from "../../theme";
 import { isReservedShortcutKey, quickOpenShortcut, terminalShortcut, terminalShortcutLabel, type ShortcutStore } from "../../app/terminalShortcut";
 import { setWebPageTarget, useWebPageTarget, type WebPageTarget } from "../../host/webTabStore";
 
@@ -104,7 +104,16 @@ export function SettingsGeneralTab({
 
   return (
     <Stack spacing={3.5}>
-      <AppearanceSettingsContent appearance={appearance} currentTheme={themeMode} onAppearanceChange={setAppearance} />
+      {isVscodeWebview() ? (
+        <Box>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>Appearance</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Colors and light/dark mode follow your VS Code theme.
+          </Typography>
+        </Box>
+      ) : (
+        <AppearanceSettingsContent appearance={appearance} currentTheme={themeMode} onAppearanceChange={setAppearance} />
+      )}
 
       <Divider />
 
