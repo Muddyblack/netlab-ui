@@ -71,12 +71,16 @@ def _resolve_script(
         candidate = raw_path if raw_path.is_absolute() else (lab_dir / raw_path)
         # Keep the path confined to a configured workspace (or the lab's own
         # directory, e.g. for an adopted running lab outside workspaces).
+        # Assign `resolved` directly inside the `startswith` guard or from
+        # `resolve_workspace_path` so CodeQL's `py/path-injection` tracks it.
         resolved_str = os.path.normpath(os.path.realpath(str(candidate)))
         lab_dir_str = os.path.normpath(os.path.realpath(str(lab_dir)))
-        in_lab_dir = resolved_str == lab_dir_str or resolved_str.startswith(lab_dir_str + os.sep)
-        if not in_lab_dir:
-            common.resolve_workspace_path(resolved_str)
-        resolved = Path(resolved_str)
+        if resolved_str == lab_dir_str:
+            resolved = Path(lab_dir_str)
+        elif resolved_str.startswith(lab_dir_str + os.sep):
+            resolved = Path(resolved_str)
+        else:
+            resolved = common.resolve_workspace_path(resolved_str)
         if not resolved.is_file():
             raise HTTPException(404, f"Script file not found: {clean_path}")
         try:
