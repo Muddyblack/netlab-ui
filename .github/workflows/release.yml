@@ -101,6 +101,11 @@ jobs:
           name: dist
           path: dist/
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-vsix
+          path: dist/
+
       # A new run (instead of "Re-run failed jobs") rebuilds the wheel, and the rebuild can differ from
       # what an earlier run already uploaded. skip-existing keeps PyPI's file, so say so.
       - name: Compare with what PyPI already has
@@ -156,8 +161,65 @@ jobs:
             $(jq -cr '.tags | map("-t " + .) | join(" ")' <<<"$DOCKER_METADATA_OUTPUT_JSON") \
             "$SOURCE"
 
+  vscode:
+    needs: [prepare, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Tests
+        run: npm test
+
+      - name: Set extension version
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - name: Package VSIX
+        run: npm run package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscode-vsix
+          path: vscode/*.vsix
+          if-no-files-found: error
+
+  vscode-publish:
+    needs: [prepare, wheel, image, vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-vsix
+          path: dist/
+
+      - name: Publish to VS Code Marketplace
+        env:
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          args=(--oidc --packagePath dist/*.vsix)
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--pre-release)
+          fi
+          npx --yes @vscode/vsce@latest publish "${args[@]}"
+
   github-release:
-    needs: [prepare, pypi, image-tags]
+    needs: [prepare, pypi, image-tags, vscode-publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -170,6 +232,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: dist
+          path: dist/
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-vsix
           path: dist/
 
       # The GitHub Release is the landing page people reach from the tag, so it leads with how to

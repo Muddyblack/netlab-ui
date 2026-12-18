@@ -144,6 +144,8 @@ The canvas is powered by [**clab-ui**](https://github.com/srl-labs/containerlab-
 
 ## Quick start
 
+For VS Code, see the [extension setup and screenshots](vscode/README.md).
+
 netlab-ui is the one tool to install. It finds your netlab, or installs one for you in a private environment, and drives it from there (`netlab-ui upgrade` updates the UI itself):
 
 ```bash

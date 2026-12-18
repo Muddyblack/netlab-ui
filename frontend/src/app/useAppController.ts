@@ -88,6 +88,16 @@ function globalShortcut(event: KeyboardEvent): "toggle-terminal" | "new-terminal
   return editable ? null : "assistant";
 }
 
+function fallbackTopologyRef(yamlPath: string) {
+  const fileName = yamlPath.split("/").pop() ?? "topology";
+  return {
+    topologyId: yamlPath,
+    labName: fileName.replace(/\.(ya?ml)$/i, "") || "Topology",
+    yamlPath,
+    source: "local"
+  };
+}
+
 async function openLabGraphPopup(sid: string, layout: "interactive" | "horizontal" | "vertical", addToast: Toast) {
   const popup = window.open("", "_blank");
   try {
@@ -1046,6 +1056,19 @@ export function useAppController() {
     void (async () => {
       // Pinned/recent labs and exercise progress follow the login; fetch them alongside the tabs.
       void loadUserState();
+      const requestedLabPath = new URLSearchParams(window.location.search).get("lab");
+      if (requestedLabPath) {
+        const match = labFiles.find((f) => f?.topologyRef?.yamlPath === requestedLabPath);
+        const targetRef = match?.topologyRef ?? fallbackTopologyRef(requestedLabPath);
+        const targetTab = resolveOpenLabTab(targetRef);
+        const saved = await readOpenTabSession();
+        const existingTabs = (saved?.tabs ?? []).filter((t) => t.id !== targetTab.id);
+        await restoreTabSession({
+          tabs: [...existingTabs, targetTab],
+          activeTabId: targetTab.id
+        });
+        return;
+      }
       const saved = await readOpenTabSession();
       if (saved?.tabs.length) {
         await restoreTabSession(saved);
@@ -1064,6 +1087,19 @@ export function useAppController() {
       );
     })();
   }, [startup.status, labFiles, restoreTabSession]);
+
+  React.useEffect(() => {
+    if (window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== window.parent) return;
+      const data = event.data as { type?: string; yamlPath?: unknown } | null;
+      if (data?.type !== "netlab-ui.openLab" || typeof data.yamlPath !== "string" || !data.yamlPath) return;
+      const match = labFiles.find((f) => f?.topologyRef?.yamlPath === data.yamlPath);
+      void handleOpenLabRef.current(match?.topologyRef ?? fallbackTopologyRef(data.yamlPath));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [labFiles]);
 
   // ── Palette tabs ─────────────────────────────────────────────────────────────
   const refreshMultiserverEnabled = useCallback(async () => {

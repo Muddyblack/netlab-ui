@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   applyStandaloneAppearance,
   effectiveStandaloneTheme,
@@ -113,6 +113,62 @@ const BRAND_VARS: Record<string, string> = {
   "--vscode-list-focusOutline": "#ff9800"
 };
 const BRANDED_THEMES = new Set(["light-modern", "light-classic", "dark-modern", "black"]);
+
+export interface VscodeThemePayload {
+  mode: AppThemeMode;
+  bodyClass?: string;
+  vars: Record<string, string>;
+}
+
+export function isVscodeWebview(): boolean {
+  if (typeof window === "undefined" || window.parent === window) return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.has("vscode") || params.has("vscodeChat");
+}
+
+export function useVscodeTheme(): VscodeThemePayload | null {
+  const [theme, setTheme] = useState<VscodeThemePayload | null>(null);
+  useEffect(() => {
+    if (!isVscodeWebview()) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== window.parent) return;
+      const data = event.data as { type?: string; mode?: unknown; bodyClass?: unknown; vars?: unknown } | null;
+      if (data?.type !== "netlab-ui.vscodeTheme" || !data.vars || typeof data.vars !== "object") return;
+      const mode = parseThemeMode(data.mode) ?? getSystemThemeMode();
+      const vars: Record<string, string> = {};
+      for (const [key, value] of Object.entries(data.vars)) {
+        if (key.startsWith("--vscode-") && typeof value === "string") vars[key] = value;
+      }
+      setTheme({ mode, bodyClass: typeof data.bodyClass === "string" ? data.bodyClass : undefined, vars });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+  return theme;
+}
+
+const VSCODE_BODY_CLASSES = ["vscode-light", "vscode-dark", "vscode-high-contrast", "vscode-high-contrast-light"];
+
+export function applyVscodeThemeVars(payload: VscodeThemePayload | null): void {
+  if (!payload) {
+    applyResolvedThemeVars(getSystemThemeMode());
+    return;
+  }
+  const root = document.documentElement;
+  for (const name of Array.from(root.style)) {
+    if (name.startsWith("--clab-ui-")) root.style.removeProperty(name);
+  }
+  for (const [key, value] of Object.entries(payload.vars)) {
+    root.style.setProperty(key, value);
+  }
+  for (const [key, value] of Object.entries(EXTRA_VARS[payload.mode])) root.style.setProperty(key, value);
+  root.style.colorScheme = payload.mode;
+  root.dataset.theme = payload.mode;
+  document.body.classList.remove(...VSCODE_BODY_CLASSES);
+  for (const cls of (payload.bodyClass ?? "").split(/\s+/)) {
+    if (VSCODE_BODY_CLASSES.includes(cls)) document.body.classList.add(cls);
+  }
+}
 
 export function applyResolvedThemeVars(mode?: AppThemeMode): void {
   // Paints the selected theme (any of clab-ui's built-ins or a custom one) and returns the mode it ended up in.

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import {
-  Accordion, AccordionDetails, AccordionSummary, Box, ButtonBase, Chip, Divider, FormControlLabel, IconButton, Link, Menu, MenuItem, Select, Stack, Switch,
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase, Chip, Divider, FormControlLabel, IconButton, Link, Menu, MenuItem, Select, Stack, Switch,
   ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -510,17 +510,39 @@ export function AgentsPanel({ capabilities, sessionId, onApplied, onStartAgent: 
   if (placement === "here" && focused && running.includes(focused)) {
     return <AgentInPanel agentId={focused} sessionId={sessionId} harnesses={capabilities.harnesses ?? []} onApplied={onApplied} onStartAgent={onStartAgent} onCloseAgent={onCloseAgent} />;
   }
+  const nativeChat = window.parent !== window && new URLSearchParams(window.location.search).has("vscodeChat");
+  const proposals = <Proposals sessionId={sessionId} onApplied={onApplied} />;
+  const agents = (
+    <Box>
+      <Typography variant="body2" sx={{ mb: 1.25 }}>
+        Your own AI agent, connected to this lab. It reads the lab, runs show commands and proposes changes for you to
+        review. <Link href="https://modelcontextprotocol.io" target="_blank" rel="noreferrer">What is MCP?</Link>
+      </Typography>
+      <StartAgent capabilities={capabilities} onStartAgent={onStartAgent} />
+    </Box>
+  );
+  const setup = capabilities.mcp && <ConnectTool mcp={capabilities.mcp} harnesses={capabilities.harnesses ?? []} />;
   return (
     <Stack spacing={2} sx={{ height: "100%", minHeight: 0, overflow: "auto", p: 1.5 }}>
-      <Box>
-        <Typography variant="body2" sx={{ mb: 1.25 }}>
-          Your own AI agent, connected to this lab. It reads the lab, runs show commands and proposes changes for you to
-          review. <Link href="https://modelcontextprotocol.io" target="_blank" rel="noreferrer">What is MCP?</Link>
-        </Typography>
-        <StartAgent capabilities={capabilities} onStartAgent={onStartAgent} />
-      </Box>
-      <Proposals sessionId={sessionId} onApplied={onApplied} />
-      {capabilities.mcp && <ConnectTool mcp={capabilities.mcp} harnesses={capabilities.harnesses ?? []} />}
+      {nativeChat ? (
+        <>
+          <Button variant="contained" onClick={() => window.parent.postMessage("netlab-ui.openChat", "*")}>
+            Open VS Code Chat
+          </Button>
+          <Typography variant="body2">
+            Ask Chat to use the netlab tools and name your lab. Review proposed changes here before applying them.
+          </Typography>
+          {proposals}
+          <Accordion disableGutters elevation={0}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>Use another agent</AccordionSummary>
+            <AccordionDetails>
+              <Stack spacing={2}>{agents}{setup}</Stack>
+            </AccordionDetails>
+          </Accordion>
+        </>
+      ) : (
+        <>{agents}{proposals}{setup}</>
+      )}
     </Stack>
   );
 }
