@@ -27,7 +27,7 @@
   },
   "overrides": {
     "app-builder-lib": {
-      "minimatch": "11.0.4",
+      "minimatch": "11.0.18",
       "@electron/asar": {
         "minimatch": "3.1.5"
       },
