@@ -34,6 +34,7 @@ from netlab_ui.app.lab import (
     monitoring,
     node_configs,
     pcap,
+    scripts,
     tools,
 )
 from netlab_ui.app.lab.files import fs_router, runtime_files_router
@@ -50,6 +51,7 @@ router.include_router(lab_copy.router)
 router.include_router(monitoring.router)
 router.include_router(node_configs.router)
 router.include_router(lifecycle.router)
+router.include_router(scripts.router)
 router.include_router(tools.router)
 
 __all__ = ["fs_router", "router", "runtime_files_router"]
