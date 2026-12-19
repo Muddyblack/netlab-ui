@@ -6,6 +6,7 @@
   <a href="https://github.com/Muddyblack/netlab-ui/releases/latest"><img src="https://img.shields.io/github/v/release/Muddyblack/netlab-ui?style=for-the-badge&labelColor=182431&logoColor=white&color=ff9f01&logo=github&label=release" alt="Latest release" /></a>
   <a href="https://github.com/Muddyblack/netlab-ui/releases"><img src="https://img.shields.io/github/downloads/Muddyblack/netlab-ui/total?style=for-the-badge&labelColor=182431&logoColor=white&color=315b75&logo=download&label=release%20downloads" alt="GitHub Release asset downloads" /></a>
   <a href="https://pypi.org/project/netlab-ui/"><img src="https://img.shields.io/pypi/v/netlab-ui?style=for-the-badge&labelColor=182431&logoColor=white&color=315b75&logo=pypi&label=pypi" alt="PyPI version" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui"><img src="https://img.shields.io/visual-studio-marketplace/v/Muddyblack.netlab-ui?style=for-the-badge&labelColor=182431&logoColor=white&color=315b75&logo=visualstudiocode&label=vs%20code" alt="VS Code Marketplace version" /></a>
   <a href="https://pepy.tech/projects/netlab-ui"><img src="https://img.shields.io/pepy/dt/netlab-ui?style=for-the-badge&labelColor=182431&logoColor=white&color=315b75&logo=python&label=pip%20downloads" alt="PyPI downloads" /></a>
   <a href="https://github.com/Muddyblack/netlab-ui/pkgs/container/netlab-ui"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2FMuddyblack%2Fnetlab-ui%2Fnetlab-ui&query=%24.downloadCountRaw&label=container%20pulls&style=for-the-badge&labelColor=182431&logoColor=white&color=315b75&logo=docker" alt="GHCR container pulls" /></a>
   <a href="docs/features.md"><img src="https://img.shields.io/badge/docs-read-ff9f01?style=for-the-badge&labelColor=182431&logoColor=white&logo=readthedocs" alt="Docs" /></a>
@@ -22,7 +23,7 @@ Use the visual topology editor to add nodes and links, configure netlab modules,
 
 The canvas is powered by [**clab-ui**](https://github.com/srl-labs/containerlab-app), with netlab-specific editors and lifecycle actions implemented in this project.
 
-**[Try the UI preview](https://muddyblack.github.io/netlab-ui/)** · **[Quick start](#quick-start)** · **[Features and provider support](docs/features.md)**
+**[Try the UI preview](https://muddyblack.github.io/netlab-ui/)** · **[Quick start](#quick-start)** · **[VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui)** · **[Features and provider support](docs/features.md)**
 
 <p align="center">
   <a href="https://youtu.be/S67f3rDm6O0"><img src="docs/images/showcase-cover.webp" alt="Watch the 7-minute netlab-ui tour on YouTube: draw labs, deploy them, validate and monitor them" width="900" /></a>
@@ -150,7 +151,7 @@ The canvas is powered by [**clab-ui**](https://github.com/srl-labs/containerlab-
 
 ## Quick start
 
-For VS Code, see the [extension setup and screenshots](vscode/README.md).
+For VS Code, install **[netlab-ui on the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui)** (see [extension setup and screenshots](vscode/README.md)).
 
 netlab-ui is the one tool to install. It finds your netlab, or installs one for you in a private environment, and drives it from there (`netlab-ui upgrade` updates the UI itself):
 
@@ -177,6 +178,7 @@ Open `http://localhost:8000`. The flags that matter, multi-user setups and build
 | [AI agents](docs/ai-agents.md) | Start Claude Code, Codex, Copilot, Kiro and more connected to your lab, or connect any MCP tool; review what it proposes |
 | [Installing on Linux](docs/install.md) | The install script, updating, NixOS module, remote access |
 | [Running as a container](docs/container.md) | Images, required flags, several users on one server |
+| [VS Code extension](vscode/README.md) | Open netlab-ui inside VS Code (with Lab Explorer and VS Code Chat / MCP) — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui) |
 | [Desktop app](docs/desktop.md) | The Electron shell around the same UI |
 | [Architecture](docs/architecture.md) | How netlab-ui builds on clab-ui and netlab |
 | [netlab docs: netlab-ui](https://netlab.tools/extool/netlab-ui/) | netlab-ui as a netlab external tool (`tools: [netlab-ui]`); the page goes live once [ipspace/netlab#3913](https://github.com/ipspace/netlab/pull/3913) is merged |
