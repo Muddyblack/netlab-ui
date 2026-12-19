@@ -26,13 +26,20 @@
     },
     "views": {
       "netlab-ui": [
-        { "id": "netlab-ui.welcome", "name": "netlab-ui" }
+        { "id": "netlab-ui.runningLabs", "name": "Running Labs" },
+        { "id": "netlab-ui.undeployedLabs", "name": "Undeployed Labs" },
+        { "id": "netlab-ui.files", "name": "File Explorer" },
+        { "id": "netlab-ui.help", "name": "Help & Feedback" }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "netlab-ui.welcome",
-        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nTip: right-click a folder or YAML topology in Explorer and choose \"Open netlab-ui\"."
+        "view": "netlab-ui.runningLabs",
+        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nNo running labs yet."
+      },
+      {
+        "view": "netlab-ui.undeployedLabs",
+        "contents": "Open netlab-ui to discover workspace labs.\n[Open netlab-ui](command:netlab-ui.open)"
       }
     ],
     "commands": [
@@ -42,8 +49,10 @@
     ],
     "menus": {
       "view/title": [
-        { "command": "netlab-ui.open", "when": "view == netlab-ui.welcome", "group": "navigation@1" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.welcome", "group": "navigation@2" }
+        { "command": "netlab-ui.open", "when": "view == netlab-ui.runningLabs", "group": "navigation@1" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@2" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@1" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.files", "group": "navigation@1" }
       ],
       "editor/title": [
         { "command": "netlab-ui.openChat", "when": "activeWebviewPanelId == netlab-ui", "group": "navigation" }

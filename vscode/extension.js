@@ -118,65 +118,117 @@ const HELP_LINKS = [
   { label: 'Join Containerlab Discord server', url: 'https://discord.gg/vAyddtaEV9', icon: 'comment-discussion' },
 ];
 
-function createLabsTreeProvider(getServer) {
-  const onDidChange = new vscode.EventEmitter();
-  const section = (label, items, icon, state = vscode.TreeItemCollapsibleState.Expanded, count) => {
-    const item = new vscode.TreeItem(label, state);
-    item.contextValue = 'netlab-section';
-    if (count !== undefined) item.description = `${count}`;
-    item.iconPath = new vscode.ThemeIcon(icon);
-    item.children = items;
-    return item;
+function toLabItem(lab) {
+  const item = new vscode.TreeItem(lab.label, vscode.TreeItemCollapsibleState.None);
+  item.description = lab.running
+    ? (lab.outsideWorkspace ? 'not in a workspace' : lab.status)
+    : lab.filename;
+  item.tooltip = lab.path || lab.label;
+  item.contextValue = lab.running ? 'netlab-lab-running' : 'netlab-lab-undeployed';
+  item.iconPath = new vscode.ThemeIcon(
+    lab.running ? 'circle-filled' : 'file-code',
+    lab.running ? new vscode.ThemeColor('testing.iconPassed') : undefined
+  );
+  if (lab.path) {
+    item.command = {
+      command: 'netlab-ui.open',
+      title: 'Open lab',
+      arguments: [vscode.Uri.file(lab.path)],
+    };
+  }
+  return item;
+}
+
+function createSidebarProviders(getServer) {
+  const onRunningChange = new vscode.EventEmitter();
+  const onUndeployedChange = new vscode.EventEmitter();
+  const onFilesChange = new vscode.EventEmitter();
+  let cache = { server: null, promise: null };
+
+  const loadLabs = async () => {
+    const server = getServer();
+    if (!server) return { running: [], undeployed: [] };
+    if (cache.server !== server || !cache.promise) {
+      cache = {
+        server,
+        promise: fetchLabs(server).catch(() => ({ running: [], undeployed: [] })),
+      };
+    }
+    return cache.promise;
   };
-  return {
-    onDidChangeTreeData: onDidChange.event,
-    refresh: () => onDidChange.fire(undefined),
-    dispose: () => onDidChange.dispose(),
+
+  const refresh = () => {
+    cache = { server: null, promise: null };
+    onRunningChange.fire(undefined);
+    onUndeployedChange.fire(undefined);
+    onFilesChange.fire(undefined);
+  };
+
+  const runningLabs = {
+    onDidChangeTreeData: onRunningChange.event,
     getTreeItem: element => element,
-    async getChildren(element) {
-      if (element) return element.children || [];
-      const server = getServer();
-      if (!server) return [];
-      try {
-        const { running, undeployed } = await fetchLabs(server);
-        const toItem = lab => {
-          const item = new vscode.TreeItem(lab.label, vscode.TreeItemCollapsibleState.None);
-          item.description = lab.running
-            ? (lab.outsideWorkspace ? 'not in a workspace' : lab.status)
-            : lab.filename;
-          item.tooltip = lab.path || lab.label;
-          item.contextValue = lab.running ? 'netlab-lab-running' : 'netlab-lab-undeployed';
-          item.iconPath = new vscode.ThemeIcon(
-            lab.running ? 'circle-filled' : 'file-code',
-            lab.running ? new vscode.ThemeColor('testing.iconPassed') : undefined
-          );
-          if (lab.path) {
-            item.command = {
-              command: 'netlab-ui.open',
-              title: 'Open lab',
-              arguments: [vscode.Uri.file(lab.path)],
-            };
-          }
-          return item;
-        };
-        const helpItems = HELP_LINKS.map(link => {
-          const item = new vscode.TreeItem(link.label, vscode.TreeItemCollapsibleState.None);
-          item.iconPath = new vscode.ThemeIcon(link.icon);
+    async getChildren() {
+      const { running } = await loadLabs();
+      return running.map(toLabItem);
+    },
+  };
+
+  const undeployedLabs = {
+    onDidChangeTreeData: onUndeployedChange.event,
+    getTreeItem: element => element,
+    async getChildren() {
+      const { undeployed } = await loadLabs();
+      return undeployed.map(toLabItem);
+    },
+  };
+
+  const files = {
+    onDidChangeTreeData: onFilesChange.event,
+    getTreeItem: element => element,
+    async getChildren() {
+      const found = await vscode.workspace.findFiles('**/*.{yml,yaml}', '**/{node_modules,.git,clab-*,host_vars,group_vars}/**', 100);
+      return found
+        .sort((a, b) => a.fsPath.localeCompare(b.fsPath))
+        .map(uri => {
+          const item = new vscode.TreeItem(vscode.workspace.asRelativePath(uri, false), vscode.TreeItemCollapsibleState.None);
+          item.tooltip = uri.fsPath;
+          item.iconPath = new vscode.ThemeIcon('file-code');
           item.command = {
             command: 'vscode.open',
-            title: link.label,
-            arguments: [vscode.Uri.parse(link.url)],
+            title: 'Open file',
+            arguments: [uri],
           };
           return item;
         });
-        const sections = [];
-        if (running.length) sections.push(section('Running Labs', running.map(toItem), 'server-process', vscode.TreeItemCollapsibleState.Expanded, running.length));
-        if (undeployed.length) sections.push(section('Undeployed Labs', undeployed.map(toItem), 'folder', vscode.TreeItemCollapsibleState.Expanded, undeployed.length));
-        sections.push(section('Help & Feedback', helpItems, 'question', vscode.TreeItemCollapsibleState.Collapsed));
-        return sections;
-      } catch {
-        return [];
-      }
+    },
+  };
+
+  const help = {
+    getTreeItem: element => element,
+    getChildren() {
+      return HELP_LINKS.map(link => {
+        const item = new vscode.TreeItem(link.label, vscode.TreeItemCollapsibleState.None);
+        item.iconPath = new vscode.ThemeIcon(link.icon);
+        item.command = {
+          command: 'vscode.open',
+          title: link.label,
+          arguments: [vscode.Uri.parse(link.url)],
+        };
+        return item;
+      });
+    },
+  };
+
+  return {
+    runningLabs,
+    undeployedLabs,
+    files,
+    help,
+    refresh,
+    dispose: () => {
+      onRunningChange.dispose();
+      onUndeployedChange.dispose();
+      onFilesChange.dispose();
     },
   };
 }
@@ -185,7 +237,7 @@ function activate(context) {
   const panels = new Map();
   const servers = new Map();
   const provider = createProvider(vscode);
-  const labsTree = createLabsTreeProvider(() => {
+  const labsTree = createSidebarProviders(() => {
     const active = [...servers.values()];
     return active.length ? active[active.length - 1] : null;
   });
@@ -199,7 +251,10 @@ function activate(context) {
   context.subscriptions.push(
     provider,
     labsTree,
-    vscode.window.registerTreeDataProvider('netlab-ui.welcome', labsTree),
+    vscode.window.registerTreeDataProvider('netlab-ui.runningLabs', labsTree.runningLabs),
+    vscode.window.registerTreeDataProvider('netlab-ui.undeployedLabs', labsTree.undeployedLabs),
+    vscode.window.registerTreeDataProvider('netlab-ui.files', labsTree.files),
+    vscode.window.registerTreeDataProvider('netlab-ui.help', labsTree.help),
     vscode.lm.registerMcpServerDefinitionProvider('netlab-ui.labs', provider),
     vscode.commands.registerCommand('netlab-ui.openChat', openChat),
     vscode.commands.registerCommand('netlab-ui.refreshLabs', () => labsTree.refresh())
