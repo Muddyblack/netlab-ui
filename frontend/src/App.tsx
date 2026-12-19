@@ -94,20 +94,37 @@ export default function App() {
   // The shell, composed through clab-ui's layout slots: explorer on the left, one header row (explorer toggle,
   // document tabs, global actions), the active file/web tab in place of the canvas, and the start page when nothing
   // is open.
-  const header = (
+  const header = c.isVscodeEmbed ? (
+    <Box
+      sx={{
+        position: "fixed",
+        top: 10,
+        right: 12,
+        zIndex: 1100,
+        display: "flex",
+        alignItems: "center",
+        px: 0.75,
+        py: 0.25,
+        borderRadius: 2,
+        bgcolor: "var(--vscode-editorWidget-background, background.paper)",
+        border: "1px solid var(--vscode-panel-border, rgba(128,128,128,0.25))",
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.28)"
+      }}
+    >
+      {toolbarActions}
+    </Box>
+  ) : (
     <AppHeader
       explorerOpen={c.isLeftSidebarOpen}
       onToggleExplorer={c.handleToggleLeftSidebar}
-      hideExplorerToggle={c.isVscodeEmbed}
+      hideExplorerToggle={false}
       tabs={
-        c.isVscodeEmbed ? null : (
-          <LabTabsBar
-            activeTabId={c.activeTabId}
-            tabs={c.openTabs.map((t) => ({ id: t.id, title: t.title, subtitle: t.subtitle, path: tabPath(t), dirty: t.kind === "file" ? t.content !== t.originalContent : false, externalUrl: t.kind === "web" ? t.url : undefined }))}
-            onActivate={(id) => void c.handleActivateLabTab(id)}
-            onClose={(id) => void c.handleCloseLab(id)}
-          />
-        )
+        <LabTabsBar
+          activeTabId={c.activeTabId}
+          tabs={c.openTabs.map((t) => ({ id: t.id, title: t.title, subtitle: t.subtitle, path: tabPath(t), dirty: t.kind === "file" ? t.content !== t.originalContent : false, externalUrl: t.kind === "web" ? t.url : undefined }))}
+          onActivate={(id) => void c.handleActivateLabTab(id)}
+          onClose={(id) => void c.handleCloseLab(id)}
+        />
       }
       actions={toolbarActions}
     />
