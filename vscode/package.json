@@ -42,11 +42,23 @@
     "viewsWelcome": [
       {
         "view": "netlab-ui.runningLabs",
-        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nNo running labs yet."
+        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)",
+        "when": "!netlab-ui.serverRunning"
+      },
+      {
+        "view": "netlab-ui.runningLabs",
+        "contents": "No running labs found.",
+        "when": "netlab-ui.serverRunning"
       },
       {
         "view": "netlab-ui.undeployedLabs",
-        "contents": "Open netlab-ui to discover workspace labs.\n[Open netlab-ui](command:netlab-ui.open)"
+        "contents": "Open netlab-ui to discover workspace labs.\n[Open netlab-ui](command:netlab-ui.open)",
+        "when": "!netlab-ui.serverRunning"
+      },
+      {
+        "view": "netlab-ui.undeployedLabs",
+        "contents": "No undeployed labs found.",
+        "when": "netlab-ui.serverRunning"
       }
     ],
     "commands": [

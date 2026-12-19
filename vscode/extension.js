@@ -223,14 +223,33 @@ function createSidebarProviders(getServer) {
     onDidChangeTreeData: onFilesChange.event,
     getTreeItem: element => element,
     async getChildren() {
-      const found = await vscode.workspace.findFiles('**/*.{yml,yaml}', '**/{node_modules,.git,clab-*,host_vars,group_vars}/**', 100);
       const needle = filter.toLowerCase();
-      return found
-        .filter(uri => !needle || vscode.workspace.asRelativePath(uri, false).toLowerCase().includes(needle))
-        .sort((a, b) => a.fsPath.localeCompare(b.fsPath))
-        .map(uri => {
-          const item = new vscode.TreeItem(vscode.workspace.asRelativePath(uri, false), vscode.TreeItemCollapsibleState.None);
-          item.tooltip = uri.fsPath;
+      if (vscode.workspace.workspaceFolders?.length) {
+        const found = await vscode.workspace.findFiles('**/*.{yml,yaml}', '**/{node_modules,.git,clab-*,host_vars,group_vars}/**', 100);
+        return found
+          .filter(uri => !needle || vscode.workspace.asRelativePath(uri, false).toLowerCase().includes(needle))
+          .sort((a, b) => a.fsPath.localeCompare(b.fsPath))
+          .map(uri => {
+            const item = new vscode.TreeItem(vscode.workspace.asRelativePath(uri, false), vscode.TreeItemCollapsibleState.None);
+            item.tooltip = uri.fsPath;
+            item.iconPath = new vscode.ThemeIcon('file-code');
+            item.command = {
+              command: 'vscode.open',
+              title: 'Open file',
+              arguments: [uri],
+            };
+            return item;
+          });
+      }
+      // No VS Code folder open: fall back to the labs reported by netlab-ui.
+      const { running, undeployed } = await loadLabs();
+      return [...running, ...undeployed]
+        .filter(lab => lab.path)
+        .map(lab => {
+          const uri = vscode.Uri.file(lab.path);
+          const item = new vscode.TreeItem(lab.filename || lab.label, vscode.TreeItemCollapsibleState.None);
+          item.description = lab.label;
+          item.tooltip = lab.path;
           item.iconPath = new vscode.ThemeIcon('file-code');
           item.command = {
             command: 'vscode.open',
@@ -281,6 +300,9 @@ function activate(context) {
   const serverStops = new Set();
   const provider = createProvider(vscode);
   const workspaceFolders = () => (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
+  const updateRunningContext = () => {
+    void vscode.commands.executeCommand('setContext', 'netlab-ui.serverRunning', servers.size > 0);
+  };
   const ensureServer = async folders => {
     const key = JSON.stringify(folders);
     if (servers.has(key)) return servers.get(key);
@@ -291,6 +313,7 @@ function activate(context) {
         const server = await launch(folders, controller.signal);
         if (!server || controller.signal.aborted) return null;
         servers.set(key, server);
+        updateRunningContext();
         serverStops.add(controller);
         const name = folders.length === 1 ? path.basename(folders[0]) : vscode.workspace.name || 'labs';
         await provider.add(server, name, controller.signal).catch(() => false);
@@ -298,6 +321,7 @@ function activate(context) {
           serverStops.delete(controller);
           if (servers.get(key) === server) {
             servers.delete(key);
+            updateRunningContext();
             labsTree.refresh();
           }
         });
