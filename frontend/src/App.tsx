@@ -98,17 +98,19 @@ export default function App() {
     <Box
       sx={{
         position: "fixed",
-        top: 10,
-        right: 12,
+        top: 8,
+        right: 8,
         zIndex: 1100,
         display: "flex",
         alignItems: "center",
-        px: 0.75,
-        py: 0.25,
-        borderRadius: 2,
-        bgcolor: "var(--vscode-editorWidget-background, var(--clab-ui-editor-background, #1e1e1e))",
-        border: "1px solid var(--vscode-panel-border, rgba(128,128,128,0.25))",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.28)"
+        gap: "2px",
+        p: 0.5,
+        borderRadius: "9px",
+        bgcolor: "var(--clab-ui-editor-background, var(--vscode-editor-background, #000))",
+        backgroundImage: "none",
+        border: 1,
+        borderColor: "divider",
+        boxShadow: "0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36))"
       }}
     >
       {toolbarActions}
