@@ -59,7 +59,9 @@
       { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "icon": "$(repo-clone)" },
       { "command": "netlab-ui.openImages", "title": "Image Manager", "icon": "$(package)" },
       { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "icon": "$(server-process)" },
-      { "command": "netlab-ui.openSettings", "title": "Settings", "icon": "$(gear)" }
+      { "command": "netlab-ui.openSettings", "title": "Settings", "icon": "$(gear)" },
+      { "command": "netlab-ui.openLabFromItem", "title": "Open Lab Canvas", "icon": "$(type-hierarchy)" },
+      { "command": "netlab-ui.openNodeTerminal", "title": "Open Terminal", "icon": "$(terminal)" }
     ],
     "menus": {
       "view/title": [
@@ -74,6 +76,12 @@
         { "command": "netlab-ui.openImages", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@3" },
         { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@4" },
         { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.files", "group": "navigation@1" }
+      ],
+      "view/item/context": [
+        { "command": "netlab-ui.openLabFromItem", "when": "view == netlab-ui.runningLabs && viewItem == netlab-lab-running", "group": "inline@1" },
+        { "command": "netlab-ui.openLabFromItem", "when": "view == netlab-ui.runningLabs && viewItem == netlab-lab-running", "group": "navigation@1" },
+        { "command": "netlab-ui.openNodeTerminal", "when": "view == netlab-ui.runningLabs && viewItem == netlab-node", "group": "inline@1" },
+        { "command": "netlab-ui.openNodeTerminal", "when": "view == netlab-ui.runningLabs && viewItem == netlab-node", "group": "navigation@1" }
       ],
       "editor/title": [
         { "command": "netlab-ui.openChat", "when": "activeWebviewPanelId == netlab-ui", "group": "navigation" }

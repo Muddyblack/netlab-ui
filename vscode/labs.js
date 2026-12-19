@@ -35,6 +35,22 @@ function runningInstances(status) {
     .map(([name, value]) => ({ name, ...value }));
 }
 
+function extractNodes(info, labDir, labPath) {
+  const nodes = info && typeof info.nodes === 'object' ? info.nodes : null;
+  if (!nodes) return [];
+  return Object.entries(nodes)
+    .filter(([, meta]) => meta && typeof meta === 'object')
+    .map(([name, meta]) => ({
+      name,
+      status: meta.status || 'unknown',
+      device: meta.device || '',
+      provider: meta.provider || '',
+      labDir: labDir || '',
+      labPath: labPath || '',
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 function groupLabs(files, status) {
   const list = Array.isArray(files) ? files : [];
   const instances = runningInstances(status);
@@ -43,13 +59,16 @@ function groupLabs(files, status) {
 
   for (const file of list) {
     const match = instances.find(info => runningLabMatches(info, file.path, file.labName));
+    const labDir = match?.dir || parentDir(file.path);
     const entry = {
       label: file.labName || file.filename || file.path,
       path: file.path,
+      dir: labDir,
       filename: file.filename || '',
       workspace: file.workspace || '',
       running: Boolean(match) || file.deploymentState === 'deployed',
       status: match?.status || (file.deploymentState === 'deployed' ? 'running' : 'undeployed'),
+      nodes: match ? extractNodes(match, labDir, file.path) : [],
     };
     if (entry.running) running.push(entry);
     else undeployed.push(entry);
@@ -63,14 +82,17 @@ function groupLabs(files, status) {
     const already = running.some(item => runningLabMatches(info, item.path, item.label));
     if (!already) {
       const path = topo || (info.dir ? `${trimSlash(info.dir)}/topology.yml` : '');
+      const dir = info.dir || (path ? parentDir(path) : '');
       running.push({
         label,
         path,
+        dir,
         filename: info.topology || (path ? path.split('/').pop() : ''),
         workspace: '',
         outsideWorkspace: true,
         running: true,
         status: info.status || 'running',
+        nodes: extractNodes(info, dir, path),
       });
     }
   }

@@ -19,12 +19,21 @@ test('groupLabs splits running and undeployed and includes outside-workspace lab
     { labName: 'a-lab', path: '/labs/a/topology.yml', filename: 'topology.yml', deploymentState: 'undeployed' },
   ];
   const status = {
-    'a-lab': { dir: '/labs/a', topology: 'topology.yml', status: 'running' },
+    'a-lab': {
+      dir: '/labs/a',
+      topology: 'topology.yml',
+      status: 'running',
+      nodes: {
+        s1: { device: 'frr', provider: 'clab', status: 'running' },
+        l1: { device: 'frr', provider: 'clab', status: 'exited' },
+      },
+    },
     outside: { dir: '/other/outside', topology: 'topology.yml', status: 'running' },
     notopo: { name: 'ffff', dir: '/tmp/ffff', status: 'running' },
   };
   const grouped = groupLabs(files, status);
   assert.deepEqual(grouped.running.map(l => l.label), ['a-lab', 'ffff', 'outside']);
+  assert.deepEqual(grouped.running.find(l => l.label === 'a-lab').nodes.map(n => `${n.name}:${n.status}`), ['l1:exited', 's1:running']);
   assert.equal(grouped.running.find(l => l.label === 'ffff').outsideWorkspace, true);
   assert.deepEqual(grouped.undeployed.map(l => l.label), ['b-lab']);
 });

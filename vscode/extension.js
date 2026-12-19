@@ -118,18 +118,43 @@ const HELP_LINKS = [
   { label: 'Join Containerlab Discord server', url: 'https://discord.gg/vAyddtaEV9', icon: 'comment-discussion' },
 ];
 
+function toNodeItem(node) {
+  const isUp = node.status === 'running';
+  const item = new vscode.TreeItem(node.name, vscode.TreeItemCollapsibleState.None);
+  item.description = [node.status, node.device].filter(Boolean).join(' · ');
+  item.tooltip = `${node.name} (${node.status})${node.device ? ' — ' + node.device : ''}`;
+  item.contextValue = 'netlab-node';
+  item.node = node;
+  item.iconPath = new vscode.ThemeIcon(
+    isUp ? 'circle-filled' : 'circle-outline',
+    isUp ? new vscode.ThemeColor('testing.iconPassed') : new vscode.ThemeColor('testing.iconFailed')
+  );
+  item.command = {
+    command: 'netlab-ui.openNodeTerminal',
+    title: 'Open Terminal',
+    arguments: [item],
+  };
+  return item;
+}
+
 function toLabItem(lab) {
-  const item = new vscode.TreeItem(lab.label, vscode.TreeItemCollapsibleState.None);
+  const hasNodes = Array.isArray(lab.nodes) && lab.nodes.length > 0;
+  const item = new vscode.TreeItem(
+    lab.label,
+    hasNodes ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None
+  );
   item.description = lab.running
     ? (lab.outsideWorkspace ? 'not in a workspace' : lab.status)
     : lab.filename;
   item.tooltip = lab.path || lab.label;
   item.contextValue = lab.running ? 'netlab-lab-running' : 'netlab-lab-undeployed';
+  item.lab = lab;
+  item.children = hasNodes ? lab.nodes.map(toNodeItem) : [];
   item.iconPath = new vscode.ThemeIcon(
     lab.running ? 'circle-filled' : 'file-code',
     lab.running ? new vscode.ThemeColor('testing.iconPassed') : undefined
   );
-  if (lab.path) {
+  if (lab.path && !hasNodes) {
     item.command = {
       command: 'netlab-ui.open',
       title: 'Open lab',
@@ -178,7 +203,8 @@ function createSidebarProviders(getServer) {
   const runningLabs = {
     onDidChangeTreeData: onRunningChange.event,
     getTreeItem: element => element,
-    async getChildren() {
+    async getChildren(element) {
+      if (element) return element.children || [];
       const { running } = await loadLabs();
       return running.map(toLabItem);
     },
@@ -282,6 +308,20 @@ function activate(context) {
       if (value !== undefined) labsTree.setFilter(value);
     }),
     vscode.commands.registerCommand('netlab-ui.clearFilter', () => labsTree.setFilter('')),
+    vscode.commands.registerCommand('netlab-ui.openLabFromItem', item => {
+      if (item?.lab?.path) return vscode.commands.executeCommand('netlab-ui.open', vscode.Uri.file(item.lab.path));
+      return vscode.commands.executeCommand('netlab-ui.open');
+    }),
+    vscode.commands.registerCommand('netlab-ui.openNodeTerminal', item => {
+      const node = item?.node;
+      if (!node?.name) return;
+      const terminal = vscode.window.createTerminal({
+        name: `netlab: ${node.name}`,
+        cwd: node.labDir || undefined,
+      });
+      terminal.show();
+      terminal.sendText(`netlab connect ${node.name}`);
+    }),
     ...['newLab', 'cloneRepo', 'openImages', 'runningLabs', 'openSettings'].map(cmd => {
       const dialog = cmd === 'openImages' ? 'imageManager' : cmd === 'openSettings' ? 'settings' : cmd;
       return vscode.commands.registerCommand(`netlab-ui.${cmd}`, async () => {
