@@ -104,6 +104,7 @@ export const statusText = (color: string): string =>
 const BRAND_VARS: Record<string, string> = {
   "--clab-ui-button-background": "#ff9800",
   "--vscode-button-background": "#ff9800",
+  "--vscode-button-hoverBackground": "#fb8c00",
   "--vscode-focusBorder": "#ff9800",
   "--clab-ui-focus-border": "#ff9800",
   "--vscode-badge-background": "rgba(255, 152, 0, 0.2)",
