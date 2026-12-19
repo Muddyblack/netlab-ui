@@ -143,6 +143,8 @@ export function useVscodeTheme(): VscodeThemePayload | null {
       setTheme({ mode, bodyClass: typeof data.bodyClass === "string" ? data.bodyClass : undefined, vars });
     };
     window.addEventListener("message", onMessage);
+    // Ask the VS Code host for the current theme in case its initial load message fired before mount.
+    window.parent.postMessage("netlab-ui.requestVscodeTheme", "*");
     return () => window.removeEventListener("message", onMessage);
   }, []);
   return theme;

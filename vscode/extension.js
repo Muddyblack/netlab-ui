@@ -101,9 +101,9 @@ function html(uri, token, nativeChat, labPath) {
       new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
       new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('message', event => {
-        if (event.source === frame.contentWindow && event.origin === frameOrigin &&
-            event.data === 'netlab-ui.openChat') {
-          vscode.postMessage('netlab-ui.openChat');
+        if (event.source === frame.contentWindow && event.origin === frameOrigin) {
+          if (event.data === 'netlab-ui.openChat') vscode.postMessage('netlab-ui.openChat');
+          else if (event.data === 'netlab-ui.requestVscodeTheme') syncTheme();
         } else if (event.source !== frame.contentWindow && event.data?.type === 'netlab-ui.openLab') {
           frame.contentWindow?.postMessage(event.data, frameOrigin);
         }

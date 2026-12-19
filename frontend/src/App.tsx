@@ -100,12 +100,14 @@ export default function App() {
       onToggleExplorer={c.handleToggleLeftSidebar}
       hideExplorerToggle={c.isVscodeEmbed}
       tabs={
-        <LabTabsBar
-          activeTabId={c.activeTabId}
-          tabs={c.openTabs.map((t) => ({ id: t.id, title: t.title, subtitle: t.subtitle, path: tabPath(t), dirty: t.kind === "file" ? t.content !== t.originalContent : false, externalUrl: t.kind === "web" ? t.url : undefined }))}
-          onActivate={(id) => void c.handleActivateLabTab(id)}
-          onClose={(id) => void c.handleCloseLab(id)}
-        />
+        c.isVscodeEmbed ? null : (
+          <LabTabsBar
+            activeTabId={c.activeTabId}
+            tabs={c.openTabs.map((t) => ({ id: t.id, title: t.title, subtitle: t.subtitle, path: tabPath(t), dirty: t.kind === "file" ? t.content !== t.originalContent : false, externalUrl: t.kind === "web" ? t.url : undefined }))}
+            onActivate={(id) => void c.handleActivateLabTab(id)}
+            onClose={(id) => void c.handleCloseLab(id)}
+          />
+        )
       }
       actions={toolbarActions}
     />
