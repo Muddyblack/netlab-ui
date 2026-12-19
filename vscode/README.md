@@ -5,7 +5,7 @@ Python package on the machine that holds your workspace.
 
 ## Quick start
 
-1. Install the VSIX using **Extensions → … → Install from VSIX…**.
+1. Install **netlab-ui** (`Muddyblack.netlab-ui`) from the VS Code Marketplace (or install a VSIX via **Extensions → … → Install from VSIX…**).
 2. Open a trusted folder in desktop VS Code 1.102 or later and run **Open netlab-ui** from
    the Command Palette. If the launcher is missing, the extension offers to
    run `pipx install netlab-ui`. You can also set `netlab-ui.executable` to an
@@ -14,11 +14,28 @@ Python package on the machine that holds your workspace.
    to one folder, right-click the folder or a YAML file inside it and choose
    **Open netlab-ui**. Select the topology in the embedded explorer.
 
-![Open netlab-ui from the Command Palette](images/launch.png)
-
-![Explorer menu on topology.yml](images/menu.png)
-
-![Sample topology in the VS Code editor](images/topology.png)
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/launch.png" alt="Open netlab-ui from the Command Palette" />
+<p><b>Launch from Command Palette</b><br />Run <b>Open netlab-ui</b> inside any trusted workspace folder.</p>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/menu.png" alt="Explorer menu on topology.yml" />
+<p><b>Open from Explorer</b><br />Right-click a folder or YAML topology and choose <b>Open netlab-ui</b>.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/topology.png" alt="Sample topology in the VS Code editor" />
+<p><b>Visual topology editor</b><br />Edit, deploy, and inspect netlab topologies right in a VS Code tab.</p>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/chat.png" alt="VS Code Chat beside a pending MCP proposal on the sample topology" />
+<p><b>AI agents over MCP</b><br />Use VS Code Chat to propose topology edits and review the YAML diff.</p>
+</td>
+</tr>
+</table>
 
 The extension uses the UI bundled with the Python package. Run
 `pipx upgrade netlab-ui` to update it. Deployment still requires netlab and
@@ -49,13 +66,13 @@ link between r1 and r3." Open **AI agents** in the canvas to review the YAML
 diff and apply or reject the proposal. Ask for a proposal explicitly. Chat
 agents with file editing tools can also edit YAML directly.
 
-![VS Code Chat beside a pending MCP proposal on the sample topology](images/chat.png)
+![VS Code Chat beside a pending MCP proposal on the sample topology](https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/chat.png)
 
 The screenshot shows a scripted MCP proposal. The **Open VS Code Chat**
 button inside the canvas and **Use another agent** section require a Python
 package built with this frontend. With netlab-ui 0.0.4, use the editor title
 button. The extension registers MCP tools for VS Code Chat. Other extensions
-with their own chat panels may require separate [agent setup](../docs/ai-agents.md).
+with their own chat panels may require separate [agent setup](https://github.com/Muddyblack/netlab-ui/blob/main/docs/ai-agents.md).
 
 ## Development
 
