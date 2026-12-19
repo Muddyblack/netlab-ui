@@ -288,7 +288,8 @@ export function useAppController() {
 
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
+  const isVscodeEmbed = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => !isVscodeEmbed);
   const handleToggleLeftSidebar = useCallback(() => {
     setIsLeftSidebarOpen(prev => !prev);
   }, []);
@@ -735,6 +736,7 @@ export function useAppController() {
   }, [applyDeploymentProgress]);
 
   useEffect(() => {
+    if (isVscodeEmbed) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = globalShortcut(event);
       if (!shortcut) return;
@@ -746,7 +748,7 @@ export function useAppController() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isVscodeEmbed]);
 
   // ── Lab lifecycle commands ───────────────────────────────────────────────────
   const {
@@ -1092,7 +1094,15 @@ export function useAppController() {
     if (window.parent === window) return;
     const onMessage = (event: MessageEvent) => {
       if (event.source !== window.parent) return;
-      const data = event.data as { type?: string; yamlPath?: unknown } | null;
+      const data = event.data as { type?: string; yamlPath?: unknown; dialog?: unknown } | null;
+      if (data?.type === "netlab-ui.openDialog") {
+        if (data.dialog === "newLab") setNewLabDialogOpen(true);
+        else if (data.dialog === "cloneRepo") { setCloneTarget(undefined); setCloneOpen(true); }
+        else if (data.dialog === "imageManager") setImageManagerOpen(true);
+        else if (data.dialog === "runningLabs") setRunningLabsOpen(true);
+        else if (data.dialog === "settings") { setSettingsTab("general"); setSettingsOpen(true); }
+        return;
+      }
       if (data?.type !== "netlab-ui.openLab" || typeof data.yamlPath !== "string" || !data.yamlPath) return;
       const match = labFiles.find((f) => f?.topologyRef?.yamlPath === data.yamlPath);
       void handleOpenLabRef.current(match?.topologyRef ?? fallbackTopologyRef(data.yamlPath));
@@ -1286,7 +1296,7 @@ export function useAppController() {
     handleFileTabChange, handleFileTabSave, handleFileTabReload,
     handleCreateLab, openNewLabWithAi, getOrCreateSession,
     netlabLinksPaletteContainer,
-    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone,
+    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone, isVscodeEmbed,
     themeMode, handleThemeChange,
     labFiles, workspaces, setWorkspaces, fetchFiles,
     startup, checkStartup,

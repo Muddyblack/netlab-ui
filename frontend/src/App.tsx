@@ -68,7 +68,7 @@ export default function App() {
 
   const toolbarActions = (
     <AppToolbarActions
-      notificationsSupported={c.notificationsSupported}
+      notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
       notificationsEnabled={c.notificationsEnabled}
       notificationPermission={c.notificationPermission}
       onToggleNotifications={() => void c.toggleNotifications()}
@@ -94,10 +94,32 @@ export default function App() {
   // The shell, composed through clab-ui's layout slots: explorer on the left, one header row (explorer toggle,
   // document tabs, global actions), the active file/web tab in place of the canvas, and the start page when nothing
   // is open.
-  const header = (
+  const header = c.isVscodeEmbed ? (
+    <Box
+      sx={{
+        position: "fixed",
+        top: 8,
+        right: 8,
+        zIndex: 1100,
+        display: "flex",
+        alignItems: "center",
+        gap: "2px",
+        p: 0.5,
+        borderRadius: "9px",
+        bgcolor: "var(--clab-ui-editor-background, var(--vscode-editor-background, #000))",
+        backgroundImage: "none",
+        border: 1,
+        borderColor: "divider",
+        boxShadow: "0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36))"
+      }}
+    >
+      {toolbarActions}
+    </Box>
+  ) : (
     <AppHeader
       explorerOpen={c.isLeftSidebarOpen}
       onToggleExplorer={c.handleToggleLeftSidebar}
+      hideExplorerToggle={false}
       tabs={
         <LabTabsBar
           activeTabId={c.activeTabId}
@@ -110,7 +132,7 @@ export default function App() {
     />
   );
   const slots = {
-    sidebar: <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
+    sidebar: c.isVscodeEmbed ? <></> : <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
     header,
     content: documentContent({
       activeFileTab: c.activeFileTab,
@@ -203,7 +225,7 @@ export default function App() {
             settingsTab={c.settingsTab}
             setSettingsTab={c.setSettingsTab}
             themeMode={c.themeMode}
-            notificationsSupported={c.notificationsSupported}
+            notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
             notificationsEnabled={c.notificationsEnabled}
             notificationPermission={c.notificationPermission}
             toggleNotifications={c.toggleNotifications}
