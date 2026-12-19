@@ -1093,7 +1093,14 @@ export function useAppController() {
     if (window.parent === window) return;
     const onMessage = (event: MessageEvent) => {
       if (event.source !== window.parent) return;
-      const data = event.data as { type?: string; yamlPath?: unknown } | null;
+      const data = event.data as { type?: string; yamlPath?: unknown; dialog?: unknown } | null;
+      if (data?.type === "netlab-ui.openDialog") {
+        if (data.dialog === "newLab") setNewLabDialogOpen(true);
+        else if (data.dialog === "cloneRepo") { setCloneTarget(undefined); setCloneOpen(true); }
+        else if (data.dialog === "imageManager") setImageManagerOpen(true);
+        else if (data.dialog === "runningLabs") setRunningLabsOpen(true);
+        return;
+      }
       if (data?.type !== "netlab-ui.openLab" || typeof data.yamlPath !== "string" || !data.yamlPath) return;
       const match = labFiles.find((f) => f?.topologyRef?.yamlPath === data.yamlPath);
       void handleOpenLabRef.current(match?.topologyRef ?? fallbackTopologyRef(data.yamlPath));

@@ -47,15 +47,23 @@
       { "command": "netlab-ui.openChat", "title": "netlab-ui: Open VS Code Chat", "icon": "$(comment-discussion)" },
       { "command": "netlab-ui.refreshLabs", "title": "Refresh Labs", "icon": "$(refresh)" },
       { "command": "netlab-ui.filterLabs", "title": "Filter Labs", "icon": "$(filter)" },
-      { "command": "netlab-ui.clearFilter", "title": "Clear Filter", "icon": "$(clear-all)" }
+      { "command": "netlab-ui.clearFilter", "title": "Clear Filter", "icon": "$(clear-all)" },
+      { "command": "netlab-ui.newLab", "title": "New Lab", "icon": "$(new-file)" },
+      { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "icon": "$(repo-clone)" },
+      { "command": "netlab-ui.openImages", "title": "Image Manager", "icon": "$(package)" },
+      { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "icon": "$(server-process)" }
     ],
     "menus": {
       "view/title": [
         { "command": "netlab-ui.filterLabs", "when": "view == netlab-ui.runningLabs && !netlab-ui.hasFilter", "group": "navigation@1" },
         { "command": "netlab-ui.clearFilter", "when": "view == netlab-ui.runningLabs && netlab-ui.hasFilter", "group": "navigation@1" },
-        { "command": "netlab-ui.open", "when": "view == netlab-ui.runningLabs", "group": "navigation@2" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@3" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@1" },
+        { "command": "netlab-ui.runningLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@2" },
+        { "command": "netlab-ui.open", "when": "view == netlab-ui.runningLabs", "group": "navigation@3" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@4" },
+        { "command": "netlab-ui.newLab", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@1" },
+        { "command": "netlab-ui.cloneRepo", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@2" },
+        { "command": "netlab-ui.openImages", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@3" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@4" },
         { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.files", "group": "navigation@1" }
       ],
       "editor/title": [

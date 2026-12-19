@@ -104,7 +104,7 @@ function html(uri, token, nativeChat, labPath) {
         if (event.source === frame.contentWindow && event.origin === frameOrigin) {
           if (event.data === 'netlab-ui.openChat') vscode.postMessage('netlab-ui.openChat');
           else if (event.data === 'netlab-ui.requestVscodeTheme') syncTheme();
-        } else if (event.source !== frame.contentWindow && event.data?.type === 'netlab-ui.openLab') {
+        } else if (event.source !== frame.contentWindow && (event.data?.type === 'netlab-ui.openLab' || event.data?.type === 'netlab-ui.openDialog')) {
           frame.contentWindow?.postMessage(event.data, frameOrigin);
         }
       });
@@ -281,7 +281,18 @@ function activate(context) {
       });
       if (value !== undefined) labsTree.setFilter(value);
     }),
-    vscode.commands.registerCommand('netlab-ui.clearFilter', () => labsTree.setFilter(''))
+    vscode.commands.registerCommand('netlab-ui.clearFilter', () => labsTree.setFilter('')),
+    ...['newLab', 'cloneRepo', 'openImages', 'runningLabs'].map(cmd => {
+      const dialog = cmd === 'openImages' ? 'imageManager' : cmd;
+      return vscode.commands.registerCommand(`netlab-ui.${cmd}`, async () => {
+        if (!panels.size) await vscode.commands.executeCommand('netlab-ui.open');
+        const active = [...panels.values()];
+        const target = active[active.length - 1];
+        if (!target) return;
+        target.reveal();
+        void target.webview.postMessage({ type: 'netlab-ui.openDialog', dialog });
+      });
+    })
   );
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
     const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
