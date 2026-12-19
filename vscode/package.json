@@ -19,6 +19,22 @@
     "mcpServerDefinitionProviders": [
       { "id": "netlab-ui.labs", "label": "netlab-ui" }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "netlab-ui", "title": "netlab-ui", "icon": "images/activitybar.svg" }
+      ]
+    },
+    "views": {
+      "netlab-ui": [
+        { "id": "netlab-ui.welcome", "name": "netlab-ui" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "netlab-ui.welcome",
+        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nTip: right-click a folder or YAML topology in Explorer and choose **Open netlab-ui**."
+      }
+    ],
     "commands": [
       { "command": "netlab-ui.open", "title": "Open netlab-ui", "icon": "$(type-hierarchy)" },
       { "command": "netlab-ui.openChat", "title": "netlab-ui: Open VS Code Chat", "icon": "$(comment-discussion)" }
