@@ -32,7 +32,7 @@
     "viewsWelcome": [
       {
         "view": "netlab-ui.welcome",
-        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nTip: right-click a folder or YAML topology in Explorer and choose **Open netlab-ui**."
+        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)\n\nTip: right-click a folder or YAML topology in Explorer and choose \"Open netlab-ui\"."
       }
     ],
     "commands": [
