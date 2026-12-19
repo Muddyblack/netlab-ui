@@ -736,6 +736,7 @@ export function useAppController() {
   }, [applyDeploymentProgress]);
 
   useEffect(() => {
+    if (isVscodeEmbed) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = globalShortcut(event);
       if (!shortcut) return;
@@ -747,7 +748,7 @@ export function useAppController() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isVscodeEmbed]);
 
   // ── Lab lifecycle commands ───────────────────────────────────────────────────
   const {
