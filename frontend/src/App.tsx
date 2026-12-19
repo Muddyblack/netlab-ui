@@ -111,7 +111,7 @@ export default function App() {
     />
   );
   const slots = {
-    sidebar: c.isVscodeEmbed ? null : <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
+    sidebar: c.isVscodeEmbed ? <></> : <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
     header,
     content: documentContent({
       activeFileTab: c.activeFileTab,
