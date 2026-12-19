@@ -1,7 +1,14 @@
 {
   "name": "netlab-ui",
   "displayName": "netlab-ui",
-  "description": "Open the netlab topology editor and manage network labs inside VS Code.",
+  "description": "Visual netlab topology editor and containerlab lab manager inside VS Code, powered by clab-ui.",
+  "keywords": [
+    "netlab",
+    "containerlab",
+    "clab-ui",
+    "topology",
+    "network"
+  ],
   "publisher": "Muddyblack",
   "version": "0.1.0",
   "icon": "images/icon.png",
