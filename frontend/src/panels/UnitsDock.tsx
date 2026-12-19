@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useState, useCallback, useRef, type RefObject } from "react";
 import { getApiBase } from "../api/endpoint";
-import { Box, Typography, CircularProgress, Paper } from "@mui/material";
+import { Box, Typography, CircularProgress, Paper, GlobalStyles } from "@mui/material";
 
 import { useIsLocked, useNodes } from "@containerlab/clab-ui";
 import { CreateUnitDialog } from "../components/dialogs/CreateUnitDialog";
@@ -17,6 +17,13 @@ export type { UnitInfo, UnitNode, UnitLink, UnitInclude } from "./units-dock/typ
 
 const DOCK_OPEN_KEY = "netlab.unitsDock.open";
 const PINNED_UNITS_KEY = "netlab.unitsDock.pinned";
+const CANVAS_BOTTOM_OFFSET_VAR = "--netlab-canvas-bottom-offset";
+const ZOOM_CONTROLS_STYLES = {
+  '[data-testid="topoviewer-editor"] [data-testid="canvas-zoom-controls"]': {
+    bottom: `calc(var(${CANVAS_BOTTOM_OFFSET_VAR}, 0px) + 8px)`,
+    transition: "bottom 120ms ease"
+  }
+};
 
 function useSessionDockBottomOffset(rootRef: RefObject<HTMLDivElement | null>): number {
   const [offset, setOffset] = useState(0);
@@ -124,6 +131,7 @@ export function UnitsDock({ sessionId, refreshKey, onRefresh, onToast, onOpenUni
   const [unitToPlace, setUnitToPlace] = useState("");
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const dockPaperRef = useRef<HTMLDivElement | null>(null);
   const insets = usePanelInsets(rootRef);
   const sessionDockBottomOffset = useSessionDockBottomOffset(rootRef);
 
@@ -140,6 +148,36 @@ export function UnitsDock({ sessionId, refreshKey, onRefresh, onToast, onOpenUni
   const BASE = getApiBase();
 
   const open = openPref ?? units.length > 0;
+
+  // Lift bottom-left canvas controls (clab-ui zoom/fit + sketch button/toolbar)
+  // above the open full-width dock so they never cover its header or empty text.
+  useEffect(() => {
+    const container = layoutParent(rootRef.current);
+    const paper = dockPaperRef.current;
+    if (!container || !open || !paper) {
+      container?.style.removeProperty(CANVAS_BOTTOM_OFFSET_VAR);
+      return;
+    }
+
+    const update = () => {
+      const crect = container.getBoundingClientRect();
+      const prect = paper.getBoundingClientRect();
+      const offset = prect.height > 0 && prect.width > 0
+        ? Math.max(0, Math.round(crect.bottom - prect.top))
+        : 0;
+      if (offset > 0) container.style.setProperty(CANVAS_BOTTOM_OFFSET_VAR, `${offset}px`);
+      else container.style.removeProperty(CANVAS_BOTTOM_OFFSET_VAR);
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(paper);
+    return () => {
+      ro.disconnect();
+      container.style.removeProperty(CANVAS_BOTTOM_OFFSET_VAR);
+    };
+  }, [open, sessionDockBottomOffset]);
+
   const toggleOpen = useCallback(() => {
     const next = !open;
     try { localStorage.setItem(DOCK_OPEN_KEY, next ? "1" : "0"); } catch { /* ignore */ }
@@ -344,10 +382,12 @@ export function UnitsDock({ sessionId, refreshKey, onRefresh, onToast, onOpenUni
         pointerEvents: "none"
       }}
     >
+      <GlobalStyles styles={ZOOM_CONTROLS_STYLES} />
       {!open ? (
         <CollapsedStrip units={sortedUnits} unitsByName={unitsByName} isLocked={isLocked} onExpand={toggleOpen} />
       ) : (
         <Paper
+          ref={dockPaperRef}
           square
           elevation={4}
           sx={{
