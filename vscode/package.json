@@ -51,7 +51,8 @@
       { "command": "netlab-ui.newLab", "title": "New Lab", "icon": "$(new-file)" },
       { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "icon": "$(repo-clone)" },
       { "command": "netlab-ui.openImages", "title": "Image Manager", "icon": "$(package)" },
-      { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "icon": "$(server-process)" }
+      { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "icon": "$(server-process)" },
+      { "command": "netlab-ui.openSettings", "title": "Settings", "icon": "$(gear)" }
     ],
     "menus": {
       "view/title": [
@@ -60,6 +61,7 @@
         { "command": "netlab-ui.runningLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@2" },
         { "command": "netlab-ui.open", "when": "view == netlab-ui.runningLabs", "group": "navigation@3" },
         { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@4" },
+        { "command": "netlab-ui.openSettings", "when": "view == netlab-ui.runningLabs", "group": "navigation@5" },
         { "command": "netlab-ui.newLab", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@1" },
         { "command": "netlab-ui.cloneRepo", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@2" },
         { "command": "netlab-ui.openImages", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@3" },

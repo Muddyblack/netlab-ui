@@ -282,8 +282,8 @@ function activate(context) {
       if (value !== undefined) labsTree.setFilter(value);
     }),
     vscode.commands.registerCommand('netlab-ui.clearFilter', () => labsTree.setFilter('')),
-    ...['newLab', 'cloneRepo', 'openImages', 'runningLabs'].map(cmd => {
-      const dialog = cmd === 'openImages' ? 'imageManager' : cmd;
+    ...['newLab', 'cloneRepo', 'openImages', 'runningLabs', 'openSettings'].map(cmd => {
+      const dialog = cmd === 'openImages' ? 'imageManager' : cmd === 'openSettings' ? 'settings' : cmd;
       return vscode.commands.registerCommand(`netlab-ui.${cmd}`, async () => {
         if (!panels.size) await vscode.commands.executeCommand('netlab-ui.open');
         const active = [...panels.values()];

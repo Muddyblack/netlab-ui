@@ -1099,6 +1099,7 @@ export function useAppController() {
         else if (data.dialog === "cloneRepo") { setCloneTarget(undefined); setCloneOpen(true); }
         else if (data.dialog === "imageManager") setImageManagerOpen(true);
         else if (data.dialog === "runningLabs") setRunningLabsOpen(true);
+        else if (data.dialog === "settings") { setSettingsTab("general"); setSettingsOpen(true); }
         return;
       }
       if (data?.type !== "netlab-ui.openLab" || typeof data.yamlPath !== "string" || !data.yamlPath) return;
