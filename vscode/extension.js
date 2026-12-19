@@ -111,12 +111,19 @@ function html(uri, token, nativeChat, labPath) {
     </script>`;
 }
 
+const HELP_LINKS = [
+  { label: 'Netlab Documentation', url: 'https://netlab.tools/', icon: 'book' },
+  { label: 'Containerlab Documentation', url: 'https://containerlab.dev/', icon: 'book' },
+  { label: 'Browse Labs on GitHub (netlab)', url: 'https://github.com/ipspace/netlab-examples', icon: 'github' },
+  { label: 'Join Containerlab Discord server', url: 'https://discord.gg/vAyddtaEV9', icon: 'comment-discussion' },
+];
+
 function createLabsTreeProvider(getServer) {
   const onDidChange = new vscode.EventEmitter();
-  const section = (label, items, icon) => {
-    const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.Expanded);
+  const section = (label, items, icon, state = vscode.TreeItemCollapsibleState.Expanded, count) => {
+    const item = new vscode.TreeItem(label, state);
     item.contextValue = 'netlab-section';
-    item.description = `${items.length}`;
+    if (count !== undefined) item.description = `${count}`;
     item.iconPath = new vscode.ThemeIcon(icon);
     item.children = items;
     return item;
@@ -134,23 +141,38 @@ function createLabsTreeProvider(getServer) {
         const { running, undeployed } = await fetchLabs(server);
         const toItem = lab => {
           const item = new vscode.TreeItem(lab.label, vscode.TreeItemCollapsibleState.None);
-          item.description = lab.running ? lab.status : lab.filename;
-          item.tooltip = lab.path;
+          item.description = lab.running
+            ? (lab.outsideWorkspace ? 'not in a workspace' : lab.status)
+            : lab.filename;
+          item.tooltip = lab.path || lab.label;
           item.contextValue = lab.running ? 'netlab-lab-running' : 'netlab-lab-undeployed';
           item.iconPath = new vscode.ThemeIcon(
             lab.running ? 'circle-filled' : 'file-code',
             lab.running ? new vscode.ThemeColor('testing.iconPassed') : undefined
           );
-          item.command = {
-            command: 'netlab-ui.open',
-            title: 'Open lab',
-            arguments: [vscode.Uri.file(lab.path)],
-          };
+          if (lab.path) {
+            item.command = {
+              command: 'netlab-ui.open',
+              title: 'Open lab',
+              arguments: [vscode.Uri.file(lab.path)],
+            };
+          }
           return item;
         };
+        const helpItems = HELP_LINKS.map(link => {
+          const item = new vscode.TreeItem(link.label, vscode.TreeItemCollapsibleState.None);
+          item.iconPath = new vscode.ThemeIcon(link.icon);
+          item.command = {
+            command: 'vscode.open',
+            title: link.label,
+            arguments: [vscode.Uri.parse(link.url)],
+          };
+          return item;
+        });
         const sections = [];
-        if (running.length) sections.push(section('Running Labs', running.map(toItem), 'server-process'));
-        if (undeployed.length) sections.push(section('Undeployed Labs', undeployed.map(toItem), 'folder'));
+        if (running.length) sections.push(section('Running Labs', running.map(toItem), 'server-process', vscode.TreeItemCollapsibleState.Expanded, running.length));
+        if (undeployed.length) sections.push(section('Undeployed Labs', undeployed.map(toItem), 'folder', vscode.TreeItemCollapsibleState.Expanded, undeployed.length));
+        sections.push(section('Help & Feedback', helpItems, 'question', vscode.TreeItemCollapsibleState.Collapsed));
         return sections;
       } catch {
         return [];

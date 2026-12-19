@@ -58,13 +58,17 @@ function groupLabs(files, status) {
   // Include running labs discovered by netlab outside the workspace folders.
   for (const info of instances) {
     const topo = runningLabTopologyPath(info);
-    const already = topo && running.some(item => item.path === topo);
-    if (!already && topo) {
+    const label = info.name || (topo ? topo.split('/').pop() : info.dir ? info.dir.split('/').pop() : '');
+    if (!label) continue;
+    const already = running.some(item => runningLabMatches(info, item.path, item.label));
+    if (!already) {
+      const path = topo || (info.dir ? `${trimSlash(info.dir)}/topology.yml` : '');
       running.push({
-        label: info.name || topo.split('/').pop(),
-        path: topo,
-        filename: info.topology || topo.split('/').pop(),
+        label,
+        path,
+        filename: info.topology || (path ? path.split('/').pop() : ''),
         workspace: '',
+        outsideWorkspace: true,
         running: true,
         status: info.status || 'running',
       });
