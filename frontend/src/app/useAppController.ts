@@ -288,10 +288,8 @@ export function useAppController() {
 
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => {
-    const inVscode = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
-    return !inVscode;
-  });
+  const isVscodeEmbed = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => !isVscodeEmbed);
   const handleToggleLeftSidebar = useCallback(() => {
     setIsLeftSidebarOpen(prev => !prev);
   }, []);
@@ -1289,7 +1287,7 @@ export function useAppController() {
     handleFileTabChange, handleFileTabSave, handleFileTabReload,
     handleCreateLab, openNewLabWithAi, getOrCreateSession,
     netlabLinksPaletteContainer,
-    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone,
+    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone, isVscodeEmbed,
     themeMode, handleThemeChange,
     labFiles, workspaces, setWorkspaces, fetchFiles,
     startup, checkStartup,

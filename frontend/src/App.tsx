@@ -98,6 +98,7 @@ export default function App() {
     <AppHeader
       explorerOpen={c.isLeftSidebarOpen}
       onToggleExplorer={c.handleToggleLeftSidebar}
+      hideExplorerToggle={c.isVscodeEmbed}
       tabs={
         <LabTabsBar
           activeTabId={c.activeTabId}
@@ -110,7 +111,7 @@ export default function App() {
     />
   );
   const slots = {
-    sidebar: <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
+    sidebar: c.isVscodeEmbed ? null : <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
     header,
     content: documentContent({
       activeFileTab: c.activeFileTab,
