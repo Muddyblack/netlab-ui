@@ -101,11 +101,6 @@ jobs:
           name: dist
           path: dist/
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: vscode-vsix
-          path: dist/
-
       # A new run (instead of "Re-run failed jobs") rebuilds the wheel, and the rebuild can differ from
       # what an earlier run already uploaded. skip-existing keeps PyPI's file, so say so.
       - name: Compare with what PyPI already has
