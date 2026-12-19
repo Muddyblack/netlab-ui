@@ -277,7 +277,39 @@ function createSidebarProviders(getServer) {
 function activate(context) {
   const panels = new Map();
   const servers = new Map();
+  const serverControllers = new Map();
+  const serverStops = new Set();
   const provider = createProvider(vscode);
+  const workspaceFolders = () => (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
+  const ensureServer = async folders => {
+    const key = JSON.stringify(folders);
+    if (servers.has(key)) return servers.get(key);
+    if (serverControllers.has(key)) return serverControllers.get(key).promise;
+    const controller = new AbortController();
+    const promise = (async () => {
+      try {
+        const server = await launch(folders, controller.signal);
+        if (!server || controller.signal.aborted) return null;
+        servers.set(key, server);
+        serverStops.add(controller);
+        const name = folders.length === 1 ? path.basename(folders[0]) : vscode.workspace.name || 'labs';
+        await provider.add(server, name, controller.signal).catch(() => false);
+        server.closed.then(() => {
+          serverStops.delete(controller);
+          if (servers.get(key) === server) {
+            servers.delete(key);
+            labsTree.refresh();
+          }
+        });
+        labsTree.refresh();
+        return server;
+      } finally {
+        serverControllers.delete(key);
+      }
+    })();
+    serverControllers.set(key, { controller, promise });
+    return promise;
+  };
   const labsTree = createSidebarProviders(() => {
     const active = [...servers.values()];
     return active.length ? active[active.length - 1] : null;
@@ -334,8 +366,12 @@ function activate(context) {
       });
     })
   );
+  // Start the shared workspace server immediately so the left sidebar populates without opening a tab first.
+  if (workspaceFolders().length) {
+    void ensureServer(workspaceFolders()).catch(() => undefined);
+  }
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
-    const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
+    const folders = workspaceFolders();
     let labPath;
     if (resource) {
       const stat = await vscode.workspace.fs.stat(resource);
@@ -363,34 +399,24 @@ function activate(context) {
     const { signal } = controller;
     panel.onDidDispose(() => {
       panels.delete(key);
-      servers.delete(key);
-      labsTree.refresh();
       controller.abort();
     });
     try {
       panel.webview.html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
         <p>Starting netlab-ui…</p>`;
-      const server = await launch(folders, signal);
+      const server = await ensureServer(folders);
       if (!server || signal.aborted) {
         panel.dispose();
         return;
       }
       const uri = await vscode.env.asExternalUri(vscode.Uri.parse(server.origin + '/'));
       if (signal.aborted) return;
-      servers.set(key, server);
-      labsTree.refresh();
-      const name = folders.length === 1 ? path.basename(folders[0]) : vscode.workspace.name || 'labs';
-      const nativeChat = await provider.add(server, name, signal).catch(() => {
-        if (!signal.aborted) void vscode.window.showWarningMessage('Could not connect netlab-ui to VS Code Chat.');
-        return false;
-      });
-      if (signal.aborted) return;
       panel.webview.onDidReceiveMessage(message => {
-        if (nativeChat && message === 'netlab-ui.openChat') void openChat();
+        if (message === 'netlab-ui.openChat') void openChat();
       });
-      panel.webview.html = html(uri, server.token, nativeChat, labPath);
+      panel.webview.html = html(uri, server.token, true, labPath);
       server.closed.then(error => {
-        if (!signal.aborted) {
+        if (!signal.aborted && error) {
           panel.dispose();
           void vscode.window.showErrorMessage('netlab-ui: ' + error.message);
         }
@@ -408,6 +434,8 @@ function activate(context) {
   }));
   context.subscriptions.push({ dispose: () => {
     for (const panel of panels.values()) panel.dispose();
+    for (const entry of serverControllers.values()) entry.controller.abort();
+    for (const controller of serverStops) controller.abort();
   } });
 }
 
