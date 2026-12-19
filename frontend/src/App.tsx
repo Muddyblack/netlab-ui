@@ -68,7 +68,7 @@ export default function App() {
 
   const toolbarActions = (
     <AppToolbarActions
-      notificationsSupported={c.notificationsSupported}
+      notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
       notificationsEnabled={c.notificationsEnabled}
       notificationPermission={c.notificationPermission}
       onToggleNotifications={() => void c.toggleNotifications()}
@@ -225,7 +225,7 @@ export default function App() {
             settingsTab={c.settingsTab}
             setSettingsTab={c.setSettingsTab}
             themeMode={c.themeMode}
-            notificationsSupported={c.notificationsSupported}
+            notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
             notificationsEnabled={c.notificationsEnabled}
             notificationPermission={c.notificationPermission}
             toggleNotifications={c.toggleNotifications}
