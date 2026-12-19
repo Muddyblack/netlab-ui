@@ -205,6 +205,7 @@ function activate(context) {
       'netlab-ui', resource ? 'netlab-ui · ' + path.basename(folders[0]) : 'netlab-ui',
       vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] }
     );
+    panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'images', 'icon.png');
     panels.set(key, panel);
     const controller = new AbortController();
     const { signal } = controller;
