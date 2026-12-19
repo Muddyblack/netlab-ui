@@ -16,7 +16,7 @@ export default {
       {
         id: "btn-check-fabric",
         label: "Check Topology",
-        position: { x: 860, y: 140 },
+        position: { x: 430, y: 70 },
         script: "echo '=== Fabric summary ==='\nhead -n 20 topology.yml\necho 'Done.'",
         output: "dialog",
         icon: "play",
@@ -29,7 +29,7 @@ export default {
       await s.shot("canvas", undefined, {
         alt: "A Check Topology script button placed on the fabric canvas",
       });
-      await s.click(s.page.getByRole("button", { name: "Check Topology" }).first());
+      await s.click(s.byTestId("script-button-run-btn-check-fabric"));
       await s.until(s.page.getByRole("dialog"));
       await s.say("Review the script and confirm before running");
       await s.shot("confirm", undefined, {

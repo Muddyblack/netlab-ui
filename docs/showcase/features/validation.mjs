@@ -13,7 +13,12 @@ export default {
   async run(s) {
     await s.openLab("fabric");
     await s.say("Validation: the tests written into the topology");
-    await s.click(s.page.getByRole("tab", { name: "Lenses", exact: true }));
+    const lensesTab = s.page.getByRole("tab", { name: "Lenses", exact: true });
+    if (!(await lensesTab.isVisible())) {
+      await s.click(s.byTestId("panel-toggle-btn"));
+      await s.until(lensesTab, { timeout: 10_000 });
+    }
+    await s.click(lensesTab);
     const lens = s.page.getByRole("tablist", { name: "Netlab lens" }).getByRole("tab", { name: /^Validation/ });
     await s.click(lens);
     await s.wait(1500);

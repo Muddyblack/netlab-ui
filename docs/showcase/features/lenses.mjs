@@ -32,7 +32,12 @@ export default {
     await s.say("Lenses: the same lab, seen differently");
     // Open the Lenses panel on screen. (The palette's "Show live traffic" would
     // jump straight to the Traffic lens and skip the panel opening.)
-    await s.click(s.page.getByRole("tab", { name: "Lenses", exact: true }));
+    const lensesTab = s.page.getByRole("tab", { name: "Lenses", exact: true });
+    if (!(await lensesTab.isVisible())) {
+      await s.click(s.byTestId("panel-toggle-btn"));
+      await s.until(lensesTab, { timeout: 10_000 });
+    }
+    await s.click(lensesTab);
     await s.until(lensTab(s, "Physical"), { timeout: 20_000 });
 
     await s.click(lensTab(s, "Physical"));

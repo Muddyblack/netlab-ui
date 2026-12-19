@@ -8,6 +8,11 @@ export default {
   async run(s) {
     await s.openLab("fabric");
     await s.palette("Show live traffic");
+    const linksDown = s.page.getByText("Links down").first();
+    if (!(await linksDown.isVisible())) {
+      await s.click(s.byTestId("panel-toggle-btn"));
+      await s.until(linksDown, { timeout: 10_000 });
+    }
     await s.wait(2000);
     await s.say("Right-click a link");
     await s.rightClickEdge("s1", "l2");
