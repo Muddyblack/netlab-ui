@@ -58,8 +58,10 @@ export function RuntimeSnackbarView({ snackbar, onClose }: Props) {
         }
         sx={(theme) => ({
           alignItems: "flex-start",
-          bgcolor: "var(--vscode-editorWidget-background, #1e1e1e)",
+          backgroundColor: "var(--vscode-editor-background, #1e1e1e) !important",
           backgroundImage: "none",
+          backdropFilter: "blur(8px)",
+          opacity: 1,
           borderColor: `${severity}.main`,
           boxShadow: theme.shadows[6],
           color: "text.primary",
