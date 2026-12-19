@@ -6,6 +6,7 @@ const os = require('node:os');
 const { randomBytes } = require('node:crypto');
 const { createProvider } = require('./mcp');
 const { startServer } = require('./server');
+const { fetchLabs } = require('./labs');
 
 async function hasCommand(cmd) {
   try {
@@ -110,9 +111,62 @@ function html(uri, token, nativeChat, labPath) {
     </script>`;
 }
 
+function createLabsTreeProvider(getServer) {
+  const onDidChange = new vscode.EventEmitter();
+  const section = (label, items, icon) => {
+    const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.Expanded);
+    item.contextValue = 'netlab-section';
+    item.description = `${items.length}`;
+    item.iconPath = new vscode.ThemeIcon(icon);
+    item.children = items;
+    return item;
+  };
+  return {
+    onDidChangeTreeData: onDidChange.event,
+    refresh: () => onDidChange.fire(undefined),
+    dispose: () => onDidChange.dispose(),
+    getTreeItem: element => element,
+    async getChildren(element) {
+      if (element) return element.children || [];
+      const server = getServer();
+      if (!server) return [];
+      try {
+        const { running, undeployed } = await fetchLabs(server);
+        const toItem = lab => {
+          const item = new vscode.TreeItem(lab.label, vscode.TreeItemCollapsibleState.None);
+          item.description = lab.running ? lab.status : lab.filename;
+          item.tooltip = lab.path;
+          item.contextValue = lab.running ? 'netlab-lab-running' : 'netlab-lab-undeployed';
+          item.iconPath = new vscode.ThemeIcon(
+            lab.running ? 'circle-filled' : 'file-code',
+            lab.running ? new vscode.ThemeColor('testing.iconPassed') : undefined
+          );
+          item.command = {
+            command: 'netlab-ui.open',
+            title: 'Open lab',
+            arguments: [vscode.Uri.file(lab.path)],
+          };
+          return item;
+        };
+        const sections = [];
+        if (running.length) sections.push(section('Running Labs', running.map(toItem), 'server-process'));
+        if (undeployed.length) sections.push(section('Undeployed Labs', undeployed.map(toItem), 'folder'));
+        return sections;
+      } catch {
+        return [];
+      }
+    },
+  };
+}
+
 function activate(context) {
   const panels = new Map();
+  const servers = new Map();
   const provider = createProvider(vscode);
+  const labsTree = createLabsTreeProvider(() => {
+    const active = [...servers.values()];
+    return active.length ? active[active.length - 1] : null;
+  });
   const openChat = async () => {
     try {
       await vscode.commands.executeCommand('workbench.action.chat.open');
@@ -122,8 +176,11 @@ function activate(context) {
   };
   context.subscriptions.push(
     provider,
+    labsTree,
+    vscode.window.registerTreeDataProvider('netlab-ui.welcome', labsTree),
     vscode.lm.registerMcpServerDefinitionProvider('netlab-ui.labs', provider),
-    vscode.commands.registerCommand('netlab-ui.openChat', openChat)
+    vscode.commands.registerCommand('netlab-ui.openChat', openChat),
+    vscode.commands.registerCommand('netlab-ui.refreshLabs', () => labsTree.refresh())
   );
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
     const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
@@ -153,6 +210,8 @@ function activate(context) {
     const { signal } = controller;
     panel.onDidDispose(() => {
       panels.delete(key);
+      servers.delete(key);
+      labsTree.refresh();
       controller.abort();
     });
     try {
@@ -165,6 +224,8 @@ function activate(context) {
       }
       const uri = await vscode.env.asExternalUri(vscode.Uri.parse(server.origin + '/'));
       if (signal.aborted) return;
+      servers.set(key, server);
+      labsTree.refresh();
       const name = folders.length === 1 ? path.basename(folders[0]) : vscode.workspace.name || 'labs';
       const nativeChat = await provider.add(server, name, signal).catch(() => {
         if (!signal.aborted) void vscode.window.showWarningMessage('Could not connect netlab-ui to VS Code Chat.');

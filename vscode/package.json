@@ -37,9 +37,14 @@
     ],
     "commands": [
       { "command": "netlab-ui.open", "title": "Open netlab-ui", "icon": "$(type-hierarchy)" },
-      { "command": "netlab-ui.openChat", "title": "netlab-ui: Open VS Code Chat", "icon": "$(comment-discussion)" }
+      { "command": "netlab-ui.openChat", "title": "netlab-ui: Open VS Code Chat", "icon": "$(comment-discussion)" },
+      { "command": "netlab-ui.refreshLabs", "title": "Refresh Labs", "icon": "$(refresh)" }
     ],
     "menus": {
+      "view/title": [
+        { "command": "netlab-ui.open", "when": "view == netlab-ui.welcome", "group": "navigation@1" },
+        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.welcome", "group": "navigation@2" }
+      ],
       "editor/title": [
         { "command": "netlab-ui.openChat", "when": "activeWebviewPanelId == netlab-ui", "group": "navigation" }
       ],
