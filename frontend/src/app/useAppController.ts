@@ -288,7 +288,10 @@ export function useAppController() {
 
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => {
+    const inVscode = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+    return !inVscode;
+  });
   const handleToggleLeftSidebar = useCallback(() => {
     setIsLeftSidebarOpen(prev => !prev);
   }, []);
