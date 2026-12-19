@@ -97,10 +97,22 @@ async function fetchLabs(server, fetchImpl = fetch) {
   return groupLabs(files, status);
 }
 
+function filterLabs(grouped, query) {
+  const needle = String(query || '').trim().toLowerCase();
+  if (!needle) return grouped;
+  const keep = lab => [lab.label, lab.filename, lab.path, lab.workspace]
+    .some(value => value && String(value).toLowerCase().includes(needle));
+  return {
+    running: grouped.running.filter(keep),
+    undeployed: grouped.undeployed.filter(keep),
+  };
+}
+
 module.exports = {
   runningLabTopologyPath,
   runningLabMatches,
   runningInstances,
   groupLabs,
+  filterLabs,
   fetchLabs,
 };

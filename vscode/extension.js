@@ -6,7 +6,7 @@ const os = require('node:os');
 const { randomBytes } = require('node:crypto');
 const { createProvider } = require('./mcp');
 const { startServer } = require('./server');
-const { fetchLabs } = require('./labs');
+const { fetchLabs, filterLabs } = require('./labs');
 
 async function hasCommand(cmd) {
   try {
@@ -144,6 +144,7 @@ function createSidebarProviders(getServer) {
   const onUndeployedChange = new vscode.EventEmitter();
   const onFilesChange = new vscode.EventEmitter();
   let cache = { server: null, promise: null };
+  let filter = '';
 
   const loadLabs = async () => {
     const server = getServer();
@@ -154,14 +155,24 @@ function createSidebarProviders(getServer) {
         promise: fetchLabs(server).catch(() => ({ running: [], undeployed: [] })),
       };
     }
-    return cache.promise;
+    return filterLabs(await cache.promise, filter);
+  };
+
+  const fireAll = () => {
+    onRunningChange.fire(undefined);
+    onUndeployedChange.fire(undefined);
+    onFilesChange.fire(undefined);
+  };
+
+  const setFilter = value => {
+    filter = String(value || '').trim();
+    void vscode.commands.executeCommand('setContext', 'netlab-ui.hasFilter', Boolean(filter));
+    fireAll();
   };
 
   const refresh = () => {
     cache = { server: null, promise: null };
-    onRunningChange.fire(undefined);
-    onUndeployedChange.fire(undefined);
-    onFilesChange.fire(undefined);
+    fireAll();
   };
 
   const runningLabs = {
@@ -187,7 +198,9 @@ function createSidebarProviders(getServer) {
     getTreeItem: element => element,
     async getChildren() {
       const found = await vscode.workspace.findFiles('**/*.{yml,yaml}', '**/{node_modules,.git,clab-*,host_vars,group_vars}/**', 100);
+      const needle = filter.toLowerCase();
       return found
+        .filter(uri => !needle || vscode.workspace.asRelativePath(uri, false).toLowerCase().includes(needle))
         .sort((a, b) => a.fsPath.localeCompare(b.fsPath))
         .map(uri => {
           const item = new vscode.TreeItem(vscode.workspace.asRelativePath(uri, false), vscode.TreeItemCollapsibleState.None);
@@ -225,6 +238,8 @@ function createSidebarProviders(getServer) {
     files,
     help,
     refresh,
+    setFilter,
+    getFilter: () => filter,
     dispose: () => {
       onRunningChange.dispose();
       onUndeployedChange.dispose();
@@ -257,7 +272,16 @@ function activate(context) {
     vscode.window.registerTreeDataProvider('netlab-ui.help', labsTree.help),
     vscode.lm.registerMcpServerDefinitionProvider('netlab-ui.labs', provider),
     vscode.commands.registerCommand('netlab-ui.openChat', openChat),
-    vscode.commands.registerCommand('netlab-ui.refreshLabs', () => labsTree.refresh())
+    vscode.commands.registerCommand('netlab-ui.refreshLabs', () => labsTree.refresh()),
+    vscode.commands.registerCommand('netlab-ui.filterLabs', async () => {
+      const value = await vscode.window.showInputBox({
+        prompt: 'Filter labs and YAML files',
+        placeHolder: 'Filter labs, nodes, files…',
+        value: labsTree.getFilter(),
+      });
+      if (value !== undefined) labsTree.setFilter(value);
+    }),
+    vscode.commands.registerCommand('netlab-ui.clearFilter', () => labsTree.setFilter(''))
   );
   context.subscriptions.push(vscode.commands.registerCommand('netlab-ui.open', async resource => {
     const folders = (vscode.workspace.workspaceFolders || []).map(folder => folder.uri.fsPath);
