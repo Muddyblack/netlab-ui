@@ -263,7 +263,7 @@ export function ReportGallery({ open, sessionId, onClose, onSelectObjects, theme
               </li>
             )}
             renderInput={(params) => (
-              <TextField {...params} placeholder="Find a report" slotProps={{ input: { ...params.slotProps.input, startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }} />
+              <TextField {...params} placeholder="Find a report" slotProps={{ ...params.slotProps, input: { ...params.slotProps.input, startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }} />
             )}
           />
           <Tooltip title="Refresh report">

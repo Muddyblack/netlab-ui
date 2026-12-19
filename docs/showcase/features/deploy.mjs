@@ -24,7 +24,7 @@ export default {
     if ((await done.innerText()).trim() === "Failed") throw new Error(`deploy failed: ${(await log.innerText()).slice(-400)}`);
     await s.wait(1200);
     await s.shot("completed", log, { pad: 0, alt: "netlab up finished: every node configured" });
-    await s.click(log.getByRole("button", { name: "OK" }));
+    await s.click(log.getByRole("button", { name: "Close" }));
     await s.wait(3500);
     await s.say("Up and running");
     await s.shot("running", undefined, { alt: "The fabric lab running" });

@@ -90,47 +90,53 @@ The canvas is powered by [**clab-ui**](https://github.com/srl-labs/containerlab-
 </tr>
 <tr>
 <td width="50%" valign="top">
+<a href="docs/images/script-buttons-output.webp">
+<img src="docs/images/script-buttons-output.webp" alt="The script output dialog showing stdout and exit status" />
+</a>
+<p><b>Run scripts from canvas buttons</b><br />Place action buttons on the canvas to run host scripts with confirmation, live output, and SHA-256 trust checks.</p>
+</td>
+<td width="50%" valign="top">
 <a href="docs/images/lenses-routing.webp">
 <img src="docs/images/lenses-routing.webp" alt="Routing lens: OSPF and iBGP drawn on the topology" />
 </a>
 <p><b>Lenses: one lab, every view</b><br />Physical cabling, addressing, routing, services, paths and live traffic: switch the canvas between views of the same running lab.</p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/images/link-faults-link-down.webp">
 <img src="docs/images/link-faults-link-down.webp" alt="Link s1–l2 down, flagged by the traffic lens" />
 </a>
 <p><b>Break things on purpose</b><br />Take a link down or add delay and loss from its menu — then watch the routing protocols react.</p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/images/validation-verdict.webp">
 <img src="docs/images/validation-verdict.webp" alt="A fault test that passed: validate checks while the link was down and after it recovered" />
 </a>
 <p><b>Validate the lab, then break it</b><br />Run the lab's netlab validate tests, then a fault test: take a link down, check the fabric holds, and get a pass/fail verdict.</p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/images/monitoring-health.webp">
 <img src="docs/images/monitoring-health.webp" alt="The Monitoring dialog: nodes, BGP sessions and OSPF adjacencies up against what the topology defines" />
 </a>
 <p><b>Monitor any lab, with Grafana inside</b><br />Health against the topology, per-link and per-protocol metrics, and Grafana dashboards in a tab, for FRR or any other vendor.</p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/images/config-drift-diff.webp">
 <img src="docs/images/config-drift-diff.webp" alt="Running-config drift: l1 changed since the snapshot, with its diff" />
 </a>
 <p><b>See what changed on the devices</b><br />Snapshot every node's running config, change things by hand, and get a per-device diff of exactly what moved.</p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="docs/images/reports-gallery.webp">
 <img src="docs/images/reports-gallery.webp" alt="The report gallery over the lab" />
 </a>
 <p><b>netlab reports, interactive</b><br />Addressing, BGP, OSPF and wiring reports as searchable tables, rendered HTML or text — download any format.</p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="docs/images/ai-agents-proposal.webp">
 <img src="docs/images/ai-agents-proposal.webp" alt="An agent's proposed topology change drawn on the canvas, with Apply and Reject in the panel" />
