@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type * as vscode from 'vscode';
 
-import { MSG_EXPLORER_ACTION, MSG_OPEN_CHAT, MSG_REQUEST_THEME, MSG_THEME } from '../utils/consts.ts';
+import { EXPLORER_READY_TIMEOUT_MS, MSGS_TO_EXTENSION, MSG_EXPLORER_READY, MSG_OPEN_CHAT, MSG_REQUEST_THEME, MSG_THEME } from '../utils/consts.ts';
 
 export const LOADING_HTML = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
   <p style="padding: 0 12px">Starting netlab-ui…</p>`;
@@ -21,6 +21,10 @@ export interface ShellOptions {
  * the extension wait until the app in the iframe has started (it asks for the
  * theme once mounted), so none are lost while it loads.
  */
+const TOO_OLD = `<p style="padding: 0 12px">The netlab-ui on this host is too old to show its explorer here.
+  Update it (<code>uv tool upgrade netlab-ui</code> or <code>pipx upgrade netlab-ui</code>) and reload the window.
+  Labs still open with <b>Open netlab-ui</b>.</p>`;
+
 export function shellHtml(uri: vscode.Uri, token: string, options: ShellOptions = {}): string {
   const nonce = randomBytes(16).toString('hex');
   const url = new URL(uri.toString());
@@ -38,8 +42,22 @@ export function shellHtml(uri: vscode.Uri, token: string, options: ShellOptions 
       const vscode = acquireVsCodeApi();
       const frame = document.querySelector('iframe');
       const frameOrigin = new URL(frame.src).origin;
+      const toExtension = new Set(${JSON.stringify(MSGS_TO_EXTENSION)});
       let ready = false;
       const pending = [];
+      // Explorer-only mode: an older netlab-ui ignores it and would show the whole app.
+      const explorerView = ${options.view === 'explorer'};
+      let explorerReady = false;
+      let explorerChecked = false;
+      function checkExplorer() {
+        if (!explorerView || explorerReady || explorerChecked) return;
+        explorerChecked = true;
+        setTimeout(() => {
+          if (explorerReady) return;
+          frame.remove();
+          document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(TOO_OLD)});
+        }, ${EXPLORER_READY_TIMEOUT_MS});
+      }
       function toFrame(message) {
         if (ready) frame.contentWindow?.postMessage(message, frameOrigin);
         else pending.push(message);
@@ -54,15 +72,20 @@ export function shellHtml(uri: vscode.Uri, token: string, options: ShellOptions 
         const mode = document.body.classList.contains('vscode-light') ? 'light' : 'dark';
         frame.contentWindow?.postMessage({ type: '${MSG_THEME}', mode, bodyClass, vars }, frameOrigin);
       }
-      frame.addEventListener('load', syncTheme);
+      frame.addEventListener('load', () => {
+        syncTheme();
+        checkExplorer();
+      });
       new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
       new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('message', event => {
         if (event.source === frame.contentWindow && event.origin === frameOrigin) {
-          if (event.data === '${MSG_OPEN_CHAT}') vscode.postMessage('${MSG_OPEN_CHAT}');
-          else if (event.data?.type === '${MSG_EXPLORER_ACTION}') vscode.postMessage(event.data);
+          if (event.data === '${MSG_EXPLORER_READY}') explorerReady = true;
+          else if (event.data === '${MSG_OPEN_CHAT}') vscode.postMessage('${MSG_OPEN_CHAT}');
+          else if (toExtension.has(event.data?.type)) vscode.postMessage(event.data);
           else if (event.data === '${MSG_REQUEST_THEME}') {
             syncTheme();
+            checkExplorer();
             ready = true;
             for (const message of pending.splice(0)) frame.contentWindow?.postMessage(message, frameOrigin);
           }

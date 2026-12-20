@@ -16,7 +16,7 @@ import { isVscodeWebview } from "./theme";
 import { AppCanvasArea } from "./components/app/AppCanvasArea";
 import { AppHeader } from "./components/app/AppHeader";
 import { ExplorerSidebar } from "./components/app/ExplorerSidebar";
-import { VscodeExplorerView } from "./components/app/VscodeExplorerView";
+import { VscodeExplorerView, useAnnounceExplorerView } from "./components/app/VscodeExplorerView";
 import { documentContent } from "./components/app/AppDocumentContent";
 import { LabTabsBar } from "./components/LabTabsBar";
 import { AttractorEmptyState } from "./components/AttractorEmptyState";
@@ -66,6 +66,7 @@ function tabPath(tab: OpenTab): string | undefined {
 
 export default function App() {
   const c = useAppController();
+  useAnnounceExplorerView(c.isExplorerView);
 
   const toolbarActions = (
     <AppToolbarActions

@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 
 import { serverManager, workspaceFolderPaths } from '../../globals.ts';
 import { MSG_EXPLORER_ACTION, MSG_OPEN_CHAT } from '../../utils/consts.ts';
-import { sendToCanvas } from '../canvas/canvasPanel.ts';
+import { runExplorerAction } from '../canvas/canvasPanel.ts';
 import { LOADING_HTML, shellHtml } from '../shell.ts';
 
 const STOPPED_HTML = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
@@ -28,7 +28,7 @@ export class ExplorerViewProvider implements vscode.WebviewViewProvider, vscode.
     view.webview.options = { enableScripts: true, localResourceRoots: [] };
     view.webview.onDidReceiveMessage(message => {
       if (message === MSG_OPEN_CHAT) void vscode.commands.executeCommand('netlab-ui.openChat');
-      else if (message?.type === MSG_EXPLORER_ACTION) void sendToCanvas(message);
+      else if (message?.type === MSG_EXPLORER_ACTION) void runExplorerAction(message);
     });
     view.onDidDispose(() => {
       if (this.view === view) this.view = undefined;

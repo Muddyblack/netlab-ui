@@ -5,6 +5,7 @@ import { refreshTopologySnapshot } from "@containerlab/clab-ui/session";
 import type { ClabUiRuntime } from "@containerlab/clab-ui/host";
 import type { TopologyRef as ClabTopologyRef } from "@containerlab/clab-ui/session";
 import { getApiBase } from "../api/endpoint";
+import { redirectOpenFile, redirectOpenLab } from "../host/vscodeTabs";
 import {
   resolveOpenLabTab,
   buildFileTabId,
@@ -167,6 +168,8 @@ export function useTabManager({ host, fetchFiles, addToast, runtimeRef, labFiles
   }, [addToast, host, runtimeRef, setCurrentSession]);
 
   const handleOpenLab = useCallback(async (topoRef: TopologyRef, opts?: { fitView?: boolean }) => {
+    // In VS Code another lab opens in its own editor tab.
+    if (redirectOpenLab(topoRef)) return;
     const tab = resolveOpenLabTab(topoRef);
     setOpenTabs((cur) => {
       const idx = cur.findIndex((t) => t.id === tab.id);
@@ -214,6 +217,7 @@ export function useTabManager({ host, fetchFiles, addToast, runtimeRef, labFiles
   }, []);
 
   const handleOpenFileTab = useCallback(async (input: { endpointId: string; path: string; title?: string }) => {
+    if (redirectOpenFile(input)) return;
     const tabId = buildFileTabId(input.endpointId, input.path);
     const existing = openTabs.find((t): t is OpenFileTab => t.kind === "file" && t.id === tabId);
     if (existing) { setActiveTabId(existing.id); return; }

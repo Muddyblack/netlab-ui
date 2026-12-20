@@ -1,52 +1,42 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchLabs, groupLabs, runningLabMatches } from '../src/helpers/index.ts';
+import test from 'node:test';
 
-test('runningLabMatches matches exact topology path or own directory, never prefix', () => {
-  const info = { name: 'fabric', dir: '/labs/fabric', topology: 'topology.yml' };
-  assert.equal(runningLabMatches(info, '/labs/fabric/topology.yml', 'fabric'), true);
-  assert.equal(runningLabMatches(info, '/labs/fabric/other.yml', 'other'), false);
-  assert.equal(runningLabMatches({ dir: '/labs/fabric' }, '/labs/fabric/topology.yml', 'fabric'), true);
-  assert.equal(runningLabMatches({ dir: '/labs/fabric' }, '/labs/fabric/sub/topology.yml', 'sub'), false);
-  assert.equal(runningLabMatches({ name: 'fabric' }, '/labs/other/topology.yml', 'fabric'), true);
+import { fetchRunningLabCount, foldersForLab, labOfAction, labTitle, runningInstances } from '../src/helpers/index.ts';
+
+test('runningInstances reads every status shape', () => {
+  assert.deepEqual(runningInstances({ labs: [{ name: 'a' }] }).map(l => l.name), ['a']);
+  assert.deepEqual(runningInstances([{ name: 'b' }]).map(l => l.name), ['b']);
+  assert.deepEqual(runningInstances({ default: { dir: '/x' }, junk: 1 }).map(l => l.name), ['default']);
+  assert.deepEqual(runningInstances(null), []);
 });
 
-test('groupLabs splits running and undeployed and includes outside-workspace labs', () => {
-  const files = [
-    { labName: 'b-lab', path: '/labs/b/topology.yml', filename: 'topology.yml', deploymentState: 'undeployed' },
-    { labName: 'a-lab', path: '/labs/a/topology.yml', filename: 'topology.yml', deploymentState: 'undeployed' },
-  ];
-  const status = {
-    'a-lab': {
-      dir: '/labs/a',
-      topology: 'topology.yml',
-      status: 'running',
-      nodes: {
-        s1: { device: 'frr', provider: 'clab', status: 'running' },
-        l1: { device: 'frr', provider: 'clab', status: 'exited' },
-      },
-    },
-    outside: { dir: '/other/outside', topology: 'topology.yml', status: 'running' },
-    notopo: { name: 'ffff', dir: '/tmp/ffff', status: 'running' },
+test('fetchRunningLabCount sends the token and counts instances, not workspace files', async () => {
+  const seen: string[] = [];
+  const fakeFetch = async (url: string, init?: { headers?: Record<string, string> }) => {
+    seen.push(`${url} ${init?.headers?.Authorization}`);
+    return { ok: true, json: async () => ({ default: { dir: '/home/u/labs', name: 'ffff' } }) };
   };
-  const grouped = groupLabs(files, status);
-  assert.deepEqual(grouped.running.map(l => l.label), ['a-lab', 'ffff', 'outside']);
-  assert.deepEqual(grouped.running.find(l => l.label === 'a-lab').nodes.map(n => `${n.name}:${n.status}`), ['l1:exited', 's1:running']);
-  assert.equal(grouped.running.find(l => l.label === 'ffff').outsideWorkspace, true);
-  assert.deepEqual(grouped.undeployed.map(l => l.label), ['b-lab']);
+  assert.equal(await fetchRunningLabCount({ origin: 'http://127.0.0.1:8123', token: 'secret' }, fakeFetch), 1);
+  assert.deepEqual(seen, ['http://127.0.0.1:8123/api/lab/status Bearer secret']);
 });
 
-test('fetchLabs sends bearer token and groups response', async () => {
-  const seen = [];
-  const fakeFetch = async (url, init) => {
-    seen.push({ url, auth: init?.headers?.Authorization });
-    if (url.endsWith('/api/lab/files')) {
-      return { ok: true, json: async () => [{ labName: 'fabric', path: '/w/fabric/topology.yml', filename: 'topology.yml', deploymentState: 'undeployed' }] };
-    }
-    return { ok: true, json: async () => ({}) };
-  };
-  const grouped = await fetchLabs({ origin: 'http://127.0.0.1:8123', token: 'secret' }, fakeFetch);
-  assert.equal(seen.length, 2);
-  assert.equal(seen[0].auth, 'Bearer secret');
-  assert.equal(grouped.undeployed[0].label, 'fabric');
+test('labOfAction finds the lab in a ref, a node item or a forwarded session', () => {
+  const ref = { yamlPath: '/w/fabric/topology.yml', labName: 'fabric' };
+  assert.equal(labOfAction({ args: [ref] }), '/w/fabric/topology.yml');
+  assert.equal(labOfAction({ args: ['netlab-ui-lab:' + JSON.stringify(ref)] }), '/w/fabric/topology.yml');
+  assert.equal(labOfAction({ args: ['r1', 'start', ref] }), '/w/fabric/topology.yml');
+  assert.equal(labOfAction({ args: [{ topologyRef: ref }] }), '/w/fabric/topology.yml');
+  assert.equal(labOfAction({ args: [] }), undefined);
+  assert.equal(labOfAction({ args: ['netlab-ui-lab:{bad'] }), undefined);
+});
+
+test('labTitle names a lab after its folder for topology.yml', () => {
+  assert.equal(labTitle('/w/fabric/topology.yml'), 'fabric');
+  assert.equal(labTitle('/w/STP/examples/08-stp-port-type.yml'), '08-stp-port-type');
+});
+
+test('foldersForLab shares the workspace server for labs inside it', () => {
+  assert.deepEqual(foldersForLab('/w/a/topology.yml', ['/w', '/v']), ['/w', '/v']);
+  assert.deepEqual(foldersForLab('/elsewhere/lab/topology.yml', ['/w']), ['/elsewhere/lab']);
+  assert.deepEqual(foldersForLab('/w2/lab.yml', ['/w']), ['/w2']);
 });

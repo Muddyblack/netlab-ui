@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { fetchLabs } from '../helpers/index.ts';
+import { fetchRunningLabCount } from '../helpers/index.ts';
 import type { ServerManager } from '../services/index.ts';
 import { BADGE_REFRESH_MS, VIEW_BADGE_PROXY } from '../utils/consts.ts';
 
@@ -27,7 +27,7 @@ export class RunningLabsBadge implements vscode.Disposable {
 
   async refresh(): Promise<void> {
     const server = this.servers.active();
-    const running = server ? (await fetchLabs(server).catch(() => null))?.running.length ?? 0 : 0;
+    const running = server ? await fetchRunningLabCount(server).catch(() => 0) : 0;
     this.view.badge = running
       ? { value: running, tooltip: `${running} running lab${running === 1 ? '' : 's'}` }
       : undefined;

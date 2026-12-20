@@ -11,10 +11,11 @@ Python package on the machine that holds your workspace.
    run `pipx install netlab-ui`. You can also set `netlab-ui.executable` to an
    absolute path in your user or remote settings.
 3. Choose a lab in the **netlab-ui** sidebar. Like the containerlab extension, the
-   sidebar is clab-ui's explorer (running and undeployed labs, files, help); a lab
-   or action you pick there opens in the canvas tab. The activity bar icon shows
-   how many labs are running. To limit discovery to one folder, right-click the
-   folder or a YAML file inside it and choose **Open netlab-ui**.
+   sidebar is clab-ui's explorer (running and undeployed labs, files, help), and
+   each lab opens in its own editor tab; actions you pick for a lab run in its
+   tab, and files open in VS Code's editor. The activity bar icon shows how many
+   labs are running. Right-click a YAML file and choose **Open netlab-ui** to open
+   that lab, or a folder for netlab-ui's start page limited to it.
 
 <table>
 <tr>
@@ -88,10 +89,10 @@ src/
   commands/      one file per command group
   services/      netlab-ui server process, launcher/installer, MCP provider
   treeView/      the hidden view whose badge counts running labs
-  webviews/      shell.ts (netlab-ui in an iframe), canvas/ (the editor tab),
-                 explorer/ (the sidebar: netlab-ui with ?vscodeView=explorer,
-                 whose actions are forwarded to the canvas)
-  helpers/       pure functions (lab grouping), unit-tested
+  webviews/      shell.ts (netlab-ui in an iframe), canvas/ (one editor tab per
+                 lab, ?lab=…), explorer/ (the sidebar: netlab-ui with
+                 ?vscodeView=explorer, whose actions run in the lab's tab)
+  helpers/       pure functions (running-lab count, action routing), unit-tested
   types/ utils/  shared types and constants
 ```
 
@@ -100,3 +101,18 @@ then runs the tests) and `npm run typecheck`. `npm run build:watch` rebuilds
 `dist/extension.cjs` on change. Run `npm run package` to build the VSIX, or
 `npm run build && code --extensionDevelopmentPath="$PWD" /path/to/labs` to try
 it in a development window.
+
+The development window starts the `netlab-ui` it finds (for example an older
+release installed with pipx or uv). To try it with this checkout's backend and
+UI instead, run `npm run build` in `frontend/`, then set this in the
+development window's settings:
+
+```json
+"netlab-ui.executable": "/path/to/netlab-ui/vscode/scripts/dev-server.sh"
+```
+
+The script runs the backend from `backend/` in the repo's Nix dev shell and
+serves `frontend/dist`; rebuild the frontend after changing it (or keep
+`npx vite build --watch` running) and reload the tab. An older netlab-ui shows
+an "update netlab-ui" note in the sidebar, because its UI has no explorer-only
+mode.

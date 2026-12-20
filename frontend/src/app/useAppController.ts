@@ -14,9 +14,10 @@ import {
   type TopologySessionClient,
   type TopologySnapshot,
 } from "@containerlab/clab-ui/session";
-import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type DeployPlan, type NetlabProjection } from "../api/client";
+import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type DeployPlan, type LabFileEntry, type NetlabProjection } from "../api/client";
 import { DEMO_MODE, defaultRuntimeSnackbar, type OpenLabTab, type RuntimeSnackbarState, type WorkspaceEntry } from "../lifecycle/types";
 import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useTerminalShortcut } from "./terminalShortcut";
+import { vscodeTabLab } from "../host/vscodeTabs";
 import { EXPLORER_ACTION_MESSAGE, forwardExplorerCallbacks, isVscodeExplorerView, runForwardedExplorerAction } from "../host/vscodeExplorerBridge";
 import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
@@ -98,6 +99,16 @@ function fallbackTopologyRef(yamlPath: string) {
     yamlPath,
     source: "local"
   };
+}
+
+/** What a VS Code editor tab restores: its own lab, or nothing (the start page). Undefined outside a VS Code tab. */
+function vscodeTabSession(labFiles: LabFileEntry[]) {
+  const tabLab = vscodeTabLab();
+  if (tabLab === undefined) return undefined;
+  if (!tabLab) return null;
+  const ref = labFiles.find((f) => f?.topologyRef?.yamlPath === tabLab)?.topologyRef ?? fallbackTopologyRef(tabLab);
+  const tab = resolveOpenLabTab(ref);
+  return { tabs: [tab], activeTabId: tab.id };
 }
 
 async function openLabGraphPopup(sid: string, layout: "interactive" | "horizontal" | "vertical", addToast: Toast) {
@@ -1067,6 +1078,12 @@ export function useAppController() {
       // Pinned/recent labs and exercise progress follow the login; fetch them alongside the tabs.
       void loadUserState();
       const requestedLabPath = new URLSearchParams(window.location.search).get("lab");
+      // A VS Code tab shows only its own lab (or the start page): other labs have their own tabs.
+      const vscodeSession = vscodeTabSession(labFiles);
+      if (vscodeSession !== undefined) {
+        await restoreTabSession(vscodeSession);
+        return;
+      }
       if (requestedLabPath) {
         const match = labFiles.find((f) => f?.topologyRef?.yamlPath === requestedLabPath);
         const targetRef = match?.topologyRef ?? fallbackTopologyRef(requestedLabPath);

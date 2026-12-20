@@ -1,10 +1,18 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Box } from "@mui/material";
 import { ClabUiRuntimeProvider, type ClabUiRuntime } from "@containerlab/clab-ui/host";
+import { EXPLORER_READY_MESSAGE } from "../../host/vscodeExplorerBridge";
 
 const ContainerlabExplorerView = lazy(() =>
   import("@containerlab/clab-ui/explorer").then((m) => ({ default: m.ContainerlabExplorerView }))
 );
+
+/** Sent as soon as the app starts (before the backend check), so the sidebar knows this UI supports it. */
+export function useAnnounceExplorerView(enabled: boolean) {
+  useEffect(() => {
+    if (enabled) window.parent.postMessage(EXPLORER_READY_MESSAGE, "*");
+  }, [enabled]);
+}
 
 /**
  * The VS Code sidebar (`?vscodeView=explorer`): clab-ui's explorer filling the view, like the containerlab

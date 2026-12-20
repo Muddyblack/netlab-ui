@@ -7,6 +7,8 @@ import type { TopologyRef } from "@containerlab/clab-ui/session";
 import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
 export const EXPLORER_ACTION_MESSAGE = "netlab-ui.explorerAction";
+/** Tells the sidebar this UI knows explorer-only mode (an older one shows the whole app there). */
+export const EXPLORER_READY_MESSAGE = "netlab-ui.explorerReady";
 
 /** Sessions belong to one app instance. The sidebar passes the lab instead, and the canvas opens its own session. */
 const FORWARDED_SESSION_PREFIX = "netlab-ui-lab:";
