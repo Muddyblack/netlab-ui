@@ -189,16 +189,28 @@ def topology_candidates(workspace_path: Path) -> list[Path]:
 
 
 def is_lab_running(abs_path: str, lab_name: str, stem: str, running_status: dict) -> bool:
-    """Whether a netlab instance record exists for this topology — matched by lab
-    name or by directory, since `netlab status --all` summaries only carry `dir`.
+    """Whether a netlab instance record exists for this topology.
     Container state is deliberately not required: a crashed deploy must still
-    read as deployed so the UI offers destroy/cleanup instead of a second deploy."""
+    read as deployed so the UI offers destroy/cleanup instead of a second deploy.
+
+    netlab runs one lab per directory and records it, so the match is on the
+    exact topology file when known, else on the file's *own* directory (as in
+    the frontend's ``runningMatch.ts``). A directory prefix would mark every lab
+    under a running lab's folder as running; a name only counts when netlab
+    reported no location at all."""
+    parent = str(Path(abs_path).parent)
     for key, info in (running_status or {}).items():
-        lab_dir = str(info.get("dir") or "")
-        if (
-            key in (lab_name, stem)
-            or info.get("name") == lab_name
-            or (lab_dir != "" and abs_path.startswith(f"{lab_dir}/"))
-        ):
+        info = info if isinstance(info, dict) else {}
+        lab_dir = str(info.get("dir") or "").rstrip("/") or ("/" if info.get("dir") else "")
+        topology = str(info.get("path") or "")
+        if not topology and lab_dir and info.get("topology"):
+            topology = str(Path(lab_dir) / str(info["topology"]))
+        if topology:
+            if topology == abs_path:
+                return True
+        elif lab_dir:
+            if lab_dir == parent:
+                return True
+        elif key in (lab_name, stem) or info.get("name") == lab_name:
             return True
     return False

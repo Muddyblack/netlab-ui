@@ -103,6 +103,10 @@ class Topology:
     nodes: list[Node] = field(default_factory=list)
     links: list[Link] = field(default_factory=list)
     groups: list[Group] = field(default_factory=list)
+    # Settings under ``groups:`` that are not groups (``_auto_create: True``): netlab
+    # group names never start with ``_``. Kept apart so code walking ``groups`` only
+    # sees groups, and written back on save.
+    group_settings: dict[str, Any] = field(default_factory=dict)
     # Template *definitions*. These are not part of netlab YAML; they live in the
     # UI sidecar and are expanded into nodes/links/groups on demand.
     templates: list[Template] = field(default_factory=list)

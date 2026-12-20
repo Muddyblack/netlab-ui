@@ -89,7 +89,7 @@ def from_dict(data: dict[str, Any] | None) -> Topology:
     topo.nodes = _parse_nodes(data.get("nodes"))
     node_names = {n.name for n in topo.nodes}
     topo.links = [_parse_link(item, node_names) for item in (data.get("links") or [])]
-    topo.groups = _parse_groups(data.get("groups"))
+    topo.groups, topo.group_settings = _parse_groups(data.get("groups"))
     topo.attrs = {k: v for k, v in data.items() if k not in _KNOWN_TOP}
 
     existing_nodes = {n.name for n in topo.nodes}
@@ -257,9 +257,14 @@ def _endpoint_name(e: Any) -> str:
     return str(e)
 
 
-def _parse_groups(raw: Any) -> list[Group]:
+def _parse_groups(raw: Any) -> tuple[list[Group], dict[str, Any]]:
+    """The groups, and the settings beside them (``_auto_create``), which are not groups."""
     groups: list[Group] = []
+    settings: dict[str, Any] = {}
     for name, body in dict(raw or {}).items():
+        if str(name).startswith("_") or not isinstance(body, (dict, list, type(None))):
+            settings[name] = body
+            continue
         if isinstance(body, list):
             # netlab's short form: a group is just its member list.
             groups.append(Group(name=name, members=[str(m) for m in body], short_form=True))
@@ -273,7 +278,7 @@ def _parse_groups(raw: Any) -> list[Group]:
                 attrs={k: v for k, v in body.items() if k not in _KNOWN_GROUP},
             )
         )
-    return groups
+    return groups, settings
 
 
 # --------------------------------------------------------------------------- #
@@ -292,7 +297,7 @@ def to_dict(topo: Topology) -> dict[str, Any]:
     for link in topo.links:
         links.append(_emit_link(link))
 
-    groups: dict[str, Any] = {}
+    groups: dict[str, Any] = dict(topo.group_settings)
     for g in topo.groups:
         if g.short_form and not g.module and not g.attrs:
             groups[g.name] = list(g.members)
