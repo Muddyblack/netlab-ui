@@ -1,8 +1,6 @@
-'use strict';
-
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { runningLabMatches, groupLabs, filterLabs, fetchLabs } = require('../labs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fetchLabs, groupLabs, runningLabMatches } from '../src/helpers/index.ts';
 
 test('runningLabMatches matches exact topology path or own directory, never prefix', () => {
   const info = { name: 'fabric', dir: '/labs/fabric', topology: 'topology.yml' };
@@ -51,15 +49,4 @@ test('fetchLabs sends bearer token and groups response', async () => {
   assert.equal(seen.length, 2);
   assert.equal(seen[0].auth, 'Bearer secret');
   assert.equal(grouped.undeployed[0].label, 'fabric');
-});
-
-test('filterLabs matches label, filename, path, and workspace case-insensitively', () => {
-  const grouped = {
-    running: [{ label: 'ffff', filename: 'topology.yml', path: '/tmp/ffff/topology.yml', workspace: '' }],
-    undeployed: [{ label: 'fabric', filename: 'topology.yml', path: '/labs/fabric/topology.yml', workspace: 'labs' }],
-  };
-  assert.deepEqual(filterLabs(grouped, 'FAB').undeployed.map(l => l.label), ['fabric']);
-  assert.equal(filterLabs(grouped, 'FAB').running.length, 0);
-  assert.equal(filterLabs(grouped, '').running.length, 1);
-  assert.equal(filterLabs(grouped, '').undeployed.length, 1);
 });

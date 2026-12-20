@@ -21,7 +21,8 @@
     "untrustedWorkspaces": { "supported": false },
     "virtualWorkspaces": { "supported": false }
   },
-  "main": "./extension.js",
+  "type": "module",
+  "main": "./dist/extension.cjs",
   "contributes": {
     "mcpServerDefinitionProviders": [
       { "id": "netlab-ui.labs", "label": "netlab-ui" }
@@ -33,67 +34,24 @@
     },
     "views": {
       "netlab-ui": [
-        { "id": "netlab-ui.runningLabs", "name": "Running Labs" },
-        { "id": "netlab-ui.undeployedLabs", "name": "Undeployed Labs" },
-        { "id": "netlab-ui.files", "name": "File Explorer" },
-        { "id": "netlab-ui.help", "name": "Help & Feedback" }
+        { "id": "netlab-ui.runningLabsBadge", "name": "Running Labs Badge", "visibility": "hidden" },
+        { "id": "netlab-ui.explorer", "name": "Explorer", "type": "webview" }
       ]
     },
-    "viewsWelcome": [
-      {
-        "view": "netlab-ui.runningLabs",
-        "contents": "Edit, deploy, and inspect netlab topologies right inside VS Code.\n[Open netlab-ui](command:netlab-ui.open)\n[Open VS Code Chat](command:netlab-ui.openChat)",
-        "when": "!netlab-ui.serverRunning"
-      },
-      {
-        "view": "netlab-ui.runningLabs",
-        "contents": "No running labs found.",
-        "when": "netlab-ui.serverRunning"
-      },
-      {
-        "view": "netlab-ui.undeployedLabs",
-        "contents": "Open netlab-ui to discover workspace labs.\n[Open netlab-ui](command:netlab-ui.open)",
-        "when": "!netlab-ui.serverRunning"
-      },
-      {
-        "view": "netlab-ui.undeployedLabs",
-        "contents": "No undeployed labs found.",
-        "when": "netlab-ui.serverRunning"
-      }
-    ],
     "commands": [
-      { "command": "netlab-ui.open", "title": "Open netlab-ui", "icon": "$(type-hierarchy)" },
-      { "command": "netlab-ui.openChat", "title": "netlab-ui: Open VS Code Chat", "icon": "$(comment-discussion)" },
-      { "command": "netlab-ui.refreshLabs", "title": "Refresh Labs", "icon": "$(refresh)" },
-      { "command": "netlab-ui.filterLabs", "title": "Filter Labs", "icon": "$(filter)" },
-      { "command": "netlab-ui.clearFilter", "title": "Clear Filter", "icon": "$(clear-all)" },
-      { "command": "netlab-ui.newLab", "title": "New Lab", "icon": "$(new-file)" },
-      { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "icon": "$(repo-clone)" },
-      { "command": "netlab-ui.openImages", "title": "Image Manager", "icon": "$(package)" },
-      { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "icon": "$(server-process)" },
-      { "command": "netlab-ui.openSettings", "title": "Settings", "icon": "$(gear)" },
-      { "command": "netlab-ui.openLabFromItem", "title": "Open Lab Canvas", "icon": "$(type-hierarchy)" },
-      { "command": "netlab-ui.openNodeTerminal", "title": "Open Terminal", "icon": "$(terminal)" }
+      { "command": "netlab-ui.open", "title": "Open netlab-ui", "category": "netlab-ui", "icon": "$(type-hierarchy)" },
+      { "command": "netlab-ui.openChat", "title": "Open VS Code Chat", "category": "netlab-ui", "icon": "$(comment-discussion)" },
+      { "command": "netlab-ui.newLab", "title": "New Lab", "category": "netlab-ui", "icon": "$(new-file)" },
+      { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "category": "netlab-ui", "icon": "$(repo-clone)" },
+      { "command": "netlab-ui.openImages", "title": "Image Manager", "category": "netlab-ui", "icon": "$(package)" },
+      { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "category": "netlab-ui", "icon": "$(server-process)" },
+      { "command": "netlab-ui.openSettings", "title": "Settings", "category": "netlab-ui", "icon": "$(gear)" }
     ],
     "menus": {
       "view/title": [
-        { "command": "netlab-ui.filterLabs", "when": "view == netlab-ui.runningLabs && !netlab-ui.hasFilter", "group": "navigation@1" },
-        { "command": "netlab-ui.clearFilter", "when": "view == netlab-ui.runningLabs && netlab-ui.hasFilter", "group": "navigation@1" },
-        { "command": "netlab-ui.runningLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@2" },
-        { "command": "netlab-ui.open", "when": "view == netlab-ui.runningLabs", "group": "navigation@3" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.runningLabs", "group": "navigation@4" },
-        { "command": "netlab-ui.openSettings", "when": "view == netlab-ui.runningLabs", "group": "navigation@5" },
-        { "command": "netlab-ui.newLab", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@1" },
-        { "command": "netlab-ui.cloneRepo", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@2" },
-        { "command": "netlab-ui.openImages", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@3" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.undeployedLabs", "group": "navigation@4" },
-        { "command": "netlab-ui.refreshLabs", "when": "view == netlab-ui.files", "group": "navigation@1" }
-      ],
-      "view/item/context": [
-        { "command": "netlab-ui.openLabFromItem", "when": "view == netlab-ui.runningLabs && viewItem == netlab-lab-running", "group": "inline@1" },
-        { "command": "netlab-ui.openLabFromItem", "when": "view == netlab-ui.runningLabs && viewItem == netlab-lab-running", "group": "navigation@1" },
-        { "command": "netlab-ui.openNodeTerminal", "when": "view == netlab-ui.runningLabs && viewItem == netlab-node", "group": "inline@1" },
-        { "command": "netlab-ui.openNodeTerminal", "when": "view == netlab-ui.runningLabs && viewItem == netlab-node", "group": "navigation@1" }
+        { "command": "netlab-ui.open", "when": "view == netlab-ui.explorer", "group": "navigation@70" },
+        { "command": "netlab-ui.runningLabs", "when": "view == netlab-ui.explorer", "group": "navigation@80" },
+        { "command": "netlab-ui.openSettings", "when": "view == netlab-ui.explorer", "group": "navigation@100" }
       ],
       "editor/title": [
         { "command": "netlab-ui.openChat", "when": "activeWebviewPanelId == netlab-ui", "group": "navigation" }
@@ -115,7 +73,19 @@
     }
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "package": "npx --yes @vscode/vsce@3.6.2 package --no-dependencies"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "build": "node esbuild.config.js",
+    "build:dev": "node esbuild.config.js --dev",
+    "build:watch": "node esbuild.config.js --watch",
+    "vscode:prepublish": "node esbuild.config.js",
+    "lint": "npm run typecheck",
+    "test": "npm run build && node --test \"test/**/*.test.ts\"",
+    "package": "npm run lint && npx --yes @vscode/vsce@3.6.2 package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.102.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
   }
 }

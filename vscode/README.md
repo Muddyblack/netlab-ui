@@ -10,9 +10,11 @@ Python package on the machine that holds your workspace.
    the Command Palette. If the launcher is missing, the extension offers to
    run `pipx install netlab-ui`. You can also set `netlab-ui.executable` to an
    absolute path in your user or remote settings.
-3. Choose a lab under **Undeployed Labs** or **Running Labs**. To limit discovery
-   to one folder, right-click the folder or a YAML file inside it and choose
-   **Open netlab-ui**. Select the topology in the embedded explorer.
+3. Choose a lab in the **netlab-ui** sidebar. Like the containerlab extension, the
+   sidebar is clab-ui's explorer (running and undeployed labs, files, help); a lab
+   or action you pick there opens in the canvas tab. The activity bar icon shows
+   how many labs are running. To limit discovery to one folder, right-click the
+   folder or a YAML file inside it and choose **Open netlab-ui**.
 
 <table>
 <tr>
@@ -76,6 +78,25 @@ with their own chat panels may require separate [agent setup](https://github.com
 
 ## Development
 
-From this directory, run `npm test` with Node.js 22 or later. Run
-`npm run package` to build the VSIX, or `code --extensionDevelopmentPath="$PWD" /path/to/labs`
-to try the source in a development window.
+The extension is TypeScript, laid out like the
+[containerlab extension](https://github.com/srl-labs/containerlab-app/tree/main/apps/vscode-containerlab):
+
+```
+src/
+  extension.ts   activate(): wires the services, views and commands
+  globals.ts     shared state set once in activate()
+  commands/      one file per command group
+  services/      netlab-ui server process, launcher/installer, MCP provider
+  treeView/      the hidden view whose badge counts running labs
+  webviews/      shell.ts (netlab-ui in an iframe), canvas/ (the editor tab),
+                 explorer/ (the sidebar: netlab-ui with ?vscodeView=explorer,
+                 whose actions are forwarded to the canvas)
+  helpers/       pure functions (lab grouping), unit-tested
+  types/ utils/  shared types and constants
+```
+
+From this directory, with Node.js 24, run `npm ci`, then `npm test` (builds,
+then runs the tests) and `npm run typecheck`. `npm run build:watch` rebuilds
+`dist/extension.cjs` on change. Run `npm run package` to build the VSIX, or
+`npm run build && code --extensionDevelopmentPath="$PWD" /path/to/labs` to try
+it in a development window.

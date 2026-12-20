@@ -17,6 +17,8 @@ import {
 import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type DeployPlan, type NetlabProjection } from "../api/client";
 import { DEMO_MODE, defaultRuntimeSnackbar, type OpenLabTab, type RuntimeSnackbarState, type WorkspaceEntry } from "../lifecycle/types";
 import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useTerminalShortcut } from "./terminalShortcut";
+import { EXPLORER_ACTION_MESSAGE, forwardExplorerCallbacks, isVscodeExplorerView, runForwardedExplorerAction } from "../host/vscodeExplorerBridge";
+import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
 import {
   useAppData,
@@ -289,6 +291,7 @@ export function useAppController() {
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
   const isVscodeEmbed = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+  const isExplorerView = isVscodeExplorerView();
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => !isVscodeEmbed);
   const handleToggleLeftSidebar = useCallback(() => {
     setIsLeftSidebarOpen(prev => !prev);
@@ -355,10 +358,7 @@ export function useAppController() {
   // ── Explorer bridge (must be created before host) ────────────────────────────
   // Set once the tab manager exists (below): closes the deleted lab's tab and refreshes the lab lists.
   const labDeletedRef = useRef<(topologyPath: string) => void>(() => undefined);
-  const { explorerBridge, explorerControllerRef } = useExplorerController({
-    explorerSubscribers, labFilesRef, runningLabsStatusRef, workspacesRef,
-    labFiles, runningLabsStatus, workspaces,
-    callbacks: {
+  const explorerCallbacks: ExplorerActionCallbacks = {
       openLab: (topoRef) => handleOpenLabRef.current(topoRef),
       openFileTab: (input) => handleOpenFileTabRef.current(input),
       getOrCreateSession: (topoRef) => getOrCreateSessionRef.current(topoRef),
@@ -421,7 +421,13 @@ export function useAppController() {
       uninstallEdgeshark: () => uninstallEdgesharkAction(addToast),
       killAllWiresharkVNC: () => killAllWiresharkVncAction(addToast),
       addToast
-    }
+  };
+  // The canvas runs the actions the VS Code sidebar forwards (see vscodeExplorerBridge).
+  const explorerCallbacksRef = useRef(explorerCallbacks); explorerCallbacksRef.current = explorerCallbacks;
+  const { explorerBridge, explorerControllerRef } = useExplorerController({
+    explorerSubscribers, labFilesRef, runningLabsStatusRef, workspacesRef,
+    labFiles, runningLabsStatus, workspaces,
+    callbacks: isExplorerView ? forwardExplorerCallbacks(explorerCallbacks) : explorerCallbacks
   });
 
   // ── Background netlab transform tracking ────────────────────────────────────
@@ -1055,6 +1061,8 @@ export function useAppController() {
   React.useEffect(() => {
     if (startup.status !== "ready" || tabRestoreAttemptedRef.current) return;
     tabRestoreAttemptedRef.current = true;
+    // The VS Code sidebar shows only the explorer: labs open in the canvas panel.
+    if (isExplorerView) return;
     void (async () => {
       // Pinned/recent labs and exercise progress follow the login; fetch them alongside the tabs.
       void loadUserState();
@@ -1089,6 +1097,18 @@ export function useAppController() {
       );
     })();
   }, [startup.status, labFiles, restoreTabSession]);
+
+  // Explorer actions from the VS Code sidebar, which shows only the explorer.
+  React.useEffect(() => {
+    if (window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== window.parent) return;
+      if ((event.data as { type?: unknown } | null)?.type !== EXPLORER_ACTION_MESSAGE) return;
+      void runForwardedExplorerAction(explorerCallbacksRef.current, event.data);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   React.useEffect(() => {
     if (window.parent === window) return;
@@ -1296,7 +1316,7 @@ export function useAppController() {
     handleFileTabChange, handleFileTabSave, handleFileTabReload,
     handleCreateLab, openNewLabWithAi, getOrCreateSession,
     netlabLinksPaletteContainer,
-    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone, isVscodeEmbed,
+    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone, isVscodeEmbed, isExplorerView,
     themeMode, handleThemeChange,
     labFiles, workspaces, setWorkspaces, fetchFiles,
     startup, checkStartup,

@@ -1,3 +1,6 @@
-test/**
-*.vsix
-.gitignore
+**
+!dist/extension.cjs
+!images/**
+!package.json
+!README.md
+!LICENSE

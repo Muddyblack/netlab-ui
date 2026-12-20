@@ -16,6 +16,7 @@ import { isVscodeWebview } from "./theme";
 import { AppCanvasArea } from "./components/app/AppCanvasArea";
 import { AppHeader } from "./components/app/AppHeader";
 import { ExplorerSidebar } from "./components/app/ExplorerSidebar";
+import { VscodeExplorerView } from "./components/app/VscodeExplorerView";
 import { documentContent } from "./components/app/AppDocumentContent";
 import { LabTabsBar } from "./components/LabTabsBar";
 import { AttractorEmptyState } from "./components/AttractorEmptyState";
@@ -151,6 +152,18 @@ export default function App() {
       />
     ) : undefined
   };
+
+  if (c.isExplorerView) {
+    return (
+      <AppTheme>
+        {c.startup.status !== "ready" ? (
+          <StartupGate startup={c.startup} onRetry={c.checkStartup} />
+        ) : (
+          <VscodeExplorerView runtime={c.appRuntime} />
+        )}
+      </AppTheme>
+    );
+  }
 
   return (
     <AppTheme>
