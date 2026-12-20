@@ -21,6 +21,22 @@ def test_snapshot_runtime_fields_do_not_leak_into_yaml(tmp_path, monkeypatch):
     assert "role:" not in snap["yamlContent"]
 
 
+def test_snapshot_defaults_to_boxed_nodes_but_keeps_a_chosen_style(tmp_path, monkeypatch):
+    monkeypatch.setattr(snapshot.runner, "is_installed", lambda: False)
+    topology_path = tmp_path / "lab.yml"
+    topology_path.write_text("name: t\nnodes:\n  r1:\n    device: frr\n")
+    topo = serialize.from_yaml(topology_path.read_text())
+
+    snap = asyncio.run(snapshot.build(str(topology_path), topo, 0))
+    assert snap["annotations"]["viewerSettings"]["nodeStyle"] == "boxed"
+    # The default is view-only: nothing is written to disk for it.
+    assert not (tmp_path / "lab.yml.annotations.json").exists()
+
+    (tmp_path / "lab.yml.annotations.json").write_text('{"viewerSettings": {"nodeStyle": "icon"}}')
+    snap = asyncio.run(snapshot.build(str(topology_path), topo, 0))
+    assert snap["annotations"]["viewerSettings"]["nodeStyle"] == "icon"
+
+
 def test_snapshot_uses_netlab_device_for_duplicate_payload(tmp_path, monkeypatch):
     """The canvas copy payload must not use clab's `linux` kind for FRR."""
     topology_path = tmp_path / "lab.yml"
