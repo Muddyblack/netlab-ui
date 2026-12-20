@@ -3,6 +3,12 @@ import path from 'node:path';
 /** How the sidebar stands in for a session id: the lab, which the canvas opens its own session for. */
 const FORWARDED_SESSION_PREFIX = 'netlab-ui-lab:';
 
+/** What the extension sends for a lab action on a topology file: the lab, standing in for a session. */
+export function labSessionArg(yamlPath: string): string {
+  const labName = labTitle(yamlPath);
+  return FORWARDED_SESSION_PREFIX + JSON.stringify({ topologyId: `standalone:local::${yamlPath}`, labName, yamlPath, source: 'standalone' });
+}
+
 function yamlPathOf(value: unknown): string | undefined {
   if (typeof value === 'string' && value.startsWith(FORWARDED_SESSION_PREFIX)) {
     try {

@@ -35,7 +35,12 @@ test('activate registers every contributed command and view', t => {
       createTreeView: (id: string) => (views.push(id), { badge: undefined, dispose() {} }),
     },
     lm: { registerMcpServerDefinitionProvider: () => ({ dispose() {} }) },
-    workspace: { workspaceFolders: undefined },
+    workspace: {
+      workspaceFolders: undefined,
+      onDidSaveTextDocument: () => ({ dispose() {} }),
+      onDidCreateFiles: () => ({ dispose() {} }),
+      onDidDeleteFiles: () => ({ dispose() {} }),
+    },
   };
 
   const require = createRequire(import.meta.url);

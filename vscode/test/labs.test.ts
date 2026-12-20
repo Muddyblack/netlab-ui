@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { fetchRunningLabCount, foldersForLab, labOfAction, labTitle, runningInstances } from '../src/helpers/index.ts';
+import { fetchRunningLabCount, foldersForLab, labOfAction, labSessionArg, labTitle, runningInstances } from '../src/helpers/index.ts';
 
 test('runningInstances reads every status shape', () => {
   assert.deepEqual(runningInstances({ labs: [{ name: 'a' }] }).map(l => l.name), ['a']);
@@ -39,4 +39,10 @@ test('foldersForLab shares the workspace server for labs inside it', () => {
   assert.deepEqual(foldersForLab('/w/a/topology.yml', ['/w', '/v']), ['/w', '/v']);
   assert.deepEqual(foldersForLab('/elsewhere/lab/topology.yml', ['/w']), ['/elsewhere/lab']);
   assert.deepEqual(foldersForLab('/w2/lab.yml', ['/w']), ['/w2']);
+});
+
+test('a lab action from a topology file routes to that lab', () => {
+  const arg = labSessionArg('/w/STP/05-mstp.yml');
+  assert.equal(labOfAction({ args: [arg] }), '/w/STP/05-mstp.yml');
+  assert.equal(JSON.parse(arg.slice(arg.indexOf(':') + 1)).labName, '05-mstp');
 });

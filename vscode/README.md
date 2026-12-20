@@ -14,7 +14,9 @@ Python package on the machine that holds your workspace.
    sidebar is clab-ui's explorer (running and undeployed labs, files, help), and
    each lab opens in its own editor tab; actions you pick for a lab run in its
    tab, and files open in VS Code's editor. The activity bar icon shows how many
-   labs are running. Right-click a YAML file and choose **Open netlab-ui** to open
+   labs are running. On a topology file's editor tab, the graph button opens
+   the lab and the run menu (▷) deploys, restarts, destroys, configures,
+   validates or collects it, as in the containerlab extension. Right-click a YAML file and choose **Open netlab-ui** to open
    that lab, or a folder for netlab-ui's start page limited to it.
 
 <table>
@@ -55,8 +57,8 @@ over to the next server port.
 
 ## Use VS Code Chat
 
-Open a lab and click the speech bubbles in the editor title bar or run
-**netlab-ui: Open VS Code Chat**. Chat opens in its usual VS Code location.
+Open a lab and click **Open VS Code Chat** in the canvas's AI agents panel, or
+run **netlab-ui: Open VS Code Chat**. Chat opens in its usual VS Code location.
 Use a Chat model and agent that support MCP tools. Sign in if prompted.
 
 The extension registers each open panel's MCP server with VS Code. Find it
@@ -73,8 +75,8 @@ agents with file editing tools can also edit YAML directly.
 
 The screenshot shows a scripted MCP proposal. The **Open VS Code Chat**
 button inside the canvas and **Use another agent** section require a Python
-package built with this frontend. With netlab-ui 0.0.4, use the editor title
-button. The extension registers MCP tools for VS Code Chat. Other extensions
+package built with this frontend. With netlab-ui 0.0.4, run the command from
+the Command Palette. The extension registers MCP tools for VS Code Chat. Other extensions
 with their own chat panels may require separate [agent setup](https://github.com/Muddyblack/netlab-ui/blob/main/docs/ai-agents.md).
 
 ## Development

@@ -22,6 +22,7 @@ export class RunningLabsBadge implements vscode.Disposable {
     });
     this.subscription = servers.onDidChange(() => void this.refresh());
     this.timer = setInterval(() => void this.refresh(), BADGE_REFRESH_MS);
+    this.timer.unref?.();
     void this.refresh();
   }
 

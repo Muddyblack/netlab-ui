@@ -10,6 +10,8 @@ export const PANEL_VIEW_TYPE = 'netlab-ui';
 
 /** Context keys for `when` clauses in package.json. */
 export const CONTEXT_SERVER_RUNNING = 'netlab-ui.serverRunning';
+/** The netlab topology files netlab-ui found (for the editor title buttons). */
+export const CONTEXT_LAB_FILES = 'netlab-ui.labFiles';
 
 /** Messages between the extension, the webview shell and the netlab-ui iframe. */
 export const MSG_OPEN_CHAT = 'netlab-ui.openChat';

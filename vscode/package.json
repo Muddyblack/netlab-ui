@@ -45,7 +45,14 @@
       { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "category": "netlab-ui", "icon": "$(repo-clone)" },
       { "command": "netlab-ui.openImages", "title": "Image Manager", "category": "netlab-ui", "icon": "$(package)" },
       { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "category": "netlab-ui", "icon": "$(server-process)" },
-      { "command": "netlab-ui.openSettings", "title": "Settings", "category": "netlab-ui", "icon": "$(gear)" }
+      { "command": "netlab-ui.openSettings", "title": "Settings", "category": "netlab-ui", "icon": "$(gear)" },
+      { "command": "netlab-ui.lab.graph", "title": "Graph (netlab-ui)", "category": "netlab-ui", "icon": "$(graph-line)" },
+      { "command": "netlab-ui.lab.deploy", "title": "Deploy", "category": "netlab-ui", "icon": "$(play)" },
+      { "command": "netlab-ui.lab.restart", "title": "Restart", "category": "netlab-ui", "icon": "$(refresh)" },
+      { "command": "netlab-ui.lab.destroy", "title": "Destroy", "category": "netlab-ui", "icon": "$(trash)" },
+      { "command": "netlab-ui.lab.initial", "title": "Configure Devices (netlab initial)", "category": "netlab-ui", "icon": "$(settings-gear)" },
+      { "command": "netlab-ui.lab.validate", "title": "Validate", "category": "netlab-ui", "icon": "$(pass)" },
+      { "command": "netlab-ui.lab.collect", "title": "Collect Configs", "category": "netlab-ui", "icon": "$(cloud-download)" }
     ],
     "menus": {
       "view/title": [
@@ -54,7 +61,24 @@
         { "command": "netlab-ui.openSettings", "when": "view == netlab-ui.explorer", "group": "navigation@100" }
       ],
       "editor/title": [
-        { "command": "netlab-ui.openChat", "when": "activeWebviewPanelId == netlab-ui", "group": "navigation" }
+        { "command": "netlab-ui.lab.graph", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@0" }
+      ],
+      "editor/title/run": [
+        { "command": "netlab-ui.lab.deploy", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@1" },
+        { "command": "netlab-ui.lab.restart", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@2" },
+        { "command": "netlab-ui.lab.destroy", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@3" },
+        { "command": "netlab-ui.lab.initial", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@4" },
+        { "command": "netlab-ui.lab.validate", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@5" },
+        { "command": "netlab-ui.lab.collect", "when": "resourcePath in netlab-ui.labFiles", "group": "navigation@6" }
+      ],
+      "commandPalette": [
+        { "command": "netlab-ui.lab.graph", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.deploy", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.restart", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.destroy", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.initial", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.validate", "when": "resourcePath in netlab-ui.labFiles" },
+        { "command": "netlab-ui.lab.collect", "when": "resourcePath in netlab-ui.labFiles" }
       ],
       "explorer/context": [
         { "command": "netlab-ui.open", "when": "explorerResourceIsFolder || resourceExtname == .yml || resourceExtname == .yaml", "group": "navigation@9" }
