@@ -32,6 +32,7 @@ test('activate registers every contributed command and view', t => {
     },
     window: {
       registerWebviewViewProvider: (id: string) => (views.push(id), { dispose() {} }),
+      registerWebviewPanelSerializer: () => ({ dispose() {} }),
       createTreeView: (id: string) => (views.push(id), { badge: undefined, dispose() {} }),
     },
     lm: { registerMcpServerDefinitionProvider: () => ({ dispose() {} }) },
@@ -52,7 +53,7 @@ test('activate registers every contributed command and view', t => {
   t.after(() => { Module._load = load; });
 
   const extension = require(bundle.pathname);
-  const context = { subscriptions: [] as { dispose(): void }[], extensionUri: {} };
+  const context = { subscriptions: [] as { dispose(): void }[], extensionUri: {}, globalState: { get: () => undefined, update: async () => undefined } };
   extension.activate(context);
 
   const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));

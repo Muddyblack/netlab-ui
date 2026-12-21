@@ -18,6 +18,9 @@ import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type
 import { DEMO_MODE, defaultRuntimeSnackbar, type OpenLabTab, type RuntimeSnackbarState, type WorkspaceEntry } from "../lifecycle/types";
 import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useTerminalShortcut } from "./terminalShortcut";
 import { vscodeTabLab } from "../host/vscodeTabs";
+import { isPageVisible, onPageVisibility } from "../host/pageVisible";
+import { nodeStatsEvent } from "../host/nodeStats";
+import { inVscode, openVscodeDocument, openVscodePage } from "../host/vscodeWindow";
 import { EXPLORER_ACTION_MESSAGE, forwardExplorerCallbacks, isVscodeExplorerView, runForwardedExplorerAction } from "../host/vscodeExplorerBridge";
 import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
@@ -112,10 +115,11 @@ function vscodeTabSession(labFiles: LabFileEntry[]) {
 }
 
 async function openLabGraphPopup(sid: string, layout: "interactive" | "horizontal" | "vertical", addToast: Toast) {
-  const popup = window.open("", "_blank");
+  const popup = inVscode() ? null : window.open("", "_blank");
   try {
     const result = await api.labGraph(sid, layout);
     if (result.code !== 0) throw new Error(result.stderr || result.stdout || `netlab graph exited ${result.code}`);
+    if (openVscodeDocument("netlab-graph.svg", result.stdout)) return;
     const blobUrl = URL.createObjectURL(new Blob([result.stdout], { type: "image/svg+xml" }));
     if (popup) popup.location.href = blobUrl;
     else window.open(blobUrl, "_blank");
@@ -159,10 +163,11 @@ async function inspectLabAndSet(sid: string, setInspectOutput: (value: InspectOu
 }
 
 async function runFcliPopup(sid: string, command: string, addToast: Toast) {
-  const popup = window.open("", "_blank");
+  const popup = inVscode() ? null : window.open("", "_blank");
   try {
     const result = await api.labFcli(sid, command);
     if (result.code !== 0) throw new Error(result.stderr || result.stdout || `fcli exited ${result.code}`);
+    if (openVscodeDocument(`fcli-${command}.txt`, result.stdout)) return;
     const blobUrl = URL.createObjectURL(new Blob([result.stdout], { type: "text/plain;charset=utf-8" }));
     if (popup) popup.location.href = blobUrl;
     else window.open(blobUrl, "_blank");
@@ -622,7 +627,12 @@ export function useAppController() {
   const terminalShortcut = useTerminalShortcut();
   const handleSessionPopOut = useCallback((tab: SessionTab) => {
     if (!sessionId) return;
-    const params = new URLSearchParams({ popout: tab.kind, node: tab.node, sessionId });
+    const page = { popout: tab.kind, node: tab.node, sessionId };
+    if (openVscodePage(page, tab.kind === "logs" ? `Logs: ${tab.node}` : tab.node || tab.kind)) {
+      sessionDock.closeTab(tab.key);
+      return;
+    }
+    const params = new URLSearchParams(page);
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     // Strip the browser chrome (address bar, menu, toolbar) so the pop-out
     // reads as a small app window rather than a second browser tab.
@@ -923,7 +933,8 @@ export function useAppController() {
     let reestablishing = false;
     let lastStateSignature: string | null = null;
     const update = async () => {
-      if (running) return;
+      // Each sample runs a command in every container of the lab: not for a tab nobody sees.
+      if (running || !isPageVisible()) return;
       running = true;
       try {
         const sample = await api.getRuntime(sessionId);
@@ -931,6 +942,7 @@ export function useAppController() {
         if (cancelled) return;
         host.setRuntimeContainers(containers);
         publishRuntimeContainers(sample);
+        host.emitTopoViewerEvent(nodeStatsEvent(sample, 3));
         runtime.session.setContext({ runtimeContainers: containers });
         // clab-ui only assigns the link-up/link-down edge classes when it can
         // consult the topology node map (to special-case bridges/host/mgmt-net
@@ -971,8 +983,10 @@ export function useAppController() {
     };
     void update();
     const timer = window.setInterval(() => void update(), 3000);
+    const stopWatching = onPageVisibility(() => void update());
     return () => {
       cancelled = true;
+      stopWatching();
       host.setRuntimeContainers([]);
       publishRuntimeContainers([]);
       window.clearInterval(timer);

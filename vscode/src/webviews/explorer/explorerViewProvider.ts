@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 
-import { serverManager, workspaceFolderPaths } from '../../globals.ts';
-import { MSG_EXPLORER_ACTION, MSG_OPEN_CHAT } from '../../utils/consts.ts';
+import { preferences, serverManager, workspaceFolderPaths } from '../../globals.ts';
+import { MSG_EXPLORER_ACTION } from '../../utils/consts.ts';
 import { runExplorerAction } from '../canvas/canvasPanel.ts';
+import { handlePageMessage } from '../pageMessages.ts';
 import { LOADING_HTML, shellHtml } from '../shell.ts';
 
 const STOPPED_HTML = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
@@ -27,8 +28,8 @@ export class ExplorerViewProvider implements vscode.WebviewViewProvider, vscode.
     this.shownOrigin = undefined;
     view.webview.options = { enableScripts: true, localResourceRoots: [] };
     view.webview.onDidReceiveMessage(message => {
-      if (message === MSG_OPEN_CHAT) void vscode.commands.executeCommand('netlab-ui.openChat');
-      else if (message?.type === MSG_EXPLORER_ACTION) void runExplorerAction(message);
+      if (handlePageMessage(message)) return;
+      if (message?.type === MSG_EXPLORER_ACTION) void runExplorerAction(message);
     });
     view.onDidDispose(() => {
       if (this.view === view) this.view = undefined;
@@ -54,7 +55,7 @@ export class ExplorerViewProvider implements vscode.WebviewViewProvider, vscode.
       const uri = await vscode.env.asExternalUri(vscode.Uri.parse(server.origin + '/'));
       if (this.view !== view) return;
       this.shownOrigin = server.origin;
-      view.webview.html = shellHtml(uri, server.token, { view: 'explorer' });
+      view.webview.html = shellHtml(uri, server.token, { view: 'explorer', preferences: preferences.all() });
     } catch (error) {
       if (this.view !== view) return;
       this.shownOrigin = undefined;

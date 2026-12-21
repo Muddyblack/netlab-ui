@@ -1,10 +1,12 @@
 import path from 'node:path';
 import * as vscode from 'vscode';
 
-import { extensionContext, serverManager, workspaceFolderPaths } from '../../globals.ts';
+import { extensionContext, preferences, serverManager, workspaceFolderPaths } from '../../globals.ts';
 import { foldersForLab, labOfAction, labTitle } from '../../helpers/index.ts';
-import { MSG_OPEN_CHAT, MSG_OPEN_DIALOG, MSG_OPEN_FILE, MSG_OPEN_LAB_TAB, PANEL_VIEW_TYPE } from '../../utils/consts.ts';
-import { LOADING_HTML, shellHtml } from '../shell.ts';
+import { openTerminal } from '../../services/index.ts';
+import { MSG_OPEN_DIALOG, MSG_OPEN_LAB_TAB, MSG_OPEN_PAGE, MSG_OPEN_TERMINAL, MSG_PANEL_VISIBLE, PANEL_VIEW_TYPE } from '../../utils/consts.ts';
+import { handlePageMessage, openFile } from '../pageMessages.ts';
+import { LOADING_HTML, type ShellOptions, shellHtml } from '../shell.ts';
 
 /**
  * Editor tabs, like the containerlab extension's topology viewer: one per lab
@@ -21,35 +23,47 @@ function workspaceFolders(): string[] {
   return workspaceFolderPaths(vscode.workspace.workspaceFolders);
 }
 
-function onPanelMessage(message: unknown): void {
-  const data = message as { type?: string; yamlPath?: unknown; path?: unknown } | string | null;
-  if (data === MSG_OPEN_CHAT) {
-    void vscode.commands.executeCommand('netlab-ui.openChat');
-  } else if (typeof data === 'object' && data?.type === MSG_OPEN_LAB_TAB && typeof data.yamlPath === 'string') {
-    void openLabTab(data.yamlPath);
-  } else if (typeof data === 'object' && data?.type === MSG_OPEN_FILE && typeof data.path === 'string') {
-    void vscode.window.showTextDocument(vscode.Uri.file(data.path), { preview: false });
+/** `folders`: the server the page came from. */
+function onPanelMessage(message: unknown, folders: string[]): void {
+  if (handlePageMessage(message)) return;
+  const data = message as { type?: unknown; yamlPath?: unknown; params?: unknown; title?: unknown } | null;
+  if (data?.type === MSG_OPEN_PAGE && data.params && typeof data.params === 'object') {
+    const params = Object.fromEntries(Object.entries(data.params).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+    void showPanel('page:' + JSON.stringify(params), folders, String(data.title || 'netlab-ui'), { params });
   }
+  if (data?.type === MSG_OPEN_TERMINAL) {
+    void serverManager.ensure(folders)
+      .then(server => server && openTerminal(server, data as Record<string, unknown>))
+      .catch((error: Error) => vscode.window.showErrorMessage('netlab-ui: ' + error.message));
+  }
+  if (data?.type === MSG_OPEN_LAB_TAB && typeof data.yamlPath === 'string') void openLabTab(data.yamlPath);
 }
 
-async function showPanel(key: string, folders: string[], title: string, labPath?: string): Promise<vscode.WebviewPanel | undefined> {
+type Page = Pick<ShellOptions, 'labPath' | 'params'>;
+
+async function showPanel(key: string, folders: string[], title: string, page: Page = {}): Promise<vscode.WebviewPanel | undefined> {
   const existing = panels.get(key);
   if (existing) {
     existing.reveal();
     return existing;
   }
-
   const panel = vscode.window.createWebviewPanel(
     PANEL_VIEW_TYPE, title, vscode.ViewColumn.Active,
     { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] },
   );
+  lastActive = panel;
+  return loadPanel(panel, key, folders, page);
+}
+
+/** Show netlab-ui in a new tab, or in one VS Code reopened. */
+async function loadPanel(panel: vscode.WebviewPanel, key: string, folders: string[], page: Page): Promise<vscode.WebviewPanel | undefined> {
   panel.iconPath = vscode.Uri.joinPath(extensionContext.extensionUri, 'images', 'icon.png');
   panels.set(key, panel);
-  lastActive = panel;
   const controller = new AbortController();
   const { signal } = controller;
   panel.onDidChangeViewState(event => {
     if (event.webviewPanel.active) lastActive = event.webviewPanel;
+    void event.webviewPanel.webview.postMessage({ type: MSG_PANEL_VISIBLE, visible: event.webviewPanel.visible });
   });
   panel.onDidDispose(() => {
     panels.delete(key);
@@ -65,8 +79,8 @@ async function showPanel(key: string, folders: string[], title: string, labPath?
     }
     const uri = await vscode.env.asExternalUri(vscode.Uri.parse(server.origin + '/'));
     if (signal.aborted) return undefined;
-    panel.webview.onDidReceiveMessage(onPanelMessage);
-    panel.webview.html = shellHtml(uri, server.token, { nativeChat: true, labPath });
+    panel.webview.onDidReceiveMessage(message => onPanelMessage(message, folders));
+    panel.webview.html = shellHtml(uri, server.token, { nativeChat: true, ...page, preferences: preferences.all() });
     void server.closed.then(error => {
       if (!signal.aborted && error) {
         panel.dispose();
@@ -89,8 +103,23 @@ async function showPanel(key: string, folders: string[], title: string, labPath?
 
 /** A lab's own editor tab, opened or revealed. */
 export function openLabTab(yamlPath: string): Promise<vscode.WebviewPanel | undefined> {
-  return showPanel('lab:' + yamlPath, foldersForLab(yamlPath, workspaceFolders()), labTitle(yamlPath), yamlPath);
+  return showPanel('lab:' + yamlPath, foldersForLab(yamlPath, workspaceFolders()), labTitle(yamlPath), { labPath: yamlPath });
 }
+
+/** Reopens the lab tabs that were open when the window was reloaded or closed. */
+export const panelSerializer: vscode.WebviewPanelSerializer = {
+  async deserializeWebviewPanel(panel, state) {
+    const labPath = (state as { labPath?: unknown } | undefined)?.labPath;
+    const exists = typeof labPath === 'string' && await vscode.workspace.fs.stat(vscode.Uri.file(labPath)).then(() => true, () => false);
+    if (!exists || panels.has('lab:' + labPath)) {
+      panel.dispose();
+      return;
+    }
+    panel.webview.options = { enableScripts: true, localResourceRoots: [] };
+    // Not awaited: VS Code waits for this before it shows the tab.
+    void loadPanel(panel, 'lab:' + labPath, foldersForLab(labPath, workspaceFolders()), { labPath });
+  },
+};
 
 /**
  * `netlab-ui.open`: a topology file opens in its own tab; a folder, or
@@ -121,7 +150,7 @@ export async function runExplorerAction(message: { type: string; name?: unknown;
   const [first] = Array.isArray(message.args) ? message.args : [];
   const file = first as { endpointId?: unknown; path?: unknown } | undefined;
   if (message.name === 'openFileTab' && typeof file?.path === 'string' && (!file.endpointId || file.endpointId === 'local')) {
-    void vscode.window.showTextDocument(vscode.Uri.file(file.path), { preview: false });
+    await openFile(file.path);
     return;
   }
   const lab = labOfAction(message);

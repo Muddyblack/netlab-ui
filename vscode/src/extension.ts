@@ -2,15 +2,16 @@ import * as vscode from 'vscode';
 
 import * as cmd from './commands/index.ts';
 import { initGlobals, serverManager, workspaceFolderPaths } from './globals.ts';
-import { LabFilesContext, ServerManager, createMcpProvider } from './services/index.ts';
+import { LabFilesContext, Preferences, ServerManager, createMcpProvider } from './services/index.ts';
 import { RunningLabsBadge } from './treeView/index.ts';
-import { VIEW_EXPLORER } from './utils/consts.ts';
-import { ExplorerViewProvider, disposeCanvasPanels } from './webviews/index.ts';
+import { PANEL_VIEW_TYPE, VIEW_EXPLORER } from './utils/consts.ts';
+import { ExplorerViewProvider, disposeCanvasPanels, disposeWebPagePanels, openWebPageInBrowser, panelSerializer } from './webviews/index.ts';
 
 function registerCommands(context: vscode.ExtensionContext): void {
   const commands: [string, (...args: never[]) => unknown][] = [
     ['netlab-ui.open', cmd.open],
     ['netlab-ui.openChat', cmd.openChat],
+    ['netlab-ui.openInBrowser', openWebPageInBrowser],
     ['netlab-ui.lab.graph', cmd.openLabGraph],
     ...Object.entries(cmd.LAB_ACTION_COMMANDS).map(
       ([id, name]) => [id, (resource?: vscode.Uri) => cmd.runLabAction(name, resource)] as [string, (r?: vscode.Uri) => unknown],
@@ -31,6 +32,7 @@ function registerViews(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.window.registerWebviewViewProvider(VIEW_EXPLORER, explorer, {
     webviewOptions: { retainContextWhenHidden: true },
   }));
+  context.subscriptions.push(vscode.window.registerWebviewPanelSerializer(PANEL_VIEW_TYPE, panelSerializer));
   context.subscriptions.push(new RunningLabsBadge(serverManager));
   context.subscriptions.push(new LabFilesContext(serverManager));
 }
@@ -38,10 +40,11 @@ function registerViews(context: vscode.ExtensionContext): void {
 export function activate(context: vscode.ExtensionContext): void {
   const mcp = createMcpProvider(vscode);
   const servers = new ServerManager(mcp);
-  initGlobals({ context, mcp, servers });
+  initGlobals({ context, mcp, servers, prefs: new Preferences(context.globalState) });
 
   context.subscriptions.push(
     { dispose: disposeCanvasPanels },
+    { dispose: disposeWebPagePanels },
     servers,
     mcp,
     vscode.lm.registerMcpServerDefinitionProvider('netlab-ui.labs', mcp),

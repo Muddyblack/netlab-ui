@@ -16,7 +16,9 @@ Python package on the machine that holds your workspace.
    tab, and files open in VS Code's editor. The activity bar icon shows how many
    labs are running. On a topology file's editor tab, the graph button opens
    the lab and the run menu (▷) deploys, restarts, destroys, configures,
-   validates or collects it, as in the containerlab extension. Right-click a YAML file and choose **Open netlab-ui** to open
+   validates or collects it, as in the containerlab extension. The same actions
+   are in the right-click menus of the tab and of the file in the Explorer, and
+   on Ctrl+Alt+D (deploy), R (restart), K (destroy) and G (graph). Right-click a YAML file and choose **Open netlab-ui** to open
    that lab, or a folder for netlab-ui's start page limited to it.
 
 <table>
@@ -49,11 +51,22 @@ netlab-ui. With Remote SSH, install these tools and the extension on the
 remote host. VS Code handles port forwarding.
 
 Each distinct folder selection gets a loopback server and a temporary token.
-With a folder open, changes to the workspace list last for that panel only.
+With a folder open, changes to the workspace list last until the window closes.
 Without a folder, the normal netlab-ui workspace configuration applies.
-Save edits before closing the panel. Closing it stops its server and leaves
-deployed labs running. Browser preferences and unsaved buffers may not carry
-over to the next server port.
+The server runs until the window closes; deployed labs keep running. Lab tabs
+reopen after a window reload, and the extension keeps netlab-ui's preferences.
+
+## Terminals, dashboards and links
+
+Inside VS Code, netlab-ui uses what VS Code has:
+
+- **Node shells, AI agents and plain terminals** open in VS Code's own terminal,
+  in the lab's folder. Agents (Claude Code, Codex, Copilot, …) start already
+  connected to the lab, as in the web app. Node logs stay in the lab's tab.
+- **Grafana dashboards** open in a VS Code tab. The button in its tab bar opens
+  the page in your browser; **Settings → General → Open Dashboards In** makes
+  that the default.
+- **Links** open in your browser, and generated graphs in VS Code's image viewer.
 
 ## Use VS Code Chat
 
