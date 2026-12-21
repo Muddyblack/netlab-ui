@@ -106,6 +106,12 @@ that is down turns red and dashed; one that is dropping or erroring *right
 now* turns red. The panel lists all links, busiest and broken ones first.
 Counters are read from the containers every 3 seconds.
 
+## CPU and memory per node
+
+Rest the pointer on a node of a deployed lab, or open its panel, to see its CPU and memory use.
+**Lab Settings → Appearance → CPU usage on nodes** shows the CPU on every node of the canvas.
+The numbers come from the container itself (cgroup v2), so libvirt VMs and external devices have none.
+
 ## Fault injection
 
 - Right-click a link → **Take Link Down** / **Bring Link Up**. This pulls the

@@ -2213,6 +2213,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shell/spec": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terminal Spec */
+        post: operations["terminal_spec_api_shell_spec_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plugins": {
         parameters: {
             query?: never;
@@ -6273,6 +6290,7 @@ export interface components {
              * @default
              */
             provider: string;
+            usage?: components["schemas"]["RuntimeUsage"] | null;
             /**
              * Interfaces
              * @default []
@@ -6379,6 +6397,20 @@ export interface components {
             rate?: string | null;
             /** Corruption */
             corruption?: string | null;
+        };
+        /**
+         * RuntimeUsage
+         * @description A running node's resource use (its container's cgroup).
+         */
+        RuntimeUsage: {
+            /** Memorybytes */
+            memoryBytes: number;
+            /** Memorylimitbytes */
+            memoryLimitBytes?: number | null;
+            /** Pids */
+            pids?: number | null;
+            /** Cpupercent */
+            cpuPercent?: number | null;
         };
         /** ScenarioCycle */
         ScenarioCycle: {
@@ -7054,6 +7086,55 @@ export interface components {
             templates: {
                 [key: string]: unknown;
             }[];
+        };
+        /** TerminalSpec */
+        TerminalSpec: {
+            /** Name */
+            name: string;
+            /** Cwd */
+            cwd: string;
+            /**
+             * Argv
+             * @default []
+             */
+            argv: string[];
+            /**
+             * Env
+             * @default {}
+             */
+            env: {
+                [key: string]: string;
+            };
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+        };
+        /** TerminalSpecRequest */
+        TerminalSpecRequest: {
+            /** Sessionid */
+            sessionId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "shell" | "agent" | "terminal";
+            /**
+             * Target
+             * @default
+             */
+            target: string;
+            /**
+             * Mcp
+             * @default true
+             */
+            mcp: boolean;
+            /**
+             * Yolo
+             * @default false
+             */
+            yolo: boolean;
         };
         /** ToolAction */
         ToolAction: {
@@ -11650,6 +11731,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminal_spec_api_shell_spec_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerminalSpecRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalSpec"];
                 };
             };
             /** @description Validation Error */

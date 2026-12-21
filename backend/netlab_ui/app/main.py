@@ -30,6 +30,7 @@ from netlab_ui.app.lab.router import router as lab_router
 from netlab_ui.app.lenses.router import router as lenses_router
 from netlab_ui.app.plugins.router import router as plugins_router
 from netlab_ui.app.schema.router import router as schema_router
+from netlab_ui.app.shell.spec import router as terminal_spec_router
 from netlab_ui.app.shell.ws import router as shell_router
 from netlab_ui.app.user_state import router as user_state_router
 from netlab_ui.services import assistant, events, host, lab_limits, monitoring, updates
@@ -172,6 +173,7 @@ app.include_router(lenses_router)
 app.include_router(runtime_files_router)
 app.include_router(fs_router)
 app.include_router(shell_router)
+app.include_router(terminal_spec_router)
 app.include_router(plugins_router)
 app.include_router(schema_router)
 app.include_router(docs_router)
