@@ -7,15 +7,15 @@
     {
       "id": "s1",
       "position": {
-        "x": 380,
-        "y": 140
+        "x": 360,
+        "y": 120
       }
     },
     {
       "id": "s2",
       "position": {
-        "x": 620,
-        "y": 140
+        "x": 660,
+        "y": 80
       }
     },
     {
@@ -35,9 +35,12 @@
     {
       "id": "l3",
       "position": {
-        "x": 740,
+        "x": 860,
         "y": 380
       }
     }
-  ]
+  ],
+  "scriptButtonAnnotations": [],
+  "trafficRateAnnotations": [],
+  "viewerSettings": {}
 }
