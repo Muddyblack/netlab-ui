@@ -7,6 +7,7 @@ settings object.
 from __future__ import annotations
 
 import os
+import re
 import secrets
 
 # ---------------------------------------------------------------- feature flag
@@ -47,7 +48,9 @@ def mcp_base_url(request_base: str | None = None) -> str:
     if explicit:
         return explicit.rstrip("/")
     if request_base:
-        return request_base.rstrip("/") + MCP_MOUNT_PATH
+        # The VS Code extension gives each of its pages its own `<id>.localhost`
+        # name, which only browsers are sure to resolve.
+        return re.sub(r"//[\w-]+\.localhost(?=[:/]|$)", "//127.0.0.1", request_base.rstrip("/")) + MCP_MOUNT_PATH
     # The container image and run.sh configure uvicorn through UVICORN_*.
     host = (os.environ.get("NETLAB_APP_HOST") or os.environ.get("UVICORN_HOST") or "").strip()
     if host in {"", "0.0.0.0", "::"}:  # a bind-all address is not something a client can dial

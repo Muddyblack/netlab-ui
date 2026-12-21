@@ -100,3 +100,11 @@ def test_deploy_warning_only_when_privileges_are_missing(monkeypatch):
     ok = host_env._check("clab-privileges", True, "error", "fine", "d")
     monkeypatch.setattr(host_env, "diagnose", lambda **_kw: {"checks": [ok]})
     assert host_env.deploy_warning() is None
+
+
+def test_unreadable_netlab_version_is_not_reported_as_too_old(monkeypatch):
+    monkeypatch.setattr(host_env.runner, "is_installed", lambda: True)
+    monkeypatch.setattr(host_env.runner, "cached_version", lambda: None)
+    assert host_env._netlab_check()["ok"] is True
+    monkeypatch.setattr(host_env.runner, "cached_version", lambda: "netlab version 25.01")
+    assert host_env._netlab_check()["ok"] is False

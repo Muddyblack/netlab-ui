@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,26 @@ def load_topology(path: str) -> Topology:
             topo.name = default_lab_name(path)  # what netlab calls it; never written back
         return topo
     return Topology(name=p.stem)
+
+
+# A `name:` line whose value is a plain or simply quoted word.
+_NAME_LINE = re.compile(r"""^name[ \t]*:[ \t]+(["']?)([A-Za-z_][\w.-]*)\1[ \t]*(?:#.*)?$""", re.M)
+# Anything else that could set the name: other values, quoted keys, `{name: x}`.
+_NAME_ANYWHERE = re.compile(r"""^(?:["']?name["']?[ \t]*:|[ \t]*\{|<<)""", re.M)
+_NOT_STRINGS = {"null", "true", "false", "yes", "no", "on", "off", "y", "n"}
+
+
+def lab_name(path: str) -> str:
+    """``load_topology(path).name`` without parsing the whole file, which takes
+    tens of milliseconds: listing a workspace of a few hundred labs did little
+    else. Files with an unusual ``name`` are still parsed."""
+    text = Path(path).read_text()
+    match = _NAME_LINE.search(text)
+    if match and len(_NAME_ANYWHERE.findall(text)) == 1 and match[2].lower() not in _NOT_STRINGS:
+        return match[2]
+    if not match and not _NAME_ANYWHERE.search(text):
+        return default_lab_name(path)
+    return load_topology(path).name
 
 
 def save_topology(path: str, topo: Topology) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -153,38 +154,50 @@ def is_generated(entry: Path, is_dir: bool) -> bool:
     return entry.name in GENERATED_FILES or entry.name.endswith(GENERATED_SUFFIXES)
 
 
+_SKIPPED_DIRS = GENERATED_DIRS | {"node_modules", "dist"}
+# Top-level nodes/links (also as `nodes.r1:`), or nodes created from groups.
+_TOPOLOGY_KEYS = re.compile(
+    r"""^(?:["']?(?:nodes|links)["']?(?:\.[\w.-]+)?|[ \t]+_auto_create|groups\._auto_create)[ \t]*:""", re.M
+)
+
+
+def looks_like_topology(path: Path) -> bool:
+    """Is this YAML file a netlab topology, not a playbook, a CI config or a
+    compose file? By name (``topology.yml``, whatever its state) or by the keys
+    a topology needs. Read as text: a file with a YAML error is still a lab."""
+    if path.stem == "topology":
+        return True
+    try:
+        return bool(_TOPOLOGY_KEYS.search(path.read_text(encoding="utf-8", errors="replace")))
+    except OSError:
+        return False
+
+
 def topology_candidates(workspace_path: Path) -> list[Path]:
     """Find candidate lab topology YAML files in a workspace, applying the
     same filtering used by the explorer (skip generated artifacts, hidden and
-    vendored directories, dedupe by resolved path)."""
+    vendored directories, dedupe by resolved path). A workspace can be any
+    folder open in VS Code, so skipped directories are not walked at all."""
     seen: set[Path] = set()
     candidates: list[Path] = []
-    for path in workspace_path.rglob("*"):
-        if not (path.is_file() and path.suffix in (".yml", ".yaml")):
-            continue
-        if path.name == "docker-compose.yml":
-            continue
-        # Skip netlab-generated artifacts (provider files, Ansible inventory):
-        # they are YAML but not lab topologies, and listing them as
-        # "Undeployed Labs" bloats the explorer. They remain reachable under
-        # the file explorer's per-directory "generated" group.
-        # Only the part inside the workspace counts: a workspace that itself
-        # lives under a hidden or "dist" directory still has labs.
-        parts = path.relative_to(workspace_path).parts
-        if is_generated(path, is_dir=False) or any(p in GENERATED_DIRS for p in parts):
-            continue
-        if any(p.startswith(".") for p in parts):
-            continue
-        if any(p in ("node_modules", "dist", ".git", "__pycache__") for p in parts):
-            continue
+    for root, dirs, files in os.walk(workspace_path):
         # Workspace unit library: real topologies, but they belong to the Units
         # panel (which opens them on demand), not the "Undeployed Labs" list.
-        if "units" in parts[:-1]:
-            continue
-        resolved = path.resolve()
-        if resolved not in seen:
-            seen.add(resolved)
-            candidates.append(path)
+        # Only the part inside the workspace counts: a workspace that itself
+        # lives under a hidden or "dist" directory still has labs.
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in _SKIPPED_DIRS and d != "units")
+        for name in sorted(files):
+            path = Path(root, name)
+            if path.suffix not in (".yml", ".yaml") or name.startswith("."):
+                continue
+            # netlab-generated artifacts (provider files, Ansible inventory)
+            # remain reachable under the file explorer's "generated" group.
+            if is_generated(path, is_dir=False) or not path.is_file() or not looks_like_topology(path):
+                continue
+            resolved = path.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                candidates.append(path)
     return candidates
 
 
