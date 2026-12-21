@@ -20,6 +20,8 @@ Python package on the machine that holds your workspace.
    are in the right-click menus of the tab and of the file in the Explorer, and
    on Ctrl+Alt+D (deploy), R (restart), K (destroy) and G (graph). Right-click a YAML file and choose **Open netlab-ui** to open
    that lab, or a folder for netlab-ui's start page limited to it.
+   **Labs Overview** in the sidebar's title bar shows every lab as a card, with a
+   drawing of its topology and, while it runs, its CPU and memory.
 
 <table>
 <tr>
@@ -83,6 +85,15 @@ Try asking "Use the netlab tools to list the open labs. In sample, propose a
 link between r1 and r3." Open **AI agents** in the canvas to review the YAML
 diff and apply or reject the proposal. Ask for a proposal explicitly. Chat
 agents with file editing tools can also edit YAML directly.
+
+### Claude Code and Codex panels
+
+With the Claude Code or Codex extension installed, netlab-ui asks once whether
+to connect their panels to your labs. It then adds a `netlab-ui` MCP server to
+their settings when it starts (for Claude Code only in this workspace) and
+removes it when VS Code closes. Start a new conversation to use it. The setting
+`netlab-ui.connectAgentPanels` (`ask`, `on`, `off`) changes your answer. Codex
+has one configuration for all windows: the window opened last is connected.
 
 ![VS Code Chat beside a pending MCP proposal on the sample topology](https://raw.githubusercontent.com/Muddyblack/netlab-ui/main/vscode/images/chat.png)
 

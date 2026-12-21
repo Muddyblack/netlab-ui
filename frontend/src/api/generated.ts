@@ -1256,6 +1256,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Thumbnail */
+        get: operations["lab_thumbnail_api_lab_thumbnail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Usage */
+        get: operations["lab_usage_api_lab_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lab/instances": {
         parameters: {
             query?: never;
@@ -4715,6 +4749,16 @@ export interface components {
             /** Modules */
             modules: components["schemas"]["LabSearchHit"][];
         };
+        /**
+         * LabThumbnail
+         * @description clab-ui draws thumbnails from a containerlab topology and its annotations file.
+         */
+        LabThumbnail: {
+            /** Yaml */
+            yaml: string;
+            /** Annotations */
+            annotations: string;
+        };
         /** LabTool */
         LabTool: {
             /** Id */
@@ -5714,6 +5758,21 @@ export interface components {
             node: string;
             /** Files */
             files: components["schemas"]["NodeConfigFile"][];
+        };
+        /** NodeUsage */
+        NodeUsage: {
+            /** Memorybytes */
+            memoryBytes: number;
+            /** Memorylimitbytes */
+            memoryLimitBytes?: number | null;
+            /** Pids */
+            pids?: number | null;
+            /** Cpupercent */
+            cpuPercent?: number | null;
+            /** Name */
+            name: string;
+            /** Nodename */
+            nodeName: string;
         };
         /** OkMessageResult */
         OkMessageResult: {
@@ -10031,6 +10090,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeConfigFiles"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_thumbnail_api_lab_thumbnail_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabThumbnail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_usage_api_lab_usage_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeUsage"][];
                 };
             };
             /** @description Validation Error */

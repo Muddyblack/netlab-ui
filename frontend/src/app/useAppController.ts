@@ -263,6 +263,7 @@ export function useAppController() {
   // ── Dialog open states ───────────────────────────────────────────────────────
   const [imageManagerOpen, setImageManagerOpen] = useState(false);
   const [runningLabsOpen, setRunningLabsOpen] = useState(false);
+  const [labsOverviewOpen, setLabsOverviewOpen] = useState(false);
   const [inspectOutput, setInspectOutput] = useState<{ loading: boolean; output: string | null; error: string | null } | null>(null);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [cloneTarget, setCloneTarget] = useState<string | undefined>(undefined);
@@ -463,8 +464,10 @@ export function useAppController() {
   // is re-requested on every canvas interaction and keeps reporting the same
   // failure until the YAML is edited, which would otherwise bury the screen in
   // identical toasts.
-  const TRANSFORM_POLL_CAP_MS = 5000;
-  const TRANSFORM_POLL_ATTEMPTS = 15;
+  // Slow on purpose: each poll loads and redraws the whole lab, which takes seconds for a big one.
+  const TRANSFORM_POLL_MS = 5000;
+  const TRANSFORM_POLL_CAP_MS = 30_000;
+  const TRANSFORM_POLL_ATTEMPTS = 8;
   const [transformRunning, setTransformRunning] = useState(false);
   const transformPollRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; pending: boolean; attempts: number; reportedError: string | null }>({ timer: null, pending: false, attempts: 0, reportedError: null });
 
@@ -493,7 +496,7 @@ export function useAppController() {
           addToast("netlab is taking unusually long to transform this topology — reload to retry.", "error");
           return;
         }
-        const delay = Math.min(750 * 2 ** state.attempts, TRANSFORM_POLL_CAP_MS);
+        const delay = Math.min(TRANSFORM_POLL_MS * 2 ** state.attempts, TRANSFORM_POLL_CAP_MS);
         state.attempts += 1;
         state.timer = setTimeout(() => {
           state.timer = null;
@@ -843,6 +846,7 @@ export function useAppController() {
           });
       }
     }] : []),
+    { id: "action:labs-overview", guide: true, priority: 10, label: "Labs overview", detail: "Every lab as a card: its topology, state, CPU and memory", run: () => setLabsOverviewOpen(true) },
     { id: "action:new-terminal", priority: 10, label: "New terminal", detail: `A normal shell in the lab's folder, in the bottom panel · ${terminalShortcutLabel(terminalShortcut, true)}`, run: () => newTerminalRef.current() },
     { id: "action:toggle-terminal", guide: true, priority: 10, label: "Show or hide the terminal panel", detail: `The bottom panel with shells, logs and your AI agent · ${terminalShortcutLabel(terminalShortcut)}`, run: () => toggleSessionDockRef.current() },
     ...(sessionId && activeLabRunning ? [
@@ -1150,6 +1154,7 @@ export function useAppController() {
         if (data.dialog === "newLab") setNewLabDialogOpen(true);
         else if (data.dialog === "cloneRepo") { setCloneTarget(undefined); setCloneOpen(true); }
         else if (data.dialog === "imageManager") setImageManagerOpen(true);
+        else if (data.dialog === "labsOverview") setLabsOverviewOpen(true);
         else if (data.dialog === "runningLabs") setRunningLabsOpen(true);
         else if (data.dialog === "settings") { setSettingsTab("general"); setSettingsOpen(true); }
         return;
@@ -1364,6 +1369,7 @@ export function useAppController() {
     isTopologyLocked, quickActions,
     imageManagerOpen, setImageManagerOpen,
     inspectOutput, setInspectOutput,
+    labsOverviewOpen, setLabsOverviewOpen, explorerCallbacks, runningLabsStatus,
     runningLabsOpen, setRunningLabsOpen, refreshStatus, handleDestroyLab,
     cloneOpen, cloneTarget, setCloneOpen, setCloneTarget,
     folderBrowserOpen, setFolderBrowserOpen,

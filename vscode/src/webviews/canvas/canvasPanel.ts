@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { extensionContext, preferences, serverManager, workspaceFolderPaths } from '../../globals.ts';
 import { foldersForLab, labOfAction, labTitle } from '../../helpers/index.ts';
 import { openTerminal } from '../../services/index.ts';
-import { MSG_OPEN_DIALOG, MSG_OPEN_LAB_TAB, MSG_OPEN_PAGE, MSG_OPEN_TERMINAL, MSG_PANEL_VISIBLE, PANEL_VIEW_TYPE } from '../../utils/consts.ts';
+import { MSG_EXPLORER_ACTION, MSG_OPEN_DIALOG, MSG_OPEN_LAB_TAB, MSG_OPEN_PAGE, MSG_OPEN_TERMINAL, MSG_PANEL_VISIBLE, PANEL_VIEW_TYPE } from '../../utils/consts.ts';
 import { handlePageMessage, openFile } from '../pageMessages.ts';
 import { LOADING_HTML, type ShellOptions, shellHtml } from '../shell.ts';
 
@@ -17,7 +17,7 @@ const panels = new Map<string, vscode.WebviewPanel>();
 let lastActive: vscode.WebviewPanel | undefined;
 
 /** The dialogs netlab-ui opens on a `netlab-ui.openDialog` message. */
-export type CanvasDialog = 'newLab' | 'cloneRepo' | 'imageManager' | 'runningLabs' | 'settings';
+export type CanvasDialog = 'newLab' | 'cloneRepo' | 'imageManager' | 'labsOverview' | 'runningLabs' | 'settings';
 
 function workspaceFolders(): string[] {
   return workspaceFolderPaths(vscode.workspace.workspaceFolders);
@@ -31,6 +31,8 @@ function onPanelMessage(message: unknown, folders: string[]): void {
     const params = Object.fromEntries(Object.entries(data.params).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
     void showPanel('page:' + JSON.stringify(params), folders, String(data.title || 'netlab-ui'), { params });
   }
+  // From the labs overview: a card's action runs in its lab's tab, as the sidebar's do.
+  if (data?.type === MSG_EXPLORER_ACTION) void runExplorerAction(data as { type: string });
   if (data?.type === MSG_OPEN_TERMINAL) {
     void serverManager.ensure(folders)
       .then(server => server && openTerminal(server, data as Record<string, unknown>))
@@ -166,7 +168,8 @@ export async function runExplorerAction(message: { type: string; name?: unknown;
 
 /** Open one of netlab-ui's dialogs in a canvas tab. */
 export async function openCanvasDialog(dialog: CanvasDialog): Promise<void> {
-  const panel = await anyCanvas();
+  // The overview is about every lab: on the start page, not over one of them.
+  const panel = await (dialog === 'labsOverview' ? openCanvas() : anyCanvas());
   panel?.reveal();
   void panel?.webview.postMessage({ type: MSG_OPEN_DIALOG, dialog });
 }

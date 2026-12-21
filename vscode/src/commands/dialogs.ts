@@ -5,6 +5,7 @@ export const DIALOG_COMMANDS: Record<string, CanvasDialog> = {
   newLab: 'newLab',
   cloneRepo: 'cloneRepo',
   openImages: 'imageManager',
+  labsOverview: 'labsOverview',
   runningLabs: 'runningLabs',
   openSettings: 'settings',
 };

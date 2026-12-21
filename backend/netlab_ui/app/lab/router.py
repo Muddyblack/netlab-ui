@@ -33,6 +33,7 @@ from netlab_ui.app.lab import (
     lifecycle,
     monitoring,
     node_configs,
+    overview,
     pcap,
     scripts,
     tools,
@@ -50,6 +51,7 @@ router.include_router(images.router)
 router.include_router(lab_copy.router)
 router.include_router(monitoring.router)
 router.include_router(node_configs.router)
+router.include_router(overview.router)
 router.include_router(lifecycle.router)
 router.include_router(scripts.router)
 router.include_router(tools.router)

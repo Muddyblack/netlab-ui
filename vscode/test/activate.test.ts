@@ -39,6 +39,7 @@ test('activate registers every contributed command and view', t => {
     workspace: {
       workspaceFolders: undefined,
       onDidSaveTextDocument: () => ({ dispose() {} }),
+      onDidChangeConfiguration: () => ({ dispose() {} }),
       onDidCreateFiles: () => ({ dispose() {} }),
       onDidDeleteFiles: () => ({ dispose() {} }),
     },

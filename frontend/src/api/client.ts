@@ -407,6 +407,10 @@ export const api = {
       1
     ),
 
+  /** For the labs overview: a lab's drawing and its nodes' CPU and memory, without opening it. */
+  labThumbnail: (path: string) => http<Schemas["LabThumbnail"]>(`/api/lab/thumbnail?path=${encodeURIComponent(path)}`),
+  labUsage: (path: string) => http<Schemas["NodeUsage"][]>(`/api/lab/usage?path=${encodeURIComponent(path)}`, undefined, 1, 15000),
+
   getRuntime: (sessionId: string) =>
     http<RuntimeContainer[]>(`/api/lab/runtime?sessionId=${encodeURIComponent(sessionId)}`, undefined, 1, 15000),
 

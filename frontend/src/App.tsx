@@ -24,6 +24,7 @@ import { TransformIndicator } from "./components/TransformIndicator";
 import { AppSidebarPortals } from "./components/app/AppSidebarPortals";
 import { AppCanvasOverlays } from "./components/app/AppCanvasOverlays";
 import { AppDialogs } from "./components/app/AppDialogs";
+import { LabsOverviewDialog } from "./components/dialogs/LabsOverviewDialog";
 import { AppSecondaryDialogs } from "./components/app/AppSecondaryDialogs";
 import { useAppController } from "./app/useAppController";
 
@@ -80,6 +81,7 @@ export default function App() {
         c.setSettingsOpen(true);
       }}
       onQuickOpen={() => c.setQuickOpen(true)}
+      onLabsOverview={() => c.setLabsOverviewOpen(true)}
       assistantOpen={c.assistantOpen}
       assistantStatus={c.assistantStatus}
       hasLab={Boolean(c.sessionId)}
@@ -270,6 +272,14 @@ export default function App() {
             runtime={c.runtime}
             inspectOutput={c.inspectOutput}
             setInspectOutput={c.setInspectOutput}
+          />
+
+          <LabsOverviewDialog
+            open={c.labsOverviewOpen}
+            onClose={() => c.setLabsOverviewOpen(false)}
+            labFiles={c.labFiles}
+            running={c.runningLabsStatus}
+            actions={c.explorerCallbacks}
           />
 
           <AppSecondaryDialogs

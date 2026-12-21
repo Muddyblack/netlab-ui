@@ -1,3 +1,4 @@
+export * from './agentPanels.ts';
 export * from './launcher.ts';
 export * from './mcpProvider.ts';
 export * from './preferences.ts';

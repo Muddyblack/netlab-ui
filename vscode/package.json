@@ -48,6 +48,7 @@
       { "command": "netlab-ui.newLab", "title": "New Lab", "category": "netlab-ui", "icon": "$(new-file)" },
       { "command": "netlab-ui.cloneRepo", "title": "Clone Repository", "category": "netlab-ui", "icon": "$(repo-clone)" },
       { "command": "netlab-ui.openImages", "title": "Image Manager", "category": "netlab-ui", "icon": "$(package)" },
+      { "command": "netlab-ui.labsOverview", "title": "Labs Overview", "category": "netlab-ui", "icon": "$(dashboard)" },
       { "command": "netlab-ui.runningLabs", "title": "Inspect All Labs", "category": "netlab-ui", "icon": "$(server-process)" },
       { "command": "netlab-ui.openSettings", "title": "Settings", "category": "netlab-ui", "icon": "$(gear)" },
       { "command": "netlab-ui.openInBrowser", "title": "Open in Browser", "category": "netlab-ui", "icon": "$(link-external)" },
@@ -62,6 +63,7 @@
     "menus": {
       "view/title": [
         { "command": "netlab-ui.open", "when": "view == netlab-ui.explorer", "group": "navigation@70" },
+        { "command": "netlab-ui.labsOverview", "when": "view == netlab-ui.explorer", "group": "navigation@75" },
         { "command": "netlab-ui.runningLabs", "when": "view == netlab-ui.explorer", "group": "navigation@80" },
         { "command": "netlab-ui.openSettings", "when": "view == netlab-ui.explorer", "group": "navigation@100" }
       ],
@@ -120,6 +122,14 @@
           "scope": "machine",
           "default": "netlab-ui",
           "description": "Path to the netlab-ui executable on the workspace host."
+        },
+        "netlab-ui.connectAgentPanels": {
+          "type": "string",
+          "scope": "machine",
+          "enum": ["ask", "on", "off"],
+          "enumDescriptions": ["Ask the first time.", "Connect them whenever netlab-ui starts.", "Leave their settings alone."],
+          "default": "ask",
+          "description": "Connect the Claude Code and Codex extensions to your labs, by adding a netlab-ui MCP server to their settings while VS Code is open. Applies to new conversations."
         }
       }
     }
