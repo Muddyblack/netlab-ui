@@ -13,7 +13,6 @@ therefore intentionally drops ``topology.templates``.
 
 from __future__ import annotations
 
-import copy
 import difflib
 import io
 import json
@@ -103,9 +102,9 @@ def from_dict(data: dict[str, Any] | None) -> Topology:
     return topo
 
 
-def from_yaml(text: str) -> Topology:
+def _load(text: str) -> Any:
     _yaml = _yaml_instance()
-    data = _yaml.load(text) or {}
+    data = _yaml.load(text)
     # ruamel's round-trip loader remembers a document's ``%YAML`` directive on
     # the *shared* YAML() instance (``_yaml.version``), not per-document. Left
     # alone, loading one file that happens to carry the directive (e.g. a
@@ -113,11 +112,15 @@ def from_yaml(text: str) -> Topology:
     # rest of the process — stamping "%YAML 1.1" onto unrelated topologies
     # that never had it. Reset it after every load so dumps stay directive-free.
     _yaml.version = None
-    topo = from_dict(data)
-    if isinstance(data, CommentedMap):
-        # A private copy: the model shares nested objects with ``data`` and may
-        # mutate them, while the merge in to_yaml needs the file as loaded.
-        topo.source = copy.deepcopy(data)
+    return data
+
+
+def from_yaml(text: str) -> Topology:
+    topo = from_dict(_load(text) or {})
+    # The text, not a copy of the document: only saving needs the document, and
+    # ruamel copies a list's comments once per item, so copying one took 5 s
+    # for a 500-node lab, on every load.
+    topo.source = text
     return topo
 
 
@@ -367,11 +370,11 @@ def _emit_link(link: Link) -> Any:
 
 def to_yaml(topo: Topology) -> str:
     data: Any = to_dict(topo)
-    if isinstance(topo.source, CommentedMap):
+    doc = _load(topo.source) if topo.source else None
+    if isinstance(doc, CommentedMap):
         # Merge into the document the model was loaded from: only what changed
         # is rewritten, so comments, flow-style lists and key order elsewhere
         # in the file survive a UI edit.
-        doc = copy.deepcopy(topo.source)
         _merge_map(doc, data, top_level=True)
         data = doc
     buf = io.StringIO()
