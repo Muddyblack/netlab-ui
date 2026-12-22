@@ -108,12 +108,6 @@ def auth_enabled() -> bool:
     return bool(configured_users() or configured_token())
 
 
-def configured_credentials() -> tuple[str, str] | None:
-    """The first configured user (kept for callers that need just one)."""
-    users = configured_users()
-    return next(iter(users.items()), None)
-
-
 def _authenticated_user(header: bytes | None, users: dict[str, str]) -> str | None:
     if not header or header[:6].lower() != b"basic ":
         return None

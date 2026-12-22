@@ -3,8 +3,8 @@
 // for (`?lab=`). Opening another lab, or a file, asks the extension instead.
 import { postToVscode, vscodeParams } from "./vscodeWindow";
 
-export const OPEN_LAB_TAB_MESSAGE = "netlab-ui.openLabTab";
-export const OPEN_FILE_MESSAGE = "netlab-ui.openFile";
+const OPEN_LAB_TAB_MESSAGE = "netlab-ui.openLabTab";
+const OPEN_FILE_MESSAGE = "netlab-ui.openFile";
 
 /** The lab this VS Code tab shows, or null (its start page). Undefined outside VS Code. */
 export function vscodeTabLab(): string | null | undefined {

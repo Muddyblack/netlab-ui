@@ -7,7 +7,7 @@ import { isStringArray, readJson, writeJson } from "../utils/storage";
 export type SessionKind = "shell" | "logs" | "drawio" | "multi" | "agent" | "terminal";
 export type SessionTab = { key: string; kind: SessionKind; node: string; sessionId?: string | null };
 
-export const sessionTabKey = (kind: SessionKind, node: string) => `${kind}:${node}`;
+const sessionTabKey = (kind: SessionKind, node: string) => `${kind}:${node}`;
 
 const RECENT_NODES_KEY = "netlab:shell-recent-nodes";
 const MAX_RECENT_NODES = 12;

@@ -17,7 +17,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import type { HealthStatus } from "../../api/client";
 import type { WorkspaceEntry } from "../../lifecycle/types";
 import type { AppThemeMode } from "../../theme";
-import { NetlabAboutContent } from "../NetlabAboutModal";
+import { NetlabAboutContent } from "../NetlabAbout";
 import { SettingsGeneralTab } from "./SettingsGeneralTab";
 import { SettingsWorkspacesTab } from "./SettingsWorkspacesTab";
 import { SettingsEnvironmentTab } from "./SettingsEnvironmentTab";

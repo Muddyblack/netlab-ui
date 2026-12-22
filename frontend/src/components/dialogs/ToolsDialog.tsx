@@ -15,7 +15,7 @@ import { openToolsDialog, useToolsDialogRequest } from "../../host/toolsDialogSt
 /** A tool's URL as netlab prints it names the lab host as netlab sees it
  * (127.0.0.1 unless you're on SSH). Opened from a browser on another
  * machine, the lab host is the one serving this UI. */
-export function reachableUrl(url: string): string {
+function reachableUrl(url: string): string {
   try {
     const parsed = new URL(url);
     const local = ["127.0.0.1", "localhost", "[::1]"];

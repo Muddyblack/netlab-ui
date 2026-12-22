@@ -35,7 +35,7 @@ export const freehandApi = (clabUi as unknown as { freehand?: FreehandApi }).fre
 
 type CanvasNode = ReturnType<typeof clabUi.useNodes>[number];
 
-export const PEN_WIDTH = 3;
+const PEN_WIDTH = 3;
 const MIN_BOX = 8;
 /** Points closer than this (flow units) to the last kept one add nothing but file size. */
 const MIN_STEP = 1.5;

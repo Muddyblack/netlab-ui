@@ -1,6 +1,6 @@
 import { Box, Button, Chip, Stack, Tooltip, Typography } from "@mui/material";
 
-export const MODULE_SECTIONS = [
+const MODULE_SECTIONS = [
   { label: "Routing", modules: ["bgp", "ospf", "isis", "eigrp", "ripv2", "routing"] },
   { label: "Network services", modules: ["vlan", "vrf", "vxlan", "evpn", "mpls", "sr", "srv6"] },
   { label: "Interfaces", modules: ["bfd", "lag", "stp", "gateway", "dhcp"] }

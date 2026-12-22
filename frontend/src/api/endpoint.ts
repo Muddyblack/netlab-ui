@@ -6,7 +6,7 @@
  * "endpoint picker" if we ever support multiple netlab machines in one UI.
  *
  * Resolution order (first hit wins):
- *   1. runtime override saved in localStorage (set via `setApiBase`)
+ *   1. runtime override in localStorage (`netlab.apiBase`)
  *   2. build-time `VITE_API_BASE`
  *   3. current browser origin. Vite proxies `/api`, `/mcp`, SSE, and WebSocket
  *      traffic to the backend in development; production serves the frontend
@@ -50,28 +50,10 @@ export function getApiWsBase(): string {
   return getApiBase().replace(/^http/, "ws");
 }
 
-/** Override the backend for this browser (future endpoint picker writes here). */
-export function setApiBase(url: string): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, url);
-  } catch {
-    // best-effort; ignore storage failures.
-  }
-}
-
-/** Drop the override and fall back to build-time / default. */
-export function clearApiBase(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // best-effort; ignore storage failures.
-  }
-}
-
 const TOKEN_KEY = "netlab.apiToken";
 
 /** API token for a backend started with NETLAB_UI_TOKEN (see `netlab-ui token`). */
-export function getApiToken(): string | null {
+function getApiToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY);
   } catch {

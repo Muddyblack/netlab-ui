@@ -90,7 +90,7 @@ export function LensWarnings({ warnings, noun, emptyText, onSelectRef }: {
 // The netlab CLI can emit long multi-paragraph stderr (module warnings +
 // a fatal error). Surface one line inline and let the rest stay collapsed
 // so it never dominates a 330px-wide panel.
-export function LensError({ message }: { message: string }) {
+function LensError({ message }: { message: string }) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const lines = message.split("\n").filter(Boolean);

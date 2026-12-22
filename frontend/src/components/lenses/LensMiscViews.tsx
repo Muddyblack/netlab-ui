@@ -5,7 +5,7 @@ import type { NetlabLensesState } from "../../hooks/useNetlabLenses";
 import { DerivationInspector } from "./DerivationInspector";
 import { DiffView } from "../DiffView";
 
-export function shortRef(ref: string): string {
+function shortRef(ref: string): string {
   const [kind, value] = ref.split(":", 2);
   return value ? `${kind} · ${value}` : ref;
 }

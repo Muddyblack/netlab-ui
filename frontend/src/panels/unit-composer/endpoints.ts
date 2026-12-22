@@ -16,7 +16,7 @@ export interface EndpointOption {
 
 /** A unit's connection surface = the nodes it chooses to expose (`ports`), or
  * every own node if it exposes none. */
-export function exposedNodes(unit: UnitInfo | undefined): string[] {
+function exposedNodes(unit: UnitInfo | undefined): string[] {
   if (!unit) return [];
   const ports = (unit.ports || []).filter(Boolean);
   if (ports.length) return ports;
@@ -52,10 +52,4 @@ export function buildEndpointOptions(
     }
   }
   return out;
-}
-
-/** Look up an option by its stored value, for rendering a saved endpoint that
- * may reference a since-removed include. */
-export function optionLabel(options: EndpointOption[], value: string): string {
-  return options.find((o) => o.value === value)?.label ?? value;
 }

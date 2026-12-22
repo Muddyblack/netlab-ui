@@ -1035,11 +1035,6 @@ async def set_interface_state(
     )
 
 
-async def docker_interfaces(container_name: str) -> list[dict[str, Any]]:
-    """Backward-compatible wrapper for callers that explicitly require Docker."""
-    return await container_interfaces(container_name, "docker")
-
-
 # Lifecycle actions that operate on a topology file in its own directory.
 # Single source of truth for argv — shared by the buffered wrappers below and
 # the SSE streaming endpoint (`POST /api/lab/lifecycle/stream`).

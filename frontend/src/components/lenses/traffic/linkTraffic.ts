@@ -5,7 +5,7 @@ import type { RuntimeContainer } from "../../../host/runtimeStore";
 type RuntimeInterface = NonNullable<RuntimeContainer["interfaces"]>[number];
 type Stats = NonNullable<RuntimeInterface["stats"]>;
 
-export interface LinkEnd {
+interface LinkEnd {
   node: string;
   iface: string;
   state?: string;

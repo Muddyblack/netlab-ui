@@ -11,7 +11,7 @@ export type DemoLabRecord = {
 export type DemoLabFile = LabFileEntry;
 
 const DEMO_LABS_KEY = "netlab:demo-labs";
-export const DEFAULT_DEMO_LAB: DemoLabRecord = {
+const DEFAULT_DEMO_LAB: DemoLabRecord = {
   labName: "Demo Lab",
   yamlPath: "/labs/demo-lab.yml"
 };

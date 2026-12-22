@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Below MUI's `sm` breakpoint (600px): a phone, or a very narrow window. */
-export const PHONE_QUERY = "(max-width: 599.95px)";
+const PHONE_QUERY = "(max-width: 599.95px)";
 
 export function useIsPhone(): boolean {
   const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches);

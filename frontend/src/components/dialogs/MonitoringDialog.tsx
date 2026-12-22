@@ -51,7 +51,6 @@ import {
 import {
   type FaultTestPrefill,
   type MonitoringDialogRequest,
-  notifyMonitoringChanged,
   openMonitoringDialog,
   useMonitoringDialogRequest
 } from "../../host/monitoringDialogStore";
@@ -1012,7 +1011,6 @@ function useMonitoringController(sessionId: string | null, request: MonitoringDi
   const toggle = (on: boolean) =>
     run(async () => {
       setState(await api.setMonitoring(sessionId!, on, state?.placement));
-      notifyMonitoringChanged();
     });
   const place = (placement: "tool" | "node") =>
     run(async () => setState(await api.setMonitoring(sessionId!, true, placement)));

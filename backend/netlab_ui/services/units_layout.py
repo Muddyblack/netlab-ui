@@ -14,19 +14,6 @@ from typing import Any
 _SPACING = 140.0
 
 
-def instance_layout(
-    units: dict[str, dict[str, Any]],
-    template_name: str,
-    count: int,
-    prefix: str,
-    origin: dict[str, Any],
-) -> dict[str, tuple[float, float]]:
-    """Positions for the nodes an instantiate call will create (see
-    :func:`instance_annotations` for the full view-state)."""
-    out = instance_annotations(units, template_name, count, prefix, origin)
-    return {n["id"]: (n["position"]["x"], n["position"]["y"]) for n in out["nodeAnnotations"] if n.get("position")}
-
-
 def instance_annotations(
     units: dict[str, dict[str, Any]],
     template_name: str,
