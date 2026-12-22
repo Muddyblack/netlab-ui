@@ -194,7 +194,7 @@ grep -r "YourConcept" frontend/node_modules/@containerlab/clab-ui --include="*.d
 ## App.tsx anatomy
 
 `App.tsx` is a thin root (~200 lines); wiring lives in `app/useAppController.ts`
-(already ~1,200 lines — extract into `hooks/` rather than growing it) and the hooks
+(~900 lines — extract into `hooks/` rather than growing it) and the hooks
 and panels. Where things live now:
 
 - **`App.tsx`** / **`app/useAppController.ts`** — compose the hooks below, renders clab-ui's `<App>` with all
@@ -208,6 +208,10 @@ and panels. Where things live now:
 - **`hooks/useLabLifecycle.ts`** — deploy/destroy/validate handlers.
 - **`hooks/useExplorerController.ts`** — `createExplorerController` wiring:
   `buildProviders` / `executeAction` / snapshot options.
+- **`hooks/useRuntimePolling.ts`** (live state and traffic), **`useTransformTracking.ts`**
+  (a `netlab create` in the background), **`useTabRestore.ts`** (tabs at startup),
+  **`useAssistantService.ts`** (AI agent service), **`app/useQuickActions.ts`** (palette
+  commands), **`app/labActions.ts`** (graph, fcli, exports and other one-off actions).
 - **`lifecycle/`** — shared types (`StartupState`, `WorkspaceEntry`) and
   persistence helpers.
 - **Dialogs** — `components/dialogs/` (`NewLabDialog`,
