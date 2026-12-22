@@ -6,12 +6,12 @@ export interface UnitNode {
   [key: string]: unknown;
 }
 
-export interface UnitLink {
+interface UnitLink {
   endpoints?: string[];
   attrs?: Record<string, unknown>;
 }
 
-export interface UnitInclude {
+interface UnitInclude {
   template: string;
   count?: number;
 }

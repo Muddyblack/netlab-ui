@@ -12,7 +12,7 @@ import { isFromVscode, postToVscode, vscodeParams } from "./host/vscodeWindow";
 
 export type AppThemeMode = "light" | "dark";
 
-export function parseThemeMode(value: unknown): AppThemeMode | undefined {
+function parseThemeMode(value: unknown): AppThemeMode | undefined {
   return value === "light" || value === "dark" ? value : undefined;
 }
 
@@ -32,10 +32,6 @@ export function resolveThemeMode(): AppThemeMode {
 export function readPersistedThemeMode(): AppThemeMode | undefined {
   const mode = readStandaloneAppearance().mode;
   return mode === "system" ? undefined : mode;
-}
-
-export function persistThemeMode(mode: AppThemeMode): void {
-  persistStandaloneAppearance({ ...readStandaloneAppearance(), mode });
 }
 
 /** Saves the appearance (mode, per-mode theme ids, custom themes), repaints and notifies subscribers. */

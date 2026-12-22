@@ -1,7 +1,6 @@
-// netlab-ui's About dialog content, rendered via clab-ui's `renderAboutModal`
-// extension prop (replacing the built-in Containerlab/TopoViewer dialog).
+// The About and version information shown in Settings.
 import React from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Card, Chip, Divider, Link, Stack, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Card, Chip, Divider, Stack, Typography } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -9,16 +8,9 @@ import { alpha } from "@mui/material/styles";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import type { HealthStatus } from "../api/client";
-import { AboutModal, AuthorCard, RepoCard } from "./AboutModal";
+import { AuthorCard, RepoCard } from "./AboutCards";
 
 const TEXT_SECONDARY = "text.secondary";
-
-type RuntimeHealth = HealthStatus & {
-    appVersion?: string | null;
-    libvirt?: boolean | null;
-    containerlabVersion?: string | null;
-    libvirtVersion?: string | null;
-};
 
 type NetlabComponent = NonNullable<HealthStatus["netlabComponents"]>[number];
 
@@ -210,96 +202,6 @@ export function RuntimeInfo({ health }: { health: HealthStatus | null }) {
     );
 }
 
-export const NetlabAboutModal: React.FC<{ isOpen: boolean; onClose: () => void; health: HealthStatus | null }> = ({
-    isOpen,
-    onClose,
-    health
-}) => (
-    <AboutModal
-        isOpen={isOpen}
-        onClose={onClose}
-        title="netlab-ui"
-        badgeText="NL"
-        badgeIcon={`${import.meta.env.BASE_URL}favicon.svg`}
-        description={
-            <>
-                Visual authoring and lifecycle management for{" "}
-                <Link href="https://netlab.tools/" target="_blank" rel="noopener noreferrer">
-                    netlab
-                </Link>{" "}
-                virtual network labs.
-            </>
-        }
-        runtimeInfo={<RuntimeInfo health={health as RuntimeHealth | null} />}
-        links={[
-            {
-                name: "Netlab Docs",
-                description: "Official netlab documentation",
-                url: "https://netlab.tools/",
-                icon: <MenuBookIcon fontSize="small" />
-            },
-            {
-                name: "Containerlab Docs",
-                description: "Default container provider",
-                url: "https://containerlab.dev/",
-                icon: <MenuBookIcon fontSize="small" />
-            }
-        ]}
-        team={[
-            {
-                avatarUrl: "https://github.com/ipspace.png",
-                name: "ipSpace / Ivan Pepelnjak",
-                title: "netlab maintainers",
-                profileUrl: "https://github.com/ipspace/netlab",
-                iconText: "IP",
-                iconColor: "#E65100"
-            },
-            {
-                avatarUrl: "https://github.com/Muddyblack.png",
-                name: "Muddyblack",
-                title: "netlab-ui maintainer",
-                profileUrl: "https://github.com/Muddyblack",
-                iconText: "MB",
-                iconColor: "#2E7D32"
-            }
-        ]}
-        acknowledgements={
-            <>
-                <RepoCard
-                    name="SRL Labs / Nokia"
-                    description="Open-source TopoViewer and clab-ui foundation"
-                    url="https://github.com/srl-labs/containerlab-app"
-                    icon={<Avatar src="https://github.com/srl-labs.png" sx={{ width: 20, height: 20 }} />}
-                />
-                <Box sx={{ px: 0.5, pt: 0.5 }}>
-                    <Typography variant="caption" color={TEXT_SECONDARY}>
-                        This netlab UI builds on the open-source TopoViewer and clab-ui work published by SRL Labs.
-                    </Typography>
-                </Box>
-            </>
-        }
-        sourceCodeLinks={[
-            {
-                name: "netlab",
-                description: "Source code",
-                url: "https://github.com/ipspace/netlab",
-                icon: <GitHubIcon fontSize="small" />
-            },
-            {
-                name: "netlab-ui",
-                description: "Frontend integration",
-                url: "https://github.com/Muddyblack/netlab-ui",
-                icon: <GitHubIcon fontSize="small" />
-            },
-            {
-                name: "clab-ui",
-                description: "Shared topology UI runtime",
-                url: "https://github.com/srl-labs/containerlab-app",
-                icon: <GitHubIcon fontSize="small" />
-            }
-        ]}
-    />
-);
 export const NetlabAboutContent: React.FC = () => (
     <Stack spacing={2.5}>
         <Box>

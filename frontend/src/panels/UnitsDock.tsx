@@ -13,7 +13,7 @@ import { DockHeader } from "./units-dock/DockHeader";
 import { DeleteUnitDialog } from "./units-dock/DeleteUnitDialog";
 import type { UnitInfo, UnitInstance } from "./units-dock/types";
 
-export type { UnitInfo, UnitNode, UnitLink, UnitInclude } from "./units-dock/types";
+export type { UnitInfo, UnitNode } from "./units-dock/types";
 
 const DOCK_OPEN_KEY = "netlab.unitsDock.open";
 const PINNED_UNITS_KEY = "netlab.unitsDock.pinned";

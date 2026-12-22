@@ -33,7 +33,7 @@ function parseNumberOrText(value: string): string | number | undefined {
   return /^-?\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value.trim();
 }
 
-export function updateModuleField(
+function updateModuleField(
   attrs: Record<string, unknown>,
   module: string,
   field: string,

@@ -79,11 +79,3 @@ export function readNumber(key: string, fallback: number): number {
   const value = Number(raw);
   return Number.isFinite(value) ? value : fallback;
 }
-
-export function readFlag(key: string, fallback: boolean, which: Area = "local"): boolean {
-  const raw = readStored(key, which);
-  if (raw === null) return fallback;
-  if (raw === "true" || raw === "1") return true;
-  if (raw === "false" || raw === "0") return false;
-  return fallback;
-}

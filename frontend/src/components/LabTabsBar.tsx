@@ -3,7 +3,7 @@ import { Box, IconButton, Tooltip } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
-export interface LabTabsBarTab {
+interface LabTabsBarTab {
   id: string;
   title: string;
   subtitle?: string;

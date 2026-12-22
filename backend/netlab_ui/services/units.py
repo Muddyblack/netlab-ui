@@ -33,7 +33,7 @@ from netlab_ui.services import annotations as ann_store
 from netlab_ui.services import workspaces as ws_store
 from netlab_ui.services.model import serialize
 from netlab_ui.services.model.topology import IncludeRef, Link, Node, Template, Topology
-from netlab_ui.services.units_layout import instance_annotations, instance_layout  # noqa: F401
+from netlab_ui.services.units_layout import instance_annotations  # noqa: F401
 
 _UNITS_DIR_NAME = "units"
 _UNIT_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")

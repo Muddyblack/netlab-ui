@@ -45,7 +45,7 @@ function drawNote(ctx: CanvasRenderingContext2D, note: SketchNote): void {
 }
 
 /** The sketch as the agent should see it: white page, existing nodes as labelled grey boxes, annotations and the pen on top. */
-export async function renderSketch(strokes: Stroke[], nodes: SketchNode[], notes: SketchNote[] = []): Promise<{ png: Blob; width: number; height: number }> {
+async function renderSketch(strokes: Stroke[], nodes: SketchNode[], notes: SketchNote[] = []): Promise<{ png: Blob; width: number; height: number }> {
   const noteCorners = notes.flatMap(noteBounds);
   const xs = [...strokes.flatMap((s) => s.points.map((p) => p[0])), ...nodes.flatMap((n) => [n.x, n.x + n.width]), ...noteCorners.map((c) => c[0])];
   const ys = [...strokes.flatMap((s) => s.points.map((p) => p[1])), ...nodes.flatMap((n) => [n.y, n.y + n.height]), ...noteCorners.map((c) => c[1])];

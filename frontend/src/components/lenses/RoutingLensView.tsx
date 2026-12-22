@@ -4,7 +4,7 @@ import type { NetlabLensesState } from "../../hooks/useNetlabLenses";
 import type { RoutingLayer } from "./LensCanvasOverlay";
 import { LensWarnings } from "./LensBanners";
 
-export const ROUTING_LAYERS: RoutingLayer[] = ["bgp", "ospf", "isis", "bfd", "evpn"];
+const ROUTING_LAYERS: RoutingLayer[] = ["bgp", "ospf", "isis", "bfd", "evpn"];
 
 type ControlPlane = NonNullable<NetlabLensesState["bundle"]>["controlPlane"];
 type Adjacency = ControlPlane["adjacencies"][number];

@@ -1,7 +1,7 @@
 import * as monaco from "monaco-editor";
 import React, { useCallback, useEffect, useRef } from "react";
 
-export interface FileEditorTabData {
+interface FileEditorTabData {
   id: string;
   title: string;
   path: string;

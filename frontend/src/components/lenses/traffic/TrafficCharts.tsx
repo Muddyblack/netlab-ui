@@ -9,7 +9,7 @@ import { interfaceKey, type RateSample } from "../../../host/runtimeStore";
 import { TRAFFIC_COLORS, formatBps, type LinkTraffic } from "./linkTraffic";
 
 /** The measured end's samples, turned into source→target / target→source. */
-export function linkSeries(link: LinkTraffic, history: Map<string, RateSample[]>) {
+function linkSeries(link: LinkTraffic, history: Map<string, RateSample[]>) {
   if (!link.measured) return [];
   const end = link.measured === "source" ? link.source : link.target;
   const samples = history.get(interfaceKey(end.node, end.iface)) ?? [];

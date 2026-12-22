@@ -17,7 +17,7 @@ from netlab_ui.app.lab import pcap
 from netlab_ui.app.main import app
 from netlab_ui.app.sessions.store import store
 from netlab_ui.services.model.topology import Topology
-from netlab_ui.services.netlab import libvirt, runner, runtime
+from netlab_ui.services.netlab import containers, libvirt, runner, runtime
 
 DOMIFLIST = """\
  Interface   Type      Source       Model    MAC
@@ -234,6 +234,6 @@ def test_netem_set_ignores_containerlab_readback_error(monkeypatch):
         return [], "qdisc netem 1: root refcnt 13 dev eth2 limit 10000 delay 100ms", ""
 
     monkeypatch.setattr(runner, "_run_external", run_external)
-    monkeypatch.setattr(runner, "container_link_snapshot", snapshot)
-    assert asyncio.run(runner.netem_set("c", "eth2", delay="100")).code == 0
-    assert asyncio.run(runner.netem_set("c", "eth2")).code == 1  # clearing, but the qdisc is still there
+    monkeypatch.setattr(containers, "container_link_snapshot", snapshot)
+    assert asyncio.run(containers.netem_set("c", "eth2", delay="100")).code == 0
+    assert asyncio.run(containers.netem_set("c", "eth2")).code == 1  # clearing, but the qdisc is still there

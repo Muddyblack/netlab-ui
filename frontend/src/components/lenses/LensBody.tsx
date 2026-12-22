@@ -138,7 +138,7 @@ interface LensBodyProps {
   state: NetlabLensesState;
 }
 
-export function LensBody({ lens, bundle, error, loading, validationIssues, labRunning, onToast, onRerunDeployment, onRunValidation, state }: LensBodyProps) {
+function LensBody({ lens, bundle, error, loading, validationIssues, labRunning, onToast, onRerunDeployment, onRunValidation, state }: LensBodyProps) {
   const { deployment, deploymentNode, deploymentLoading, fetchDeployment, selectRef, readinessResult, readinessLoading, fetchReadiness, selectedNode, sessionId } = state;
 
   if (lens === "readiness") {

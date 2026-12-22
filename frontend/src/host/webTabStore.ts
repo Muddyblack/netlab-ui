@@ -27,7 +27,7 @@ function read(): WebPageTarget {
 let target = read();
 const listeners = new Set<() => void>();
 
-export const getWebPageTarget = (): WebPageTarget => target;
+const getWebPageTarget = (): WebPageTarget => target;
 export const useWebPageTarget = (): WebPageTarget => useSyncExternalStore((listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);

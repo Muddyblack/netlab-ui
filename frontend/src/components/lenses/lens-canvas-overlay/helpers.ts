@@ -11,7 +11,7 @@ export interface Point {
 // colours, whose arbitrary clashing hues were the main reason the overlay read
 // as unpolished. Keys map to a stable slot and the hues stay legible on both
 // the light and dark canvas.
-export const CATEGORY_PALETTE = [
+const CATEGORY_PALETTE = [
   "#3b82f6", // blue
   "#8b5cf6", // violet
   "#10b981", // emerald

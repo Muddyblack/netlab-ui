@@ -209,12 +209,3 @@ class NetlabTopologyHost:
         self._merge_until = None
         self._future.clear()
         self.revision += 1
-
-    # -------------------------------------------------------- external change
-    def on_external_change(self) -> None:
-        """The file changed underneath us (e.g. a CLI run rewrote it); history is
-        no longer trustworthy, so drop it and bump the revision."""
-        self._past.clear()
-        self._future.clear()
-        self._merge_until = None
-        self.revision += 1

@@ -70,7 +70,3 @@ export function collapseNodeSet(input: string[]): NodeSetGroup[] {
   }
   return groups;
 }
-
-export function formatNodeSet(names: string[]): string {
-  return collapseNodeSet(names).map((group) => group.label).join(", ");
-}

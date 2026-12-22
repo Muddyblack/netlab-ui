@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from netlab_ui.services import fault_tests, monitoring
-from netlab_ui.services.netlab import libvirt, runner
+from netlab_ui.services.netlab import containers, libvirt
 
 SAMPLE_INTERVAL = 0.5
 _LINE = re.compile(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{(.*)\})?\s+(\S+)$")
@@ -210,7 +210,7 @@ async def _set_link(plan: dict[str, Any], end: LinkEnd, up: bool) -> None:
     if intf is None:
         raise RuntimeError(f"{end.node} has no interface {end.ifname}")
     if node.get("provider") == "clab" and node.get("container"):
-        result = await runner.set_interface_state(str(node["container"]), str(intf.get("dev") or end.ifname), up)
+        result = await containers.set_interface_state(str(node["container"]), str(intf.get("dev") or end.ifname), up)
     elif node.get("provider") == "libvirt" and node.get("domain"):
         result = await libvirt.set_link(str(node["domain"]), {"interfaces": interfaces}, end.ifname, up)
     else:

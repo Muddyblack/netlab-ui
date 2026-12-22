@@ -43,6 +43,7 @@ def test_the_terminal_is_the_users_shell_in_the_lab_folder(lab, spawned, monkeyp
     monkeypatch.setattr(auth, "local_process_allowed", lambda _host: True)
     monkeypatch.delenv("NETLAB_UI_IN_CONTAINER", raising=False)
     monkeypatch.setenv("SHELL", "/bin/zsh")
+    monkeypatch.delenv("IN_NIX_SHELL", raising=False)  # tests may run in a Nix dev shell
     assert open_terminal(lab) == "hello"
     assert spawned["argv"] == ["/bin/zsh", "-i"] and spawned["cwd"] == Path(tmp_path)
 

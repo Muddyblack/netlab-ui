@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from netlab_ui.app.main import app
 from netlab_ui.app.sessions.store import store
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 
 def _session(tmp_path, monkeypatch):
@@ -24,7 +24,7 @@ def test_link_state_runs_ip_link_in_the_nodes_container(tmp_path, monkeypatch):
         calls.append((container, interface, up))
         return runner.CommandResult(code=0, stdout="", stderr="")
 
-    monkeypatch.setattr(runner, "set_interface_state", set_state)
+    monkeypatch.setattr(containers, "set_interface_state", set_state)
     res = TestClient(app).post(
         "/api/lab/link-state", json={"sessionId": sid, "node": "r1", "interface": "eth1", "up": False}
     )

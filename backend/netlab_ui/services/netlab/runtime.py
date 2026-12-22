@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from netlab_ui.services.model.topology import Topology
-from netlab_ui.services.netlab import libvirt, runner
+from netlab_ui.services.netlab import containers, libvirt, runner
 
 _counter_cache: dict[tuple[str, str], tuple[float, int, int, int, int, int]] = {}
 
@@ -123,7 +123,7 @@ async def _transformed_vm_nodes(topology_path: str | Path, nodes_status: dict[st
         for name, info in nodes_status.items()
         if isinstance(info, dict)
         and info.get("provider") == "libvirt"
-        and runner.normalize_node_state(info.get("status")) == "running"
+        and containers.normalize_node_state(info.get("status")) == "running"
     ]
     if not running_vms:
         return {}
@@ -179,12 +179,12 @@ async def collect(topology_path: str | Path, topo: Topology) -> list[dict[str, A
         provider_name = str(info.get("provider_name") or node_name)
         # Canonical state, not docker's verbatim "Up 2 minutes" — clab-ui and
         # the interface probe below both compare against "running".
-        state = runner.normalize_node_state(info.get("status"))
+        state = containers.normalize_node_state(info.get("status"))
         raw_interfaces: list[dict[str, Any]] = []
         netem: dict[str, dict[str, str]] = {}
         usage = None
         if info.get("provider") == "clab" and state == "running":
-            raw_interfaces, qdisc_text, usage_text = await runner.container_link_snapshot(
+            raw_interfaces, qdisc_text, usage_text = await containers.container_link_snapshot(
                 provider_name, preferred_runtime
             )
             usage = parse_usage(provider_name, usage_text, time.monotonic())

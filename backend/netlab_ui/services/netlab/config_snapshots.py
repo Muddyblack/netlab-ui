@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 KEEP = 20
 MAX_PARALLEL = 8
@@ -72,7 +72,7 @@ async def running_nodes(topology_path: str | Path) -> list[str]:
     return [
         str(name)
         for name, info in (nodes or {}).items()
-        if isinstance(info, dict) and runner.normalize_node_state(info.get("status")) == "running"
+        if isinstance(info, dict) and containers.normalize_node_state(info.get("status")) == "running"
     ]
 
 

@@ -1,7 +1,7 @@
 // Barrel for LensesPanel's sub-views. Keeping this as a single import site
 // in LensesPanel.tsx is what keeps that file under the import(max-dependencies)
 // budget — each view still lives in its own file, this just re-exports them.
-export { LensError, LensErrorBanner } from "./LensBanners";
+export { LensErrorBanner } from "./LensBanners";
 export { LensesPanelHeader } from "./LensesPanelHeader";
 export { AddressingLensView } from "./AddressingLensView";
 export { RoutingLensView } from "./RoutingLensView";

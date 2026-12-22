@@ -138,6 +138,7 @@ The netlab YAML stays coordinate-free. Positions live in `<topology>.netlab-ui.j
 - **`?vscode` in the address does not prove the page is in VS Code**: any website can frame the app with it. Messages to and from the extension go through `postToVscode` / `isFromVscode` (`host/vscodeWindow.ts`), which check the framing page's origin. Never `postMessage(…, "*")`.
 - **The lab list must not parse topologies.** `commands.lab_name` reads the `name:` line only: parsing every file took ~10 s for 160 labs, on every file change. `common.topology_candidates` decides what is a lab by its keys, because a VS Code workspace is any project folder full of other YAML.
 - **Never `copy.deepcopy` a ruamel document.** Its list copy copies the list's comments once per item: 5 s for a 500-node lab. `Topology.source` is the YAML text, parsed again only by `to_yaml`.
+- **A poll reads the topology with `commands.read_topology`** (cached until the file changes, parsed off the event loop), never `load_topology`: that takes about a second for 500 nodes. Its result is shared, so anything that edits the topology must use `load_topology`.
 - **The snapshot poll while `netlab create` runs is only a safety net** for a lost `transform` event, so it is slow: each poll loads and redraws the whole lab.
 - **Hidden pages do not poll the runtime** (`host/pageVisible.ts`): each sample execs into every container of the lab. The same exec reads the container's CPU and memory from its cgroup; don't add a `docker stats` loop.
 - **Explorer action ids choose their clab-ui menu group by substring** (`ACTION_GROUP_RULES`: `.graph.`, `copy`, `inspect`, `shell`, `addtoworkspace`, …). An id matching nothing lands in "Other".
@@ -193,7 +194,7 @@ grep -r "YourConcept" frontend/node_modules/@containerlab/clab-ui --include="*.d
 ## App.tsx anatomy
 
 `App.tsx` is a thin root (~200 lines); wiring lives in `app/useAppController.ts`
-(already ~1,200 lines — extract into `hooks/` rather than growing it) and the hooks
+(~900 lines — extract into `hooks/` rather than growing it) and the hooks
 and panels. Where things live now:
 
 - **`App.tsx`** / **`app/useAppController.ts`** — compose the hooks below, renders clab-ui's `<App>` with all
@@ -207,6 +208,10 @@ and panels. Where things live now:
 - **`hooks/useLabLifecycle.ts`** — deploy/destroy/validate handlers.
 - **`hooks/useExplorerController.ts`** — `createExplorerController` wiring:
   `buildProviders` / `executeAction` / snapshot options.
+- **`hooks/useRuntimePolling.ts`** (live state and traffic), **`useTransformTracking.ts`**
+  (a `netlab create` in the background), **`useTabRestore.ts`** (tabs at startup),
+  **`useAssistantService.ts`** (AI agent service), **`app/useQuickActions.ts`** (palette
+  commands), **`app/labActions.ts`** (graph, fcli, exports and other one-off actions).
 - **`lifecycle/`** — shared types (`StartupState`, `WorkspaceEntry`) and
   persistence helpers.
 - **Dialogs** — `components/dialogs/` (`NewLabDialog`,

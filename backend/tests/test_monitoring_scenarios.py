@@ -7,7 +7,7 @@ import pytest
 
 from netlab_ui.services import monitoring
 from netlab_ui.services import monitoring_scenarios as sc
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 EXPECTED = """\
 # TYPE netlab_expected_bgp_session gauge
@@ -84,7 +84,7 @@ def test_a_flap_run_measures_reaction_impact_and_recovery(tmp_path, monkeypatch)
 
     monkeypatch.setattr(sc, "SAMPLE_INTERVAL", 0.01)
     monkeypatch.setattr(sc, "_sample", fake_sample)
-    monkeypatch.setattr(runner, "set_interface_state", fake_set)
+    monkeypatch.setattr(containers, "set_interface_state", fake_set)
     monkeypatch.setattr(monitoring, "annotate", fake_annotate)
     monkeypatch.setattr(monitoring, "annotate_end", fake_end)
 
@@ -128,7 +128,7 @@ def test_a_failed_link_change_restores_links_and_reports(tmp_path, monkeypatch):
         return None
 
     monkeypatch.setattr(sc, "_sample", fake_sample)
-    monkeypatch.setattr(runner, "set_interface_state", fake_set)
+    monkeypatch.setattr(containers, "set_interface_state", fake_set)
     monkeypatch.setattr(monitoring, "annotate", quiet)
     job = sc.Scenario(
         id="t2", lab="l", links=[sc.LinkEnd("r1", "eth1")], cycles=1, downSeconds=1, upSeconds=1, settleSeconds=5

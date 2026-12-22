@@ -4,7 +4,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 
 /** Same height as clab-ui's own header bars (its `headerBarHeight`), so the row lines up with the explorer's. */
-export const APP_HEADER_HEIGHT = 36;
+const APP_HEADER_HEIGHT = 36;
 
 interface AppHeaderProps {
   explorerOpen: boolean;

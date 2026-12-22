@@ -1,7 +1,7 @@
 // Stable, colorblind-friendly palette. Workers are colored by index so the same
 // worker keeps its color across renders — this is the palette the canvas node
 // tint will reuse once clab-ui exposes a node-decoration hook.
-export const WORKER_COLORS = [
+const WORKER_COLORS = [
   "#4C78A8",
   "#F58518",
   "#54A24B",

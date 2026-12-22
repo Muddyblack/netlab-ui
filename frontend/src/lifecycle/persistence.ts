@@ -8,7 +8,7 @@ const LAST_OPEN_LAB_KEY = "netlab:last-open-lab";
 const EXPLORER_UI_STATE_KEY = "netlab:explorer-ui-state";
 const OPEN_TABS_KEY = "netlab:open-tabs-v1";
 
-export type PersistedTab =
+type PersistedTab =
   | {
       kind: "topology";
       id: string;
@@ -71,11 +71,11 @@ export function persistLastOpenLabPath(yamlPath: string | null) {
   writeUserState("recentLabs", [yamlPath, ...recent].slice(0, 12));
 }
 
-export function readRecentLabPaths(): string[] {
+function readRecentLabPaths(): string[] {
   return readUserState("recentLabs");
 }
 
-export function readPinnedLabPaths(): string[] {
+function readPinnedLabPaths(): string[] {
   return readUserState("pinnedLabs");
 }
 

@@ -36,7 +36,7 @@ from netlab_ui.app.contract.responses import (
 )
 from netlab_ui.app.lab.common import SSE_HEADERS
 from netlab_ui.services import container_env, host, host_env
-from netlab_ui.services.netlab import location, managed, runner, setup
+from netlab_ui.services.netlab import location, managed, runner, setup, versions
 from netlab_ui.services.netlab.logfmt import LineFilter
 
 router = APIRouter(prefix="/api/environment", tags=["environment"])
@@ -46,7 +46,7 @@ def _warnings(info: dict, version: str | None, netsim: dict | None, tool_env: di
     """Plain-language explanations of the mismatches that make netlab misbehave."""
     result = []
     netsim_version = (netsim or {}).get("version")
-    cli, package = runner._parse_version(version or ""), runner._parse_version(netsim_version or "")
+    cli, package = versions.parse_version(version or ""), versions.parse_version(netsim_version or "")
     if cli and package and cli[:2] != package[:2]:
         result.append(
             f"The netlab command reports {version.strip()} but the netsim package it imports is {netsim_version} "
@@ -54,12 +54,12 @@ def _warnings(info: dict, version: str | None, netsim: dict | None, tool_env: di
             "netlab runs with (config file [tools.env], or Settings below)."
         )
     elif info["found"] and info["source"] != "config" and info.get("binPath") and version:
-        supported = runner.version_at_least(version)
+        supported = versions.version_at_least(version)
         if supported is False and location.on_host() and not tool_env:
             result.append(
-                f"netlab {version.strip()} is older than the {runner.MIN_NETLAB_VERSION} this UI wants. The container "
-                "runs the netlab on your host's login PATH, not the PATH and PYTHONPATH of your terminal. To use "
-                "another install, pick its netlab executable below, or set NETLAB_UI_TOOL_ENV "
+                f"netlab {version.strip()} is older than the {versions.MIN_NETLAB_VERSION} this UI wants. The "
+                "container runs the netlab on your host's login PATH, not the PATH and PYTHONPATH of your terminal. "
+                "To use another install, pick its netlab executable below, or set NETLAB_UI_TOOL_ENV "
                 '(for example {"PYTHONPATH": "/path/to/netlab"}).'
             )
     if not info["found"]:
@@ -73,7 +73,7 @@ def _warnings(info: dict, version: str | None, netsim: dict | None, tool_env: di
 
 def _environment() -> dict:
     info = location.environment_info()
-    version = runner.cached_version() if info["found"] else None
+    version = versions.cached_version() if info["found"] else None
     netsim = location.probe_netsim() if info["found"] else None
     tool_env = config.tool_env()
     info.update(
@@ -83,8 +83,8 @@ def _environment() -> dict:
             "toolEnv": tool_env,
             "warnings": _warnings(info, version, netsim, tool_env),
             "netlabVersion": version,
-            "netlabVersionSupported": runner.version_at_least(version) if version else None,
-            "minNetlabVersion": runner.MIN_NETLAB_VERSION,
+            "netlabVersionSupported": versions.version_at_least(version) if version else None,
+            "minNetlabVersion": versions.MIN_NETLAB_VERSION,
             "containerlab": runner.is_containerlab_installed(),
             "libvirt": runner.is_libvirt_installed(),
         }
@@ -180,7 +180,7 @@ async def set_netlab_path(body: SetNetlabPathRequest) -> dict:
     location.set_configured_bin(resolved if path is not None else None)
     # The install may have changed — drop the process-lifetime version cache so
     # the response (and later health polls) reflect the newly configured netlab.
-    runner.reset_version_cache()
+    versions.reset_version_cache()
     return _environment()
 
 

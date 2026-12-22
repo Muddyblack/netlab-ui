@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 FAKE_NETLAB = """#!/bin/sh
 echo "unbuffered=$PYTHONUNBUFFERED"
@@ -343,8 +343,8 @@ def _node_action_env(monkeypatch, tmp_path, *, native: bool):
         return runner.CommandResult(0, "", "")
 
     monkeypatch.setattr(runner, "_run_external", fake_external)
-    monkeypatch.setattr(runner, "_clab_node_lifecycle_supported", None)
-    monkeypatch.setattr(runner, "_clab_apply_supported", None)
+    monkeypatch.setattr(containers, "_clab_node_lifecycle_supported", None)
+    monkeypatch.setattr(containers, "_clab_apply_supported", None)
     monkeypatch.setattr(runner, "container_runtime_binary", lambda _preferred="": "docker")
     return calls
 
@@ -353,7 +353,7 @@ def _node_action_env(monkeypatch, tmp_path, *, native: bool):
 def test_node_action_uses_containerlab_node_lifecycle(monkeypatch, tmp_path, action):
     """containerlab 0.77+: start/stop/restart park and restore the node's links."""
     calls = _node_action_env(monkeypatch, tmp_path, native=True)
-    result = asyncio.run(runner.container_action("clab-lab-r1", action, "docker", tmp_path, node_name="r1"))
+    result = asyncio.run(containers.container_action("clab-lab-r1", action, "docker", tmp_path, node_name="r1"))
     assert result.code == 0
     clab_yml = str(tmp_path / "clab.yml")
     assert calls[-1] == ("containerlab", [action, "-t", clab_yml, "--node", "r1", "--runtime", "docker"])
@@ -362,9 +362,9 @@ def test_node_action_uses_containerlab_node_lifecycle(monkeypatch, tmp_path, act
 
 def test_node_action_pause_and_old_containerlab_use_the_runtime(monkeypatch, tmp_path):
     calls = _node_action_env(monkeypatch, tmp_path, native=True)
-    asyncio.run(runner.container_action("clab-lab-r1", "pause", "docker", tmp_path, node_name="r1"))
+    asyncio.run(containers.container_action("clab-lab-r1", "pause", "docker", tmp_path, node_name="r1"))
     assert calls[-1] == ("docker", ["pause", "clab-lab-r1"])
 
     calls = _node_action_env(monkeypatch, tmp_path, native=False)
-    asyncio.run(runner.container_action("clab-lab-r1", "stop", "docker", tmp_path, node_name="r1"))
+    asyncio.run(containers.container_action("clab-lab-r1", "stop", "docker", tmp_path, node_name="r1"))
     assert calls[-1] == ("docker", ["stop", "clab-lab-r1"])

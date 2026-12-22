@@ -9,7 +9,7 @@ export interface CanvasNodeGeometry {
   centerY: number;
 }
 
-export interface CanvasPoint {
+interface CanvasPoint {
   x: number;
   y: number;
 }

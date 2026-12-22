@@ -151,10 +151,10 @@ def test_sibling_links_between_included_instances():
     assert all(e in names for link in topo.links for e in link.endpoints)
 
 
-def test_instance_layout_names_match_expansion():
-    """services.units.instance_layout must mirror expansion naming exactly —
+def test_instance_annotations_names_match_expansion():
+    """services.units.instance_annotations must mirror expansion naming exactly —
     every node instantiate creates gets a position, none invented."""
-    from netlab_ui.services.units import instance_layout
+    from netlab_ui.services.units import instance_annotations
 
     units = {
         "ws": {
@@ -191,8 +191,8 @@ def test_instance_layout_names_match_expansion():
     topo = Topology(name="lab", templates=[to_template(u) for u in units.values()])
     instantiate(topo, "building", 2, prefix="hq")
 
-    layout = instance_layout(units, "building", 2, "hq", {"x": 0, "y": 0})
-    assert set(layout) == {n.name for n in topo.nodes}
+    placed = instance_annotations(units, "building", 2, "hq", {"x": 0, "y": 0})["nodeAnnotations"]
+    assert {n["id"] for n in placed if n.get("position")} == {n.name for n in topo.nodes}
 
 
 def test_instantiate_applies_device_and_image_overrides():

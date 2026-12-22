@@ -8,7 +8,7 @@ export function normalizePath(filePath: string): string {
   return withLeadingSlash.replace(/\/$/, "") || "/";
 }
 
-export function dirname(filePath: string): string {
+function dirname(filePath: string): string {
   const normalized = normalizePath(filePath);
   const idx = normalized.lastIndexOf("/");
   return idx <= 0 ? "/" : normalized.slice(0, idx);
@@ -20,7 +20,7 @@ export function basename(filePath: string): string {
   return idx === -1 ? normalized : normalized.slice(idx + 1);
 }
 
-export function join(...segments: string[]): string {
+function join(...segments: string[]): string {
   return normalizePath(segments.filter(Boolean).join("/"));
 }
 

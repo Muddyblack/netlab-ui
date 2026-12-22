@@ -70,11 +70,7 @@ export const terminalShortcut = createShortcutStore("netlab.terminalShortcut", {
 /** Opens the quick-open / command palette. */
 export const quickOpenShortcut = createShortcutStore("netlab.quickOpenShortcut", { key: "p", code: "KeyP" });
 
-export const DEFAULT_TERMINAL_SHORTCUT = terminalShortcut.defaultShortcut;
-export const getTerminalShortcut = terminalShortcut.get;
 export const useTerminalShortcut = (): TerminalShortcut => terminalShortcut.use();
-export const setTerminalShortcut = terminalShortcut.set;
-export const shortcutFromEvent = terminalShortcut.fromEvent;
 export const matchesTerminalShortcut = terminalShortcut.matches;
 export const useQuickOpenShortcut = (): TerminalShortcut => quickOpenShortcut.use();
 

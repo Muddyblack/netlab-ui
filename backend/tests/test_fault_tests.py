@@ -7,7 +7,7 @@ import pytest
 
 from netlab_ui.services import fault_tests, monitoring
 from netlab_ui.services import monitoring_scenarios as sc
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 VALIDATE_OUTPUT = """\
  [INFO] Reading validation tests from topology.yml
@@ -100,7 +100,7 @@ def test_a_named_fault_test_runs_validate_and_gets_a_verdict(tmp_path, monkeypat
 
     monkeypatch.setattr(sc, "SAMPLE_INTERVAL", 0.01)
     monkeypatch.setattr(sc, "_sample", fake_sample)
-    monkeypatch.setattr(runner, "set_interface_state", fake_set)
+    monkeypatch.setattr(containers, "set_interface_state", fake_set)
     monkeypatch.setattr(fault_tests, "run_validation", fake_validate)
     monkeypatch.setattr(monitoring, "annotate", quiet)
     attrs = {

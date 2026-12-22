@@ -69,7 +69,7 @@ async def lab_thumbnail(path: str):
 async def lab_usage(path: str):
     target, _ = await common.resolve_openable_path(path)
     try:
-        containers = await runtime_state.collect(str(target), commands.load_topology(str(target)))
+        containers = await runtime_state.collect(str(target), await commands.read_topology(str(target)))
     except (runner.NetlabError, runner.NetlabNotInstalled):
         return []
     return [{"name": c["name"], "nodeName": c["nodeName"], **c["usage"]} for c in containers if c.get("usage")]
