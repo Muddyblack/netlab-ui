@@ -295,3 +295,30 @@ Requires ffprobe and ffmpeg with libx264, libmp3lame and libass, plus Noto Sans 
 fontconfig substitute) for captions. `FFMPEG` and `FFPROBE` override binaries.
 YouTube accepts square or vertical videos up to three minutes as Shorts:
 [YouTube's format guidance](https://support.google.com/youtube/answer/15424877).
+
+### The VS Code Short
+
+The clips above show netlab-ui in the browser. This one shows the extension, in
+the real desktop VS Code:
+
+```bash
+docs/showcase/vscode/short.sh          # record, then render
+docs/showcase/vscode/short.sh --edit   # render the last recording again
+```
+
+It builds the current UI and extension, installs the VSIX into an empty VS Code
+profile, and records a portrait window on a virtual display while a script opens
+the lab, draws a link, deploys, opens a node shell and runs the lab's tests
+([`vscode/record.mjs`](vscode/record.mjs)). The lab is torn down afterwards.
+The result is `media/shorts/vscode/vscode.mp4` with its upload text.
+
+Cuts, speed, camera, captions and voice-over are in
+[`vscode/timeline.mjs`](vscode/timeline.mjs), the layout and end card in
+[`vscode/short.html`](vscode/short.html). `--edit` applies changes to them without
+recording again. The voice and the audio mix are the ones of the other Shorts.
+The music is Moments; `--music <file>` uses another file, whose credit you add to
+the upload text yourself. `--silent` and `--no-voice` work as above.
+
+Besides [what the showcase needs](#what-it-needs), it takes Xvfb and VS Code 1.102
+or newer (`code` on `PATH`, or `VSCODE_BIN`), and Inter for the captions (or a
+fontconfig substitute).

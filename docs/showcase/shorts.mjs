@@ -194,7 +194,7 @@ const MODELS = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/mo
 
 // Kokoro in its own venv under .cache; the model files in narration/voices.
 // On NixOS the pip wheels need the Nix libstdc++ and zlib, and Kokoro a nixpkgs espeak-ng.
-function findVoice() {
+export function findVoice() {
   const venv = path.join(HERE, '.cache/voice-venv'), python = path.join(venv, 'bin/python');
   if (!fs.existsSync(python)) {
     console.log('· setting up the voice (Kokoro, offline) in .cache — once');
@@ -219,7 +219,7 @@ function findVoice() {
   return { python, env };
 }
 
-function speak({ python, env }, lines, dir) {
+export function speak({ python, env }, lines, dir) {
   const request = path.join(dir, 'voice.json');
   fs.writeFileSync(request, JSON.stringify(lines.map((line, i) => ({ speed: SPEED, ...line, out: path.join(dir, `voice-${i}.wav`) }))));
   const result = execFileSync(python, [path.join(HERE, 'narration/speak.py'), request], { env: { ...env, SHOWCASE_VOICE: VOICE }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -229,7 +229,7 @@ function speak({ python, env }, lines, dir) {
 }
 
 // The links and credits under every Short's description.
-const ABOUT = `Try netlab-ui (free, open source): https://github.com/Muddyblack/netlab-ui
+export const ABOUT = `Try netlab-ui (free, open source): https://github.com/Muddyblack/netlab-ui
 
 Built on netlab (https://netlab.tools/): describe the lab, and netlab assigns the IP addresses and writes the device configs for you.
 The canvas is clab-ui (https://github.com/srl-labs/containerlab-app), and the labs run on containerlab (https://containerlab.dev/). Thanks to SRL Labs / Nokia and ipspace for making these open source.`;

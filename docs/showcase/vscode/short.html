@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- The VS Code Short, drawn one frame at a time by short.mjs: window.__init(data)
+     once (data from timeline.mjs), then window.__render(seconds) per frame. -->
+<html lang="en"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0a0d14; color: #fff; font-family: Inter, "Noto Sans", system-ui, sans-serif; }
+  #bg { position: absolute; inset: 0; background: radial-gradient(900px 700px at 15% 4%, #1c4a78 0, transparent 70%), radial-gradient(900px 800px at 95% 96%, #6b3a08 0, transparent 70%); }
+  #win, #app { position: absolute; left: 30px; width: 1020px; box-shadow: 0 40px 110px #000b, 0 0 0 2px #ffffff24; }
+  #win { top: 370px; height: 1275px; border-radius: 26px; overflow: hidden; }
+  #app { top: 640px; border-radius: 22px; }
+  canvas { display: block; }
+  #cap { position: absolute; left: 60px; right: 60px; top: 118px; height: 225px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 76px; line-height: 1.1; letter-spacing: -2.4px; }
+  #cap b { color: #ffa21f; font-weight: 800; }
+  #badge { position: absolute; right: 58px; top: 1572px; background: #000c; border: 1px solid #fff4; border-radius: 99px; padding: 8px 20px; font-weight: 600; font-size: 26px; }
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 290px; text-align: center; }
+  #end img { width: 290px; height: 290px; }
+  #end h1 { margin-top: 44px; font-size: 128px; letter-spacing: -5px; }
+  #end h2 { margin-top: 4px; font-size: 56px; font-weight: 600; color: #b9c6d8; }
+  .step { display: flex; gap: 28px; align-items: center; width: 900px; margin-top: 26px; padding: 26px 36px; text-align: left; font-size: 42px; font-weight: 700; background: #ffffff12; border: 2px solid #ffffff2b; border-radius: 26px; }
+  h2 + .step { margin-top: 64px; }
+  .step i { flex: none; display: flex; align-items: center; justify-content: center; width: 66px; height: 66px; border-radius: 50%; background: #ffa21f; color: #14100a; font-style: normal; font-weight: 800; }
+  .step small { display: block; margin-bottom: 4px; font-size: 29px; font-weight: 500; color: #b9c6d8; }
+  .step code { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; color: #ffb74d; }
+  .line { margin-top: 34px; font-size: 36px; font-weight: 500; color: #dbe4ef; }
+  .line + .line { margin-top: 12px; }
+  .credit { margin-top: 60px; font-size: 27px; color: #93a2b6; }
+</style></head><body>
+<div id="bg"></div>
+<div id="win"><canvas id="c" width="1020" height="1275"></canvas></div>
+<img id="app" src="../../images/lenses-routing.webp" alt="">
+<div id="cap"></div><div id="badge"></div>
+<div id="end">
+  <img src="../../../vscode/images/icon.png" alt="">
+  <h1>netlab-ui</h1><h2>network labs in VS Code</h2>
+  <div class="step"><i>1</i><div><small>VS Code Extensions</small>Search “netlab-ui”</div></div>
+  <div class="step"><i>2</i><div><small>Backend, on your lab machine</small><code>pipx install netlab-ui</code></div></div>
+  <div class="line">Free &amp; open source</div><div class="line">github.com/Muddyblack/netlab-ui</div>
+  <div class="credit">Built on netlab, containerlab and clab-ui</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("c"), g = canvas.getContext("2d");
+g.imageSmoothingQuality = "high";
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const ease = (p) => { p = clamp(p); return p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; };
+const easeOut = (p) => 1 - (1 - clamp(p)) ** 3;
+const ACCENT = "255,162,31";
+let D, cached = {};
+window.__init = (data) => { D = data; };
+
+async function frame(n) {
+  if (!cached[n]) {
+    const image = new Image();
+    image.src = `${D.frames}/${String(n).padStart(5, "0")}.jpg`;
+    await image.decode();
+    cached = { [n]: image };
+  }
+  return cached[n];
+}
+
+// Center and zoom at t, easing from the previous keyframe.
+function camera(t) {
+  const i = Math.max(0, D.camera.findLastIndex((k) => k.at <= t));
+  const to = D.camera[i], from = D.camera[i - 1] ?? to, p = ease((t - to.at) / (to.ramp || .001));
+  return ["x", "y", "zoom"].map((key) => from[key] + (to[key] - from[key]) * p);
+}
+
+// The recording has no pointer: it is drawn here from the logged positions.
+function drawPointer(source, x, y, k) {
+  const time = source - .03, i = D.pointer.findIndex((p) => p.t > time);
+  const b = D.pointer.at(i), a = D.pointer[Math.max(0, i < 0 ? D.pointer.length - 1 : i - 1)];
+  // A gap is the pointer resting, not a slow move.
+  const p = b.t - a.t > .2 ? 0 : clamp((time - a.t) / (b.t - a.t || 1));
+  for (const click of D.clicks) {
+    const u = (time - click.t) / .5;
+    if (u <= 0 || u >= 1) continue;
+    g.beginPath(); g.arc((click.x - x) * k, (click.y - y) * k, 14 + 52 * easeOut(u), 0, 7);
+    g.lineWidth = 6; g.strokeStyle = `rgba(${ACCENT},${1 - u})`; g.stroke();
+  }
+  g.save();
+  g.translate((a.x + (b.x - a.x) * p - x) * k, (a.y + (b.y - a.y) * p - y) * k);
+  g.scale(2.5, 2.5);
+  const arrow = new Path2D("M0 0V17L4 13.2L6.6 19.2L9.4 18L6.8 12.2L12.2 12Z");
+  g.shadowColor = "#000a"; g.shadowBlur = 8; g.fillStyle = "#fff"; g.fill(arrow);
+  g.shadowBlur = 0; g.lineWidth = 1.3; g.lineJoin = "round"; g.strokeStyle = "#000"; g.stroke(arrow);
+  g.restore();
+}
+
+window.__render = async (t) => {
+  const segment = D.segments.find((s) => t >= s.at && t < s.at + s.duration), end = !segment;
+  $("end").style.display = end ? "flex" : "none";
+  $("win").style.display = $("cap").style.display = end ? "none" : "";
+  $("badge").style.display = segment?.badge ? "" : "none";
+  const swap = ease((t - D.swapAt + .25) / .5); // the app slides out, VS Code in
+  $("app").style.display = swap < 1 ? "" : "none";
+  $("app").style.transform = `translateX(${-1120 * swap}px) scale(${1 + .03 * t})`;
+  $("win").style.transform = swap < 1 ? `translateX(${1120 * (1 - swap)}px)` : "";
+  if (end) {
+    [...$("end").children].forEach((element, i) => {
+      const p = easeOut((t - D.endAt - i * .09) / .45);
+      element.style.opacity = p; element.style.transform = `translateY(${(1 - p) * 40}px)`;
+    });
+    return;
+  }
+  $("badge").textContent = segment.badge ?? "";
+  const source = segment.from + (t - segment.at) * segment.speed;
+  const image = await frame(clamp(Math.round(source * 30) + 1, 1, D.frameCount));
+  const [cx, cy, zoom] = camera(t), { width, height } = D.window;
+  const w = width / zoom, h = height / zoom, k = canvas.width / w, dpr = image.width / width;
+  const x = clamp(cx - w / 2, 0, width - w), y = clamp(cy - h / 2, 0, height - h);
+  g.drawImage(image, x * dpr, y * dpr, w * dpr, h * dpr, 0, 0, canvas.width, canvas.height);
+  const box = D.highlight;
+  if (box && t > box.at && t < box.until) {
+    const a = easeOut((t - box.at) / .4);
+    g.beginPath(); g.roundRect((box.x - x) * k, (box.y - y) * k, box.width * k, box.height * k, 10);
+    g.fillStyle = `rgba(${ACCENT},${.2 * a})`; g.fill();
+    g.lineWidth = 4; g.strokeStyle = `rgba(${ACCENT},${a})`; g.stroke();
+  }
+  if (!segment.hidePointer) drawPointer(source, x, y, k);
+  const caption = D.captions.findLast((c) => t >= c.at), p = caption.at === 0 ? 1 : easeOut((t - caption.at) / .28);
+  $("cap").innerHTML = `<div>${caption.html}</div>`;
+  $("cap").style.opacity = p; $("cap").style.transform = `translateY(${(1 - p) * 22}px) scale(${.96 + .04 * p})`;
+};
+</script></body></html>
