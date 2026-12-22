@@ -50,3 +50,15 @@ def test_netem_state_is_read_from_tc_qdisc_output():
         "eth2": {"delay": "100ms"},
     }
     assert runtime.parse_netem("qdisc fq_codel 0: dev eth0 root") == {}
+
+
+def test_node_usage_comes_from_the_containers_cgroup():
+    runtime._cpu_cache.clear()
+    text = "usage_usec {}\nuser_usec 1\nmemory.current 3000\nmemory.max max\npids.current 2\ninactive_file 1000\n"
+
+    assert runtime.parse_usage("c1", text.format(1_000_000), 10.0) == {"memoryBytes": 2000, "pids": 2}
+    assert runtime.parse_usage("c1", text.format(2_000_000), 12.0)["cpuPercent"] == 50.0
+    # Restarted in between: the counter starts over.
+    assert "cpuPercent" not in runtime.parse_usage("c1", text.format(5), 14.0)
+    # cgroup v1 or a shared namespace: nothing to report.
+    assert runtime.parse_usage("c2", "usage_usec 5\n", 1.0) is None

@@ -10,13 +10,14 @@ import { setWebPageTarget, useWebPageTarget, type WebPageTarget } from "../../ho
 /** Where Grafana dashboards open: a tab next to the lab tabs, or a new browser tab. */
 function WebPageTargetSetting() {
   const target = useWebPageTarget();
+  const tabName = isVscodeWebview() ? "VS Code tab" : "netlab tab";
   return (
     <Box>
       <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 650 }}>
         Open Dashboards In
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
-        Where the Grafana dashboards from Monitoring open. A netlab tab keeps them next to the lab; a browser tab gives
+        Where the Grafana dashboards from Monitoring open. A {tabName} keeps them next to the lab; a browser tab gives
         them the whole window.
       </Typography>
       <ToggleButtonGroup
@@ -25,7 +26,7 @@ function WebPageTargetSetting() {
         value={target}
         onChange={(_event, value: WebPageTarget | null) => value && setWebPageTarget(value)}
       >
-        <ToggleButton value="app">netlab tab</ToggleButton>
+        <ToggleButton value="app">{tabName}</ToggleButton>
         <ToggleButton value="browser">New browser tab</ToggleButton>
       </ToggleButtonGroup>
     </Box>

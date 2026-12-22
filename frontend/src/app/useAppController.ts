@@ -14,9 +14,15 @@ import {
   type TopologySessionClient,
   type TopologySnapshot,
 } from "@containerlab/clab-ui/session";
-import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type DeployPlan, type NetlabProjection } from "../api/client";
+import { api, HttpError, type AssistantCapabilities, type DeployDiffResult, type DeployPlan, type LabFileEntry, type NetlabProjection } from "../api/client";
 import { DEMO_MODE, defaultRuntimeSnackbar, type OpenLabTab, type RuntimeSnackbarState, type WorkspaceEntry } from "../lifecycle/types";
 import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useTerminalShortcut } from "./terminalShortcut";
+import { vscodeTabLab } from "../host/vscodeTabs";
+import { isPageVisible, onPageVisibility } from "../host/pageVisible";
+import { nodeStatsEvent } from "../host/nodeStats";
+import { inVscode, isFromVscode, openVscodeDocument, openVscodePage } from "../host/vscodeWindow";
+import { EXPLORER_ACTION_MESSAGE, forwardExplorerCallbacks, isVscodeExplorerView, runForwardedExplorerAction } from "../host/vscodeExplorerBridge";
+import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
 import {
   useAppData,
@@ -98,11 +104,22 @@ function fallbackTopologyRef(yamlPath: string) {
   };
 }
 
+/** What a VS Code editor tab restores: its own lab, or nothing (the start page). Undefined outside a VS Code tab. */
+function vscodeTabSession(labFiles: LabFileEntry[]) {
+  const tabLab = vscodeTabLab();
+  if (tabLab === undefined) return undefined;
+  if (!tabLab) return null;
+  const ref = labFiles.find((f) => f?.topologyRef?.yamlPath === tabLab)?.topologyRef ?? fallbackTopologyRef(tabLab);
+  const tab = resolveOpenLabTab(ref);
+  return { tabs: [tab], activeTabId: tab.id };
+}
+
 async function openLabGraphPopup(sid: string, layout: "interactive" | "horizontal" | "vertical", addToast: Toast) {
-  const popup = window.open("", "_blank");
+  const popup = inVscode() ? null : window.open("", "_blank");
   try {
     const result = await api.labGraph(sid, layout);
     if (result.code !== 0) throw new Error(result.stderr || result.stdout || `netlab graph exited ${result.code}`);
+    if (openVscodeDocument("netlab-graph.svg", result.stdout)) return;
     const blobUrl = URL.createObjectURL(new Blob([result.stdout], { type: "image/svg+xml" }));
     if (popup) popup.location.href = blobUrl;
     else window.open(blobUrl, "_blank");
@@ -146,10 +163,11 @@ async function inspectLabAndSet(sid: string, setInspectOutput: (value: InspectOu
 }
 
 async function runFcliPopup(sid: string, command: string, addToast: Toast) {
-  const popup = window.open("", "_blank");
+  const popup = inVscode() ? null : window.open("", "_blank");
   try {
     const result = await api.labFcli(sid, command);
     if (result.code !== 0) throw new Error(result.stderr || result.stdout || `fcli exited ${result.code}`);
+    if (openVscodeDocument(`fcli-${command}.txt`, result.stdout)) return;
     const blobUrl = URL.createObjectURL(new Blob([result.stdout], { type: "text/plain;charset=utf-8" }));
     if (popup) popup.location.href = blobUrl;
     else window.open(blobUrl, "_blank");
@@ -245,6 +263,7 @@ export function useAppController() {
   // ── Dialog open states ───────────────────────────────────────────────────────
   const [imageManagerOpen, setImageManagerOpen] = useState(false);
   const [runningLabsOpen, setRunningLabsOpen] = useState(false);
+  const [labsOverviewOpen, setLabsOverviewOpen] = useState(false);
   const [inspectOutput, setInspectOutput] = useState<{ loading: boolean; output: string | null; error: string | null } | null>(null);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [cloneTarget, setCloneTarget] = useState<string | undefined>(undefined);
@@ -288,7 +307,9 @@ export function useAppController() {
 
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
-  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(true);
+  const isVscodeEmbed = inVscode();
+  const isExplorerView = isVscodeExplorerView();
+  const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => !isVscodeEmbed);
   const handleToggleLeftSidebar = useCallback(() => {
     setIsLeftSidebarOpen(prev => !prev);
   }, []);
@@ -354,10 +375,7 @@ export function useAppController() {
   // ── Explorer bridge (must be created before host) ────────────────────────────
   // Set once the tab manager exists (below): closes the deleted lab's tab and refreshes the lab lists.
   const labDeletedRef = useRef<(topologyPath: string) => void>(() => undefined);
-  const { explorerBridge, explorerControllerRef } = useExplorerController({
-    explorerSubscribers, labFilesRef, runningLabsStatusRef, workspacesRef,
-    labFiles, runningLabsStatus, workspaces,
-    callbacks: {
+  const explorerCallbacks: ExplorerActionCallbacks = {
       openLab: (topoRef) => handleOpenLabRef.current(topoRef),
       openFileTab: (input) => handleOpenFileTabRef.current(input),
       getOrCreateSession: (topoRef) => getOrCreateSessionRef.current(topoRef),
@@ -420,7 +438,13 @@ export function useAppController() {
       uninstallEdgeshark: () => uninstallEdgesharkAction(addToast),
       killAllWiresharkVNC: () => killAllWiresharkVncAction(addToast),
       addToast
-    }
+  };
+  // The canvas runs the actions the VS Code sidebar forwards (see vscodeExplorerBridge).
+  const explorerCallbacksRef = useRef(explorerCallbacks); explorerCallbacksRef.current = explorerCallbacks;
+  const { explorerBridge, explorerControllerRef } = useExplorerController({
+    explorerSubscribers, labFilesRef, runningLabsStatusRef, workspacesRef,
+    labFiles, runningLabsStatus, workspaces,
+    callbacks: isExplorerView ? forwardExplorerCallbacks(explorerCallbacks) : explorerCallbacks
   });
 
   // ── Background netlab transform tracking ────────────────────────────────────
@@ -440,8 +464,10 @@ export function useAppController() {
   // is re-requested on every canvas interaction and keeps reporting the same
   // failure until the YAML is edited, which would otherwise bury the screen in
   // identical toasts.
-  const TRANSFORM_POLL_CAP_MS = 5000;
-  const TRANSFORM_POLL_ATTEMPTS = 15;
+  // Slow on purpose: each poll loads and redraws the whole lab, which takes seconds for a big one.
+  const TRANSFORM_POLL_MS = 5000;
+  const TRANSFORM_POLL_CAP_MS = 30_000;
+  const TRANSFORM_POLL_ATTEMPTS = 8;
   const [transformRunning, setTransformRunning] = useState(false);
   const transformPollRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; pending: boolean; attempts: number; reportedError: string | null }>({ timer: null, pending: false, attempts: 0, reportedError: null });
 
@@ -470,7 +496,7 @@ export function useAppController() {
           addToast("netlab is taking unusually long to transform this topology — reload to retry.", "error");
           return;
         }
-        const delay = Math.min(750 * 2 ** state.attempts, TRANSFORM_POLL_CAP_MS);
+        const delay = Math.min(TRANSFORM_POLL_MS * 2 ** state.attempts, TRANSFORM_POLL_CAP_MS);
         state.attempts += 1;
         state.timer = setTimeout(() => {
           state.timer = null;
@@ -604,7 +630,12 @@ export function useAppController() {
   const terminalShortcut = useTerminalShortcut();
   const handleSessionPopOut = useCallback((tab: SessionTab) => {
     if (!sessionId) return;
-    const params = new URLSearchParams({ popout: tab.kind, node: tab.node, sessionId });
+    const page = { popout: tab.kind, node: tab.node, sessionId };
+    if (openVscodePage(page, tab.kind === "logs" ? `Logs: ${tab.node}` : tab.node || tab.kind)) {
+      sessionDock.closeTab(tab.key);
+      return;
+    }
+    const params = new URLSearchParams(page);
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     // Strip the browser chrome (address bar, menu, toolbar) so the pop-out
     // reads as a small app window rather than a second browser tab.
@@ -735,6 +766,7 @@ export function useAppController() {
   }, [applyDeploymentProgress]);
 
   useEffect(() => {
+    if (isVscodeEmbed) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = globalShortcut(event);
       if (!shortcut) return;
@@ -746,7 +778,7 @@ export function useAppController() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isVscodeEmbed]);
 
   // ── Lab lifecycle commands ───────────────────────────────────────────────────
   const {
@@ -814,6 +846,7 @@ export function useAppController() {
           });
       }
     }] : []),
+    { id: "action:labs-overview", guide: true, priority: 10, label: "Labs overview", detail: "Every lab as a card: its topology, state, CPU and memory", run: () => setLabsOverviewOpen(true) },
     { id: "action:new-terminal", priority: 10, label: "New terminal", detail: `A normal shell in the lab's folder, in the bottom panel · ${terminalShortcutLabel(terminalShortcut, true)}`, run: () => newTerminalRef.current() },
     { id: "action:toggle-terminal", guide: true, priority: 10, label: "Show or hide the terminal panel", detail: `The bottom panel with shells, logs and your AI agent · ${terminalShortcutLabel(terminalShortcut)}`, run: () => toggleSessionDockRef.current() },
     ...(sessionId && activeLabRunning ? [
@@ -904,7 +937,8 @@ export function useAppController() {
     let reestablishing = false;
     let lastStateSignature: string | null = null;
     const update = async () => {
-      if (running) return;
+      // Each sample runs a command in every container of the lab: not for a tab nobody sees.
+      if (running || !isPageVisible()) return;
       running = true;
       try {
         const sample = await api.getRuntime(sessionId);
@@ -912,6 +946,7 @@ export function useAppController() {
         if (cancelled) return;
         host.setRuntimeContainers(containers);
         publishRuntimeContainers(sample);
+        host.emitTopoViewerEvent(nodeStatsEvent(sample, 3));
         runtime.session.setContext({ runtimeContainers: containers });
         // clab-ui only assigns the link-up/link-down edge classes when it can
         // consult the topology node map (to special-case bridges/host/mgmt-net
@@ -952,8 +987,10 @@ export function useAppController() {
     };
     void update();
     const timer = window.setInterval(() => void update(), 3000);
+    const stopWatching = onPageVisibility(() => void update());
     return () => {
       cancelled = true;
+      stopWatching();
       host.setRuntimeContainers([]);
       publishRuntimeContainers([]);
       window.clearInterval(timer);
@@ -1053,10 +1090,18 @@ export function useAppController() {
   React.useEffect(() => {
     if (startup.status !== "ready" || tabRestoreAttemptedRef.current) return;
     tabRestoreAttemptedRef.current = true;
+    // The VS Code sidebar shows only the explorer: labs open in the canvas panel.
+    if (isExplorerView) return;
     void (async () => {
       // Pinned/recent labs and exercise progress follow the login; fetch them alongside the tabs.
       void loadUserState();
       const requestedLabPath = new URLSearchParams(window.location.search).get("lab");
+      // A VS Code tab shows only its own lab (or the start page): other labs have their own tabs.
+      const vscodeSession = vscodeTabSession(labFiles);
+      if (vscodeSession !== undefined) {
+        await restoreTabSession(vscodeSession);
+        return;
+      }
       if (requestedLabPath) {
         const match = labFiles.find((f) => f?.topologyRef?.yamlPath === requestedLabPath);
         const targetRef = match?.topologyRef ?? fallbackTopologyRef(requestedLabPath);
@@ -1088,11 +1133,30 @@ export function useAppController() {
     })();
   }, [startup.status, labFiles, restoreTabSession]);
 
+  // Explorer actions from the VS Code sidebar, which shows only the explorer.
   React.useEffect(() => {
-    if (window.parent === window) return;
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
-      const data = event.data as { type?: string; yamlPath?: unknown } | null;
+      if (!isFromVscode(event)) return;
+      if ((event.data as { type?: unknown } | null)?.type !== EXPLORER_ACTION_MESSAGE) return;
+      void runForwardedExplorerAction(explorerCallbacksRef.current, event.data);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  React.useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (!isFromVscode(event)) return;
+      const data = event.data as { type?: string; yamlPath?: unknown; dialog?: unknown } | null;
+      if (data?.type === "netlab-ui.openDialog") {
+        if (data.dialog === "newLab") setNewLabDialogOpen(true);
+        else if (data.dialog === "cloneRepo") { setCloneTarget(undefined); setCloneOpen(true); }
+        else if (data.dialog === "imageManager") setImageManagerOpen(true);
+        else if (data.dialog === "labsOverview") setLabsOverviewOpen(true);
+        else if (data.dialog === "runningLabs") setRunningLabsOpen(true);
+        else if (data.dialog === "settings") { setSettingsTab("general"); setSettingsOpen(true); }
+        return;
+      }
       if (data?.type !== "netlab-ui.openLab" || typeof data.yamlPath !== "string" || !data.yamlPath) return;
       const match = labFiles.find((f) => f?.topologyRef?.yamlPath === data.yamlPath);
       void handleOpenLabRef.current(match?.topologyRef ?? fallbackTopologyRef(data.yamlPath));
@@ -1286,7 +1350,7 @@ export function useAppController() {
     handleFileTabChange, handleFileTabSave, handleFileTabReload,
     handleCreateLab, openNewLabWithAi, getOrCreateSession,
     netlabLinksPaletteContainer,
-    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone,
+    isLeftSidebarOpen, handleToggleLeftSidebar, isPhone, isVscodeEmbed, isExplorerView,
     themeMode, handleThemeChange,
     labFiles, workspaces, setWorkspaces, fetchFiles,
     startup, checkStartup,
@@ -1303,6 +1367,7 @@ export function useAppController() {
     isTopologyLocked, quickActions,
     imageManagerOpen, setImageManagerOpen,
     inspectOutput, setInspectOutput,
+    labsOverviewOpen, setLabsOverviewOpen, explorerCallbacks, runningLabsStatus,
     runningLabsOpen, setRunningLabsOpen, refreshStatus, handleDestroyLab,
     cloneOpen, cloneTarget, setCloneOpen, setCloneTarget,
     folderBrowserOpen, setFolderBrowserOpen,

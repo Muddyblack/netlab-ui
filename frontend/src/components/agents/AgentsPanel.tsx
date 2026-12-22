@@ -14,6 +14,7 @@ import { NetlabMascot, type MascotState } from "./NetlabMascot";
 import { agentBase, agentName } from "./agentNames";
 import { TerminalSlot, focusAgent, setAgentPlacement, useAgentSurface } from "./AgentSurface";
 import { persistAgentConnect, persistAgentSkipPermissions, readAgentConnect, readAgentSkipPermissions, type AgentPlacement } from "./preferences";
+import { postToVscode, vscodeParams } from "../../host/vscodeWindow";
 import { terminalShortcutLabel, useTerminalShortcut } from "../../app/terminalShortcut";
 import { Proposals } from "./Proposals";
 
@@ -510,7 +511,7 @@ export function AgentsPanel({ capabilities, sessionId, onApplied, onStartAgent: 
   if (placement === "here" && focused && running.includes(focused)) {
     return <AgentInPanel agentId={focused} sessionId={sessionId} harnesses={capabilities.harnesses ?? []} onApplied={onApplied} onStartAgent={onStartAgent} onCloseAgent={onCloseAgent} />;
   }
-  const nativeChat = window.parent !== window && new URLSearchParams(window.location.search).has("vscodeChat");
+  const nativeChat = vscodeParams()?.has("vscodeChat") ?? false;
   const proposals = <Proposals sessionId={sessionId} onApplied={onApplied} />;
   const agents = (
     <Box>
@@ -526,7 +527,7 @@ export function AgentsPanel({ capabilities, sessionId, onApplied, onStartAgent: 
     <Stack spacing={2} sx={{ height: "100%", minHeight: 0, overflow: "auto", p: 1.5 }}>
       {nativeChat ? (
         <>
-          <Button variant="contained" onClick={() => window.parent.postMessage("netlab-ui.openChat", "*")}>
+          <Button variant="contained" onClick={() => postToVscode("netlab-ui.openChat")}>
             Open VS Code Chat
           </Button>
           <Typography variant="body2">

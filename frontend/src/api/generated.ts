@@ -1256,6 +1256,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lab/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Thumbnail */
+        get: operations["lab_thumbnail_api_lab_thumbnail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lab Usage */
+        get: operations["lab_usage_api_lab_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lab/instances": {
         parameters: {
             query?: never;
@@ -2207,6 +2241,23 @@ export interface paths {
          *     uploads the image here and types the file's path into the terminal instead.
          */
         post: operations["paste_image_api_shell_paste_image_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shell/spec": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terminal Spec */
+        post: operations["terminal_spec_api_shell_spec_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4698,6 +4749,16 @@ export interface components {
             /** Modules */
             modules: components["schemas"]["LabSearchHit"][];
         };
+        /**
+         * LabThumbnail
+         * @description clab-ui draws thumbnails from a containerlab topology and its annotations file.
+         */
+        LabThumbnail: {
+            /** Yaml */
+            yaml: string;
+            /** Annotations */
+            annotations: string;
+        };
         /** LabTool */
         LabTool: {
             /** Id */
@@ -5698,6 +5759,21 @@ export interface components {
             /** Files */
             files: components["schemas"]["NodeConfigFile"][];
         };
+        /** NodeUsage */
+        NodeUsage: {
+            /** Memorybytes */
+            memoryBytes: number;
+            /** Memorylimitbytes */
+            memoryLimitBytes?: number | null;
+            /** Pids */
+            pids?: number | null;
+            /** Cpupercent */
+            cpuPercent?: number | null;
+            /** Name */
+            name: string;
+            /** Nodename */
+            nodeName: string;
+        };
         /** OkMessageResult */
         OkMessageResult: {
             /** Ok */
@@ -6273,6 +6349,7 @@ export interface components {
              * @default
              */
             provider: string;
+            usage?: components["schemas"]["RuntimeUsage"] | null;
             /**
              * Interfaces
              * @default []
@@ -6379,6 +6456,20 @@ export interface components {
             rate?: string | null;
             /** Corruption */
             corruption?: string | null;
+        };
+        /**
+         * RuntimeUsage
+         * @description A running node's resource use (its container's cgroup).
+         */
+        RuntimeUsage: {
+            /** Memorybytes */
+            memoryBytes: number;
+            /** Memorylimitbytes */
+            memoryLimitBytes?: number | null;
+            /** Pids */
+            pids?: number | null;
+            /** Cpupercent */
+            cpuPercent?: number | null;
         };
         /** ScenarioCycle */
         ScenarioCycle: {
@@ -7054,6 +7145,55 @@ export interface components {
             templates: {
                 [key: string]: unknown;
             }[];
+        };
+        /** TerminalSpec */
+        TerminalSpec: {
+            /** Name */
+            name: string;
+            /** Cwd */
+            cwd: string;
+            /**
+             * Argv
+             * @default []
+             */
+            argv: string[];
+            /**
+             * Env
+             * @default {}
+             */
+            env: {
+                [key: string]: string;
+            };
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+        };
+        /** TerminalSpecRequest */
+        TerminalSpecRequest: {
+            /** Sessionid */
+            sessionId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "shell" | "agent" | "terminal";
+            /**
+             * Target
+             * @default
+             */
+            target: string;
+            /**
+             * Mcp
+             * @default true
+             */
+            mcp: boolean;
+            /**
+             * Yolo
+             * @default false
+             */
+            yolo: boolean;
         };
         /** ToolAction */
         ToolAction: {
@@ -9963,6 +10103,68 @@ export interface operations {
             };
         };
     };
+    lab_thumbnail_api_lab_thumbnail_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabThumbnail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_usage_api_lab_usage_get: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeUsage"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lab_instances_api_lab_instances_get: {
         parameters: {
             query?: never;
@@ -11650,6 +11852,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminal_spec_api_shell_spec_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerminalSpecRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TerminalSpec"];
                 };
             };
             /** @description Validation Error */

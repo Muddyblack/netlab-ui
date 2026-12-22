@@ -57,10 +57,10 @@ def _lab_name(session: Any) -> str:
     try:
         from netlab_ui.app.contract import commands
 
-        # The model supplies "lab" when YAML omits name; only an explicit
-        # name should override the file/folder label.
-        source = commands.load_topology(str(path)).source
-        name = source.get("name") if source else None
+        # The model supplies a name when the YAML has none; only an explicit
+        # one should override the file/folder label.
+        topo = commands.load_topology(str(path))
+        name = None if topo.name_implicit else topo.name
     except Exception:  # noqa: BLE001 — an unparsable file still needs a label
         name = None
     if name:

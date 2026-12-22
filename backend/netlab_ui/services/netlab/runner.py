@@ -821,7 +821,7 @@ async def netem_set(
     if result.code and "unsupported kind: netem" in f"{result.stdout}{result.stderr}":
         # containerlab 0.79 applies the qdisc, then fails reading it back
         # ("extractXStats(): unsupported kind: netem"). Trust the kernel, not its exit code.
-        _ifaces, qdiscs = await container_link_snapshot(container_name)
+        _ifaces, qdiscs, _usage = await container_link_snapshot(container_name)
         applied = any(
             line.startswith("qdisc netem") and f" dev {interface} " in f"{line} " for line in qdiscs.splitlines()
         )
@@ -959,16 +959,31 @@ async def container_interfaces(container_name: str, preferred_runtime: str = "")
 
 
 _TC_MARKER = "__netlab_ui_tc__"
+_USAGE_MARKER = "__netlab_ui_usage__"
+# The container's own cgroup (v2), as "<key> <value>" lines. Files missing in
+# an image, on cgroup v1 or in a shared cgroup namespace are left out.
+_USAGE_SCRIPT = (
+    "cd /sys/fs/cgroup 2>/dev/null && {"
+    " cat cpu.stat;"
+    " for f in memory.current memory.max pids.current; do [ -r $f ] && echo $f $(cat $f); done;"
+    " grep '^inactive_file ' memory.stat; } 2>/dev/null"
+)
 
 
-async def container_link_snapshot(container_name: str, preferred_runtime: str = "") -> tuple[list[dict[str, Any]], str]:
-    """Interfaces (as :func:`container_interfaces`) plus the ``tc qdisc show``
-    text, read with one exec. Falls back to interfaces only when the image has
-    no ``sh``; the qdisc text is empty when it has no ``tc``."""
+async def container_link_snapshot(
+    container_name: str, preferred_runtime: str = ""
+) -> tuple[list[dict[str, Any]], str, str]:
+    """Interfaces (as :func:`container_interfaces`), the ``tc qdisc show`` text
+    and the cgroup's CPU/memory counters (``_USAGE_SCRIPT``), read with one
+    exec. Falls back to interfaces only when the image has no ``sh``; the qdisc
+    text is empty when it has no ``tc``."""
     runtime_bin = container_runtime_binary(preferred_runtime)
     if not runtime_bin:
-        return [], ""
-    script = f"ip -j -s link show && echo {_TC_MARKER} && (tc qdisc show 2>/dev/null || true)"
+        return [], "", ""
+    script = (
+        f"ip -j -s link show && echo {_TC_MARKER} && (tc qdisc show 2>/dev/null || true);"
+        f" echo {_USAGE_MARKER}; {_USAGE_SCRIPT}; true"
+    )
     try:
         proc = await asyncio.create_subprocess_exec(
             runtime_bin,
@@ -982,15 +997,16 @@ async def container_link_snapshot(container_name: str, preferred_runtime: str = 
         )
         stdout, _ = await proc.communicate()
     except FileNotFoundError:
-        return [], ""
-    links_text, marker, qdisc_text = stdout.decode(errors="replace").partition(_TC_MARKER)
+        return [], "", ""
+    links_text, marker, rest = stdout.decode(errors="replace").partition(_TC_MARKER)
+    qdisc_text, _, usage_text = rest.partition(_USAGE_MARKER)
     if proc.returncode != 0 or not marker:
-        return await container_interfaces(container_name, preferred_runtime), ""
+        return await container_interfaces(container_name, preferred_runtime), "", ""
     try:
         value = json.loads(links_text)
     except json.JSONDecodeError:
-        return [], ""
-    return (value if isinstance(value, list) else []), qdisc_text
+        return [], "", ""
+    return (value if isinstance(value, list) else []), qdisc_text, usage_text
 
 
 async def set_interface_state(

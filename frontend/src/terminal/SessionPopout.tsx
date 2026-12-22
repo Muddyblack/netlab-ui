@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { Box } from "@mui/material";
 import { MuiThemeProvider } from "@containerlab/clab-ui/theme";
 import type { SessionKind } from "../hooks/useSessionDock";
+import { applyVscodeThemeVars, useVscodeTheme } from "../theme";
 import { agentName } from "../components/agents/agentNames";
 // Same font as the main app (App.tsx) — a popped-out window otherwise falls
 // back to the browser's default sans-serif and looks like a foreign page.
@@ -21,6 +22,10 @@ const LocalTerminal = lazy(() => import("./LocalTerminal").then((m) => ({ defaul
  * dock. Same origin as the main app, so the backend endpoint override in
  * localStorage applies here too. */
 export function SessionPopout({ kind, node, sessionId }: { kind: SessionKind; node: string; sessionId: string }) {
+  const vscodeTheme = useVscodeTheme();
+  useEffect(() => {
+    if (vscodeTheme) applyVscodeThemeVars(vscodeTheme);
+  }, [vscodeTheme]);
   useEffect(() => {
     if (kind === "multi") document.title = "Run on nodes";
     else if (kind === "agent") document.title = agentName(node);

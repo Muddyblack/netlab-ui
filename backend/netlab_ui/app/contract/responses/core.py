@@ -195,6 +195,16 @@ class RuntimeInterface(BaseModel):
     netemState: RuntimeNetemState | None = None
 
 
+class RuntimeUsage(BaseModel):
+    """A running node's resource use (its container's cgroup)."""
+
+    memoryBytes: int
+    memoryLimitBytes: int | None = None
+    pids: int | None = None
+    # Since the previous reading, 100 is one busy CPU; absent on the first one.
+    cpuPercent: float | None = None
+
+
 class RuntimeContainer(BaseModel):
     name: str
     nodeName: str
@@ -206,4 +216,5 @@ class RuntimeContainer(BaseModel):
     ipv6Address: str = ""
     # clab | libvirt | external — which runtime actions apply to the node.
     provider: str = ""
+    usage: RuntimeUsage | None = None
     interfaces: list[RuntimeInterface] = []

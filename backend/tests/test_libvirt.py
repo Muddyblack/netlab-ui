@@ -231,7 +231,7 @@ def test_netem_set_ignores_containerlab_readback_error(monkeypatch):
         return runner.CommandResult(1, "", "Could not get all qdiscs: extractXStats(): unsupported kind: netem.")
 
     async def snapshot(_name, _runtime=""):
-        return [], "qdisc netem 1: root refcnt 13 dev eth2 limit 10000 delay 100ms"
+        return [], "qdisc netem 1: root refcnt 13 dev eth2 limit 10000 delay 100ms", ""
 
     monkeypatch.setattr(runner, "_run_external", run_external)
     monkeypatch.setattr(runner, "container_link_snapshot", snapshot)

@@ -16,6 +16,7 @@ import { isVscodeWebview } from "./theme";
 import { AppCanvasArea } from "./components/app/AppCanvasArea";
 import { AppHeader } from "./components/app/AppHeader";
 import { ExplorerSidebar } from "./components/app/ExplorerSidebar";
+import { VscodeExplorerView, useAnnounceExplorerView } from "./components/app/VscodeExplorerView";
 import { documentContent } from "./components/app/AppDocumentContent";
 import { LabTabsBar } from "./components/LabTabsBar";
 import { AttractorEmptyState } from "./components/AttractorEmptyState";
@@ -23,6 +24,7 @@ import { TransformIndicator } from "./components/TransformIndicator";
 import { AppSidebarPortals } from "./components/app/AppSidebarPortals";
 import { AppCanvasOverlays } from "./components/app/AppCanvasOverlays";
 import { AppDialogs } from "./components/app/AppDialogs";
+import { LabsOverviewDialog } from "./components/dialogs/LabsOverviewDialog";
 import { AppSecondaryDialogs } from "./components/app/AppSecondaryDialogs";
 import { useAppController } from "./app/useAppController";
 
@@ -65,10 +67,11 @@ function tabPath(tab: OpenTab): string | undefined {
 
 export default function App() {
   const c = useAppController();
+  useAnnounceExplorerView(c.isExplorerView);
 
   const toolbarActions = (
     <AppToolbarActions
-      notificationsSupported={c.notificationsSupported}
+      notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
       notificationsEnabled={c.notificationsEnabled}
       notificationPermission={c.notificationPermission}
       onToggleNotifications={() => void c.toggleNotifications()}
@@ -78,6 +81,7 @@ export default function App() {
         c.setSettingsOpen(true);
       }}
       onQuickOpen={() => c.setQuickOpen(true)}
+      onLabsOverview={() => c.setLabsOverviewOpen(true)}
       assistantOpen={c.assistantOpen}
       assistantStatus={c.assistantStatus}
       hasLab={Boolean(c.sessionId)}
@@ -94,10 +98,32 @@ export default function App() {
   // The shell, composed through clab-ui's layout slots: explorer on the left, one header row (explorer toggle,
   // document tabs, global actions), the active file/web tab in place of the canvas, and the start page when nothing
   // is open.
-  const header = (
+  const header = c.isVscodeEmbed ? (
+    <Box
+      sx={{
+        position: "fixed",
+        top: 8,
+        right: 8,
+        zIndex: 1100,
+        display: "flex",
+        alignItems: "center",
+        gap: "2px",
+        p: 0.5,
+        borderRadius: "9px",
+        bgcolor: "var(--clab-ui-editor-background, var(--vscode-editor-background, #000))",
+        backgroundImage: "none",
+        border: 1,
+        borderColor: "divider",
+        boxShadow: "0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36))"
+      }}
+    >
+      {toolbarActions}
+    </Box>
+  ) : (
     <AppHeader
       explorerOpen={c.isLeftSidebarOpen}
       onToggleExplorer={c.handleToggleLeftSidebar}
+      hideExplorerToggle={false}
       tabs={
         <LabTabsBar
           activeTabId={c.activeTabId}
@@ -110,7 +136,7 @@ export default function App() {
     />
   );
   const slots = {
-    sidebar: <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
+    sidebar: c.isVscodeEmbed ? <></> : <ExplorerSidebar open={c.isLeftSidebarOpen} isPhone={c.isPhone} onClose={c.handleToggleLeftSidebar} />,
     header,
     content: documentContent({
       activeFileTab: c.activeFileTab,
@@ -129,6 +155,18 @@ export default function App() {
       />
     ) : undefined
   };
+
+  if (c.isExplorerView) {
+    return (
+      <AppTheme>
+        {c.startup.status !== "ready" ? (
+          <StartupGate startup={c.startup} onRetry={c.checkStartup} />
+        ) : (
+          <VscodeExplorerView runtime={c.appRuntime} />
+        )}
+      </AppTheme>
+    );
+  }
 
   return (
     <AppTheme>
@@ -203,7 +241,7 @@ export default function App() {
             settingsTab={c.settingsTab}
             setSettingsTab={c.setSettingsTab}
             themeMode={c.themeMode}
-            notificationsSupported={c.notificationsSupported}
+            notificationsSupported={!isVscodeWebview() && c.notificationsSupported}
             notificationsEnabled={c.notificationsEnabled}
             notificationPermission={c.notificationPermission}
             toggleNotifications={c.toggleNotifications}
@@ -234,6 +272,14 @@ export default function App() {
             runtime={c.runtime}
             inspectOutput={c.inspectOutput}
             setInspectOutput={c.setInspectOutput}
+          />
+
+          <LabsOverviewDialog
+            open={c.labsOverviewOpen}
+            onClose={() => c.setLabsOverviewOpen(false)}
+            labFiles={c.labFiles}
+            running={c.runningLabsStatus}
+            actions={c.explorerCallbacks}
           />
 
           <AppSecondaryDialogs

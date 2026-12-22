@@ -1,9 +1,9 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs/promises');
-const os = require('node:os');
-const path = require('node:path');
-const test = require('node:test');
-const { startServer } = require('../server');
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test, { type TestContext } from 'node:test';
+import { startServer } from '../src/services/server.ts';
 
 async function fake(t, source) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'launcher test '));
@@ -36,7 +36,7 @@ test('launches on loopback with isolated roots, authenticates and stops on close
   const url = origin + '/api/user-state';
   const response = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
   const registry = await response.text();
-  assert.deepEqual(JSON.parse(await fs.readFile(registry)), { workspaces: folders });
+  assert.deepEqual(JSON.parse(await fs.readFile(registry, 'utf8')), { workspaces: folders });
   controller.abort();
   await closed;
   await assert.rejects(fetch(url));

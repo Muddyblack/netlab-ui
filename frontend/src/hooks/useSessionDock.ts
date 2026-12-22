@@ -1,4 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
+import { agentBase } from "../components/agents/agentNames";
+import { readAgentConnect, readAgentSkipPermissions } from "../components/agents/preferences";
+import { openVscodeTerminal } from "../host/vscodeWindow";
 import { isStringArray, readJson, writeJson } from "../utils/storage";
 
 export type SessionKind = "shell" | "logs" | "drawio" | "multi" | "agent" | "terminal";
@@ -17,6 +20,14 @@ function recordRecentShellNode(node: string): void {
   writeJson(RECENT_NODES_KEY, [node, ...loadRecentShellNodes().filter((item) => item !== node)].slice(0, MAX_RECENT_NODES));
 }
 
+/** In VS Code, shells and agents run in its own terminal; logs and our own panels stay in the dock. */
+function openInVscode(kind: SessionKind, node: string, sessionId: string): boolean {
+  if (kind === "agent") {
+    return openVscodeTerminal({ kind, target: agentBase(node), sessionId, mcp: readAgentConnect(), yolo: readAgentSkipPermissions() });
+  }
+  return (kind === "shell" || kind === "terminal") && openVscodeTerminal({ kind, target: node, sessionId });
+}
+
 /** Tab state for the bottom session dock (node shells + log streams). Tabs stay
  * mounted while the dock is collapsed so their WebSockets survive. Each tab is
  * tagged with the topology session it was opened for and only tabs of the
@@ -31,6 +42,7 @@ export function useSessionDock(sessionId: string | null) {
     if (kind === "shell") recordRecentShellNode(node);
     const key = sessionTabKey(kind, node);
     const sid = forSession === undefined ? sessionId : forSession;
+    if (sid && openInVscode(kind, node, sid)) return;
     setState((current) => {
       const kept = current.tabs.filter((tab) => tab.sessionId === sid);
       return {

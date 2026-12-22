@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { openVscodeWebPage } from "./vscodeWindow";
 
 /** Lets dialogs open a web page (Grafana) as a tab next to the lab tabs; the
  * app registers how once. */
@@ -46,7 +47,9 @@ export function setWebPageTarget(next: WebPageTarget): void {
 /** Opens the page as a tab of this app; false when the user prefers browser tabs
  * or the app cannot host one (the caller then opens a browser tab). */
 export function openWebTab(input: { url: string; title: string; subtitle?: string }): boolean {
-  if (!opener || target === "browser") return false;
+  if (target === "browser") return false;
+  if (openVscodeWebPage(input.url, input.title)) return true;
+  if (!opener) return false;
   opener(input);
   return true;
 }

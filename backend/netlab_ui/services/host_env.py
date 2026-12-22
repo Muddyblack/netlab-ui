@@ -56,11 +56,20 @@ def _netlab_check() -> dict[str, Any]:
     version = (runner.cached_version() or "").removeprefix("netlab version").strip()
     if version and runner.version_at_least(version):
         return _check("netlab", True, "error", f"netlab {version}", "Installed and new enough.")
+    if not version:
+        # `netlab version` timed out or failed (a busy host): not proof of an old release.
+        return _check(
+            "netlab",
+            True,
+            "error",
+            "netlab (version not read yet)",
+            f"This UI needs {runner.MIN_NETLAB_VERSION} or newer.",
+        )
     return _check(
         "netlab",
         False,
         "error",
-        f"netlab {version or '(unknown version)'} is older than {runner.MIN_NETLAB_VERSION}",
+        f"netlab {version} is older than {runner.MIN_NETLAB_VERSION}",
         "This UI relies on features from newer netlab releases.",
         "pipx upgrade networklab",
     )

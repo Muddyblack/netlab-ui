@@ -91,36 +91,41 @@ async def harness_terminal(websocket: WebSocket, harness_id: str, sessionId: str
         # The agent runs on this host: point it at the address the UI used (ws → http).
         base = str(websocket.base_url.replace(scheme="https" if websocket.url.scheme == "wss" else "http"))
         lab_dir = Path(session.topology_path).parent
-        # These look for the CLI (on the host, when running in a container): off the event loop.
-        argv, env = await asyncio.to_thread(harness.launch_spec, selected, base, lab_dir, mcp, yolo)
-        setup = await asyncio.to_thread(harness.setup_commands, selected, base, mcp)
+        argv, env, notes = await prepare_agent(selected, base, lab_dir, mcp, yolo)
     except FileNotFoundError as exc:
         await websocket.send_text(f"\r\n[{exc}]\r\n")
         await websocket.close()
         return
+    for note in notes:
+        await websocket.send_text(f"\r\n[{note}]\r\n")
+    shell = await asyncio.to_thread(host.login_shell)
+    argv, env = host.wrap(harness.then_shell(argv, shell), env, lab_dir)
+    await bridge_pty(websocket, argv, lab_dir, env)
+
+
+async def prepare_agent(
+    selected: harness.Harness, base: str, lab_dir: Path, mcp: bool, yolo: bool
+) -> tuple[list[str], dict[str, str], list[str]]:
+    """Everything before an agent can start: ``(argv, extra environment, notes for the user)``.
+    Raises ``FileNotFoundError`` when its CLI isn't installed."""
+    # These look for the CLI (on the host, when running in a container): off the event loop.
+    argv, env = await asyncio.to_thread(harness.launch_spec, selected, base, lab_dir, mcp, yolo)
+    setup = await asyncio.to_thread(harness.setup_commands, selected, base, mcp)
+    notes: list[str] = []
     if not mcp:
-        await websocket.send_text("\r\n[netlab-ui: started without a lab connection (the MCP switch is off)]\r\n")
+        notes.append("netlab-ui: started without a lab connection (the MCP switch is off)")
     elif selected.mcp == "manual":
-        await websocket.send_text(
-            f"\r\n[netlab-ui: {selected.name} cannot be connected automatically; "
-            "see 'Connect a tool by hand' in the AI agents tab]\r\n"
+        notes.append(
+            f"netlab-ui: {selected.name} cannot be connected automatically; "
+            "see 'Connect a tool by hand' in the AI agents tab"
         )
     for command, command_env in setup:
         spawn, spawn_env = host.wrap(command, command_env, lab_dir)
-        note = await _run_setup(spawn, spawn_env, lab_dir, command)
-        if note:
-            await websocket.send_text(f"\r\n[{note}]\r\n")
+        if note := await _run_setup(spawn, spawn_env, lab_dir, command):
+            notes.append(note)
     if yolo and selected.id not in harness.YOLO_FLAGS:
-        await websocket.send_text(
-            f"\r\n[netlab-ui: {selected.name} has no known skip-permissions flag; started normally]\r\n"
-        )
-    # When the agent quits (Ctrl+C, /exit) the terminal stays as a normal shell in the lab's folder
-    # instead of going blank.
-    shell = await asyncio.to_thread(host.login_shell)
-    # (the trap keeps Ctrl+C that ends the agent from ending this wrapper too; it is not inherited by the agent)
-    argv = ["/bin/sh", "-c", 'trap : INT; "$@"; exec "$0" -i', shell, *argv]
-    argv, env = host.wrap(argv, env, lab_dir)
-    await bridge_pty(websocket, argv, lab_dir, env)
+        notes.append(f"netlab-ui: {selected.name} has no known skip-permissions flag; started normally")
+    return argv, env, notes
 
 
 async def _run_setup(argv: list[str], env: dict[str, str], cwd: Path, command: list[str] | None = None) -> str | None:

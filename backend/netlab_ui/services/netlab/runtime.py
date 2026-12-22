@@ -135,6 +135,37 @@ async def _transformed_vm_nodes(topology_path: str | Path, nodes_status: dict[st
     return {name: nodes[name] for name in running_vms if isinstance(nodes.get(name), dict)}
 
 
+_cpu_cache: dict[str, tuple[float, int]] = {}
+
+
+def parse_usage(container: str, text: str, now: float) -> dict[str, Any] | None:
+    """A node's CPU and memory from its cgroup counters (``_USAGE_SCRIPT``).
+    CPU is the use since the previous reading, 100 being one busy CPU, so the
+    first reading has none. Memory leaves out reclaimable file cache, as
+    ``docker stats`` does."""
+    values = dict(line.split(None, 1) for line in text.splitlines() if len(line.split()) == 2)
+
+    def number(key: str) -> int | None:
+        value = values.get(key, "").strip()
+        return int(value) if value.isdigit() else None
+
+    memory = number("memory.current")
+    if memory is None:
+        return None
+    usage: dict[str, Any] = {"memoryBytes": max(0, memory - (number("inactive_file") or 0))}
+    if (limit := number("memory.max")) is not None:
+        usage["memoryLimitBytes"] = limit
+    if (pids := number("pids.current")) is not None:
+        usage["pids"] = pids
+    if (cpu := number("usage_usec")) is not None:
+        previous = _cpu_cache.get(container)
+        _cpu_cache[container] = (now, cpu)
+        # A lower counter means the container was restarted in between.
+        if previous and now > previous[0] and cpu >= previous[1]:
+            usage["cpuPercent"] = round((cpu - previous[1]) / ((now - previous[0]) * 1_000_000) * 100, 1)
+    return usage
+
+
 async def collect(topology_path: str | Path, topo: Topology) -> list[dict[str, Any]]:
     status = await runner.status_for(topology_path)
     lab = status if isinstance(status, dict) and "nodes" in status else {}
@@ -151,8 +182,12 @@ async def collect(topology_path: str | Path, topo: Topology) -> list[dict[str, A
         state = runner.normalize_node_state(info.get("status"))
         raw_interfaces: list[dict[str, Any]] = []
         netem: dict[str, dict[str, str]] = {}
+        usage = None
         if info.get("provider") == "clab" and state == "running":
-            raw_interfaces, qdisc_text = await runner.container_link_snapshot(provider_name, preferred_runtime)
+            raw_interfaces, qdisc_text, usage_text = await runner.container_link_snapshot(
+                provider_name, preferred_runtime
+            )
+            usage = parse_usage(provider_name, usage_text, time.monotonic())
             netem = parse_netem(qdisc_text)
         elif info.get("provider") == "libvirt" and state == "running" and node_name in vm_nodes:
             raw_interfaces = await libvirt.runtime_interfaces(provider_name, vm_nodes[node_name])
@@ -168,6 +203,7 @@ async def collect(topology_path: str | Path, topo: Topology) -> list[dict[str, A
             "ipv4Address": str(info.get("mgmt") or ""),
             "ipv6Address": "",
             "provider": str(info.get("provider") or ""),
+            "usage": usage,
             "interfaces": [
                 {**_interface(provider_name, item, now), "netemState": netem.get(str(item.get("ifname") or ""))}
                 for item in raw_interfaces

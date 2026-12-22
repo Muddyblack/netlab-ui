@@ -73,3 +73,60 @@ def test_labs_are_found_in_a_workspace_under_a_hidden_directory(tmp_path):
     (workspace / ".hidden").mkdir()
     (workspace / ".hidden" / "topology.yml").write_text("nodes: [r1]\n")
     assert common.topology_candidates(workspace) == [workspace / "fabric" / "topology.yml"]
+
+
+def test_other_yaml_files_in_a_workspace_are_not_labs(tmp_path):
+    """A VS Code workspace is any project folder: playbooks, CI files and the like are not labs."""
+    from netlab_ui.app.lab import common
+
+    labs = {
+        "list.yml": "nodes: [r1]\n",
+        "dotted.yml": "provider: clab\nnodes.r1.device: frr\n",
+        "groups.yml": "groups:\n  _auto_create: True\n  x: {members: [r1]}\n",
+        "links-only.yaml": "links: [r1-r2]\n",
+        "broken.yml": "nodes: [r1\n",
+        "new/topology.yml": "",
+    }
+    others = {
+        "mkdocs.yml": "site_name: x\nnav:\n  nodes: a.md\n",
+        "play.yml": "- hosts: all\n  tasks: []\n",
+        "docker-compose.yml": "services: {}\n",
+        "node_modules/pkg/topology.yml": "nodes: [r1]\n",
+        "units/pair.yml": "nodes: [r1]\n",
+    }
+    for name, text in {**labs, **others}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    assert {str(p.relative_to(tmp_path)) for p in common.topology_candidates(tmp_path)} == set(labs)
+
+
+def test_mcp_address_is_one_every_agent_can_dial(monkeypatch):
+    from netlab_ui.services.assistant.config import mcp_base_url
+
+    monkeypatch.delenv("NETLAB_APP_ASSISTANT_MCP_URL", raising=False)
+    assert mcp_base_url("http://lab-1a2b.localhost:4321/") == "http://127.0.0.1:4321/mcp"
+    assert mcp_base_url("http://localhost:4321/") == "http://localhost:4321/mcp"
+    assert mcp_base_url("https://labs.example.com/") == "https://labs.example.com/mcp"
+
+
+def test_lab_name_matches_the_parsed_topology(tmp_path):
+    from netlab_ui.app.contract import commands
+
+    path = tmp_path / "My_Lab" / "topology.yml"
+    path.parent.mkdir()
+    for text in (
+        "nodes: [r1]\n",
+        "name: core\nnodes: [r1]\n",
+        "name: 'core-1'   # comment\nnodes: [r1]\n",
+        "name: null\nnodes: [r1]\n",
+        "name: 12\nnodes: [r1]\n",
+        "name: true\nnodes: [r1]\n",
+        "name:\n  core\nnodes: [r1]\n",
+        '"name": core\nnodes: [r1]\n',
+        "{name: core, nodes: [r1]}\n",
+        "nodes:\n  r1:\n    name: other\n",
+        "message: |\n  name: other\nnodes: [r1]\n",
+        "",
+    ):
+        path.write_text(text)
+        assert commands.lab_name(str(path)) == commands.load_topology(str(path)).name, text

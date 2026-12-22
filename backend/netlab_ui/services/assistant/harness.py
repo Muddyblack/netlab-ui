@@ -140,6 +140,13 @@ def launch_spec(
     return argv + (YOLO_FLAGS.get(harness.id, []) if yolo else []), env
 
 
+def then_shell(argv: list[str], shell: str) -> list[str]:
+    """``argv``, then a normal shell in the lab's folder when it quits (Ctrl+C, /exit), so the
+    terminal doesn't go blank."""
+    # (the trap keeps Ctrl+C that ends the agent from ending this wrapper too; it is not inherited by the agent)
+    return ["/bin/sh", "-c", 'trap : INT; "$@"; exec "$0" -i', shell, *argv]
+
+
 def _launch(harness: Harness, request_base: str | None, workdir: Path | None, with_mcp: bool) -> Launch:
     binary = _binary(harness)
     if not with_mcp or harness.mcp == "manual":

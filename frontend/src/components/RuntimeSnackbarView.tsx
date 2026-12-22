@@ -28,8 +28,8 @@ export function RuntimeSnackbarView({ snackbar, onClose }: Props) {
       open={snackbar.open}
       autoHideDuration={5000}
       onClose={onClose}
-      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      sx={{ maxWidth: { xs: "calc(100vw - 32px)", sm: 560 } }}
+      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      sx={{ maxWidth: { xs: "calc(100vw - 32px)", sm: 520 }, zIndex: 1400 }}
     >
       <Alert
         severity={severity}
@@ -58,7 +58,10 @@ export function RuntimeSnackbarView({ snackbar, onClose }: Props) {
         }
         sx={(theme) => ({
           alignItems: "flex-start",
-          bgcolor: "background.paper",
+          backgroundColor: "var(--vscode-editor-background, #1e1e1e) !important",
+          backgroundImage: "none",
+          backdropFilter: "blur(8px)",
+          opacity: 1,
           borderColor: `${severity}.main`,
           boxShadow: theme.shadows[6],
           color: "text.primary",

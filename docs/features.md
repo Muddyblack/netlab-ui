@@ -106,6 +106,22 @@ that is down turns red and dashed; one that is dropping or erroring *right
 now* turns red. The panel lists all links, busiest and broken ones first.
 Counters are read from the containers every 3 seconds.
 
+## Labs overview
+
+The cards button at the top right (or Ctrl+P → *Labs overview*) shows every lab as a card: a drawing of its
+topology, its state and uptime, and the CPU and memory of a running one. Open, deploy or destroy it from there.
+
+## Big labs
+
+The canvas stays smooth up to about 200 nodes. netlab itself stops at 150 unless you raise
+`defaults.const.MAX_NODE_ID`. One or two thousand nodes open and can be edited, but moving the canvas stutters.
+
+## CPU and memory per node
+
+Rest the pointer on a node of a deployed lab, or open its panel, to see its CPU and memory use.
+**Lab Settings → Appearance → CPU usage on nodes** shows the CPU on every node of the canvas.
+The numbers come from the container itself (cgroup v2), so libvirt VMs and external devices have none.
+
 ## Fault injection
 
 - Right-click a link → **Take Link Down** / **Bring Link Up**. This pulls the

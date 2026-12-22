@@ -457,6 +457,9 @@ def _inherited(topo: Any, node: Any, key: str) -> Any:
     return None
 
 
+# clab-ui draws "boxed" nodes as an icon and name in a rounded card.
+DEFAULT_NODE_STYLE = "boxed"
+
 _ROLE_ICONS = {"host": "client", "bridge": "bridge", "router": "pe", "gateway": "pe"}
 _DEVICE_ICONS = {"linux": "client"}
 
@@ -473,6 +476,13 @@ async def build(
     import json
 
     annotations = ann_store.load(topology_path)
+    # Boxed nodes (icon + name in a rounded card) like the containerlab app's
+    # new labs. Only a default: a style the user picked in Lab Settings is
+    # saved by setViewerSettings and wins.
+    viewer = annotations.get("viewerSettings")
+    if not isinstance(viewer, dict):
+        viewer = annotations["viewerSettings"] = {}
+    viewer.setdefault("nodeStyle", DEFAULT_NODE_STYLE)
     deployment_state: dict[str, Any] = {}
     runtime_mgmt: dict[str, str] = {}
 

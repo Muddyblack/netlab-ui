@@ -1,7 +1,7 @@
-const assert = require('node:assert/strict');
-const { EventEmitter } = require('node:events');
-const { test } = require('node:test');
-const { createProvider } = require('../mcp');
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { test } from 'node:test';
+import { createMcpProvider, type McpVscode } from '../src/services/mcpProvider.ts';
 
 const vscode = {
   EventEmitter: class extends EventEmitter {
@@ -18,7 +18,7 @@ const vscode = {
 };
 
 test('discovery keeps MCP tokens private, resolves the correct panel and removes closed panels', async t => {
-  const provider = createProvider(vscode);
+  const provider = createMcpProvider(vscode as unknown as McpVscode) as any;
   t.after(() => provider.dispose());
   let changes = 0;
   provider.onDidChangeMcpServerDefinitions(() => changes++);
@@ -33,7 +33,7 @@ test('discovery keeps MCP tokens private, resolves the correct panel and removes
   });
   const a = new AbortController();
   const b = new AbortController();
-  for (const [port, controller] of [[8101, a], [8102, b]]) {
+  for (const [port, controller] of [[8101, a], [8102, b]] as const) {
     await provider.add({ origin: 'http://127.0.0.1:' + port, token: 'ui-' + port }, 'labs', controller.signal);
   }
   const [first, second] = provider.provideMcpServerDefinitions();
@@ -52,7 +52,7 @@ test('discovery keeps MCP tokens private, resolves the correct panel and removes
 });
 
 test('a disabled backend leaves the editor available without a chat server', async t => {
-  const provider = createProvider(vscode);
+  const provider = createMcpProvider(vscode as unknown as McpVscode) as any;
   t.after(() => provider.dispose());
   t.mock.method(global, 'fetch', async () => new Response(null, { status: 404 }));
   const server = { origin: 'http://127.0.0.1:8101', token: 'ui' };

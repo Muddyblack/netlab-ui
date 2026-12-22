@@ -1,6 +1,7 @@
 import { IconButton, Stack, Tooltip } from "@mui/material";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import SettingsIcon from "@mui/icons-material/Settings";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
@@ -17,6 +18,7 @@ interface AppToolbarActionsProps {
   onToggleNotifications: () => void;
   onOpenSettings: () => void;
   onQuickOpen: () => void;
+  onLabsOverview: () => void;
   assistantOpen: boolean;
   /** "connecting": the backend has not answered yet (it is retried); "absent": it runs without the feature. */
   assistantStatus: "connecting" | "ready" | "absent";
@@ -49,6 +51,7 @@ export function AppToolbarActions({
   onToggleNotifications,
   onOpenSettings,
   onQuickOpen,
+  onLabsOverview,
   assistantOpen,
   assistantStatus,
   hasLab,
@@ -75,6 +78,19 @@ export function AppToolbarActions({
           <SearchIcon fontSize="small" />
         </IconButton>
       </Tooltip>}
+
+      <Tooltip title="Labs overview" arrow>
+        <IconButton
+          size="small"
+          onClick={(e) => {
+            blurTrigger(e.currentTarget);
+            onLabsOverview();
+          }}
+          aria-label="Labs overview"
+        >
+          <DashboardOutlinedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
 
       {/* Always shown: it is the way into the AI agents panel. What it can do right now is in the tooltip. */}
       {!compact && <Tooltip title={assistantTooltip(assistantStatus, assistantOpen, hasLab)} arrow>

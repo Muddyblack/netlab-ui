@@ -68,8 +68,7 @@ def _scan_workspace(workspace_path: Path, running_status: dict) -> list[dict]:
 
     for path in candidates:
         try:
-            topo = commands.load_topology(str(path))
-            lab_name = topo.name or path.stem
+            lab_name = commands.lab_name(str(path)) or path.stem
         except Exception:  # noqa: BLE001 — an unparseable YAML falls back to the filename
             lab_name = path.stem
 

@@ -169,3 +169,14 @@ def test_topologies_load_safely_from_many_threads_at_once():
     with ThreadPoolExecutor(max_workers=16) as pool:
         results = list(pool.map(lambda _: serialize.from_yaml(text), range(400)))
     assert all([n.name for n in topo.nodes] == ["r1", "r2", "r3"] for topo in results)
+
+
+def test_group_settings_are_not_groups_and_survive_a_save():
+    """``_auto_create: True`` under ``groups:`` is a netlab setting (netlab-examples' STP labs use it)."""
+    text = "groups:\n  _auto_create: True\n  switches:\n    members: [ s1 ]\n    module: [ vlan, stp ]\nnodes:\n  s1:\n"
+    topo = serialize.from_yaml(text)
+    assert [g.name for g in topo.groups] == ["switches"]
+    assert topo.group_settings == {"_auto_create": True}
+    out = serialize.to_yaml(topo)
+    assert "_auto_create: true" in out.lower()
+    assert serialize.from_yaml(out).group_settings == {"_auto_create": True}
