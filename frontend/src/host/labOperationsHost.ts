@@ -3,10 +3,13 @@ import {
   parseHostScriptDescription,
   parseHostScriptResponse,
   type ClabUiLabOperationsHost,
+  type LabExecNodeResult,
   type LabHostScriptRequest,
   type LabHostScriptSource,
   type LabOperationSupport,
 } from "@containerlab/clab-ui/host";
+
+import { api, type ExecResult } from "../api/client";
 
 const NETLAB_SUPPORT: LabOperationSupport = {
   execByLabel: false,
@@ -44,6 +47,12 @@ function requireSessionId(getSessionId: () => string | null): string {
 
 function unsupportedOperation(name: string): never {
   throw new Error(`${name} is not supported on netlab-ui; use netlab's own panel instead.`);
+}
+
+/** clab-ui wants a status per node; a device CLI only tells a failure by its answer. */
+function toNodeResult(result: ExecResult): LabExecNodeResult {
+  const stderr = result.timedOut ? `${result.stderr}\n[timed out]`.trimStart() : result.stderr;
+  return { container: result.node, node: result.node, returnCode: result.exitCode || (result.failed ? 1 : 0), stdout: result.output, stderr };
 }
 
 export function createLabOperationsHost({
@@ -101,8 +110,18 @@ export function createLabOperationsHost({
         throw err;
       }
     },
-    async exec() {
-      return unsupportedOperation("exec");
+    /** Lab guides' `exec=` blocks: like "Run a command on nodes", so `show …` goes to the device's CLI. */
+    async exec({ command, nodeNames, labels }) {
+      if (labels?.length) return unsupportedOperation("exec by label");
+      const sessionId = requireSessionId(getSessionId);
+      const nodes = nodeNames?.length ? nodeNames : ["all"];
+      const results = new Map<string, LabExecNodeResult>();
+      let order: string[] = [];
+      await api.execOnNodes({ sessionId, nodes, command, mode: "auto" }, {
+        onTargets: (targets) => { order = targets; },
+        onResult: (result) => results.set(result.node, toNodeResult(result)),
+      });
+      return { results: order.flatMap((node) => results.get(node) ?? []) };
     },
     async saveSnapshots() {
       return unsupportedOperation("saveSnapshots");

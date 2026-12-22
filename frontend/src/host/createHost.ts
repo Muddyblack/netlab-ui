@@ -10,6 +10,9 @@ import { parseIconListResponse, parseIconNamesResponse, parseTemplatesFile, sele
 import { createImagesHost } from "./imagesHost";
 import { createLabOperationsHost } from "./labOperationsHost";
 import { openNodeConfigsDialog } from "./nodeConfigsStore";
+import { inVscode } from "./vscodeWindow";
+import { createLabGuideHost } from "../guide/labGuideHost";
+import { typeIntoShell } from "../terminal/shellInput";
 import { runningLabMatches } from "./runningMatch";
 import type { RunningLabsStatus } from "../hooks/useAppData";
 
@@ -628,6 +631,16 @@ export function createApiClabUiHost(options?: {
       }
     },
     dumpCssVars(_vars: Record<string, string>) {},
+    labGuide: createLabGuideHost(() => currentSessionId, () => (currentSessionId ? sessionPaths.get(currentSessionId) : undefined)),
+    // In VS Code shells are its own terminals, and a page never tells the extension what to run
+    // there (see vscodeWindow.ts): a guide's terminal blocks can only be copied.
+    ...(inVscode() ? {} : {
+      sendNodeTerminalInput(nodeName: string, text: string) {
+        if (!currentSessionId) return;
+        typeIntoShell(currentSessionId, nodeName, text);
+        resultHost.onNodeAction?.("shell", nodeName);
+      },
+    }),
     labOperations: createLabOperationsHost({
       safeFetch,
       baseUrl: BASE,

@@ -23,6 +23,7 @@ cd backend && ruff format --check
 cd frontend && npm run dev          # :5173
 cd frontend && npm run build        # tsc --noEmit + vite build
 cd frontend && npm run typecheck    # tsc --noEmit only
+cd frontend && npm test             # node --test: src/**/*.test.ts, pure logic without a DOM
 cd frontend && npm run gen:api      # regenerate src/api/generated.ts (backend must be running)
 ```
 
@@ -141,6 +142,8 @@ The netlab YAML stays coordinate-free. Positions live in `<topology>.netlab-ui.j
 - **A poll reads the topology with `commands.read_topology`** (cached until the file changes, parsed off the event loop), never `load_topology`: that takes about a second for 500 nodes. Its result is shared, so anything that edits the topology must use `load_topology`.
 - **The snapshot poll while `netlab create` runs is only a safety net** for a lost `transform` event, so it is slow: each poll loads and redraws the whole lab.
 - **Hidden pages do not poll the runtime** (`host/pageVisible.ts`): each sample execs into every container of the lab. The same exec reads the container's CPU and memory from its cgroup; don't add a `docker stats` loop.
+- **Lab guides are clab-ui's Guide tab** (`docs/lab-guides.md`): the backend puts `<topology>.guide.md` into the snapshot (`services/guide.py`), and `frontend/src/guide/` gives clab-ui netlab's file name, template and the ```` ```check ```` block through `topoViewer.labGuide` (patch 004). Every right-panel tab has to be known to `useRightPanelTabMemory`, or it snaps back when clicked.
+- **`clab-viewer/` in the build is served as is** (`clabViewerFiles` in `vite.config.ts`): the viewer finds its files relative to its own address, so never import it into the bundle. `embed/buildEmbed.ts` builds what is exported from an allowlist, because readers of a page must not get the topology's credentials.
 - **Explorer action ids choose their clab-ui menu group by substring** (`ACTION_GROUP_RULES`: `.graph.`, `copy`, `inspect`, `shell`, `addtoworkspace`, …). An id matching nothing lands in "Other".
 - **netlab's transformed topology stores `validate:` as a list** of tests with a `name` key, not the YAML's mapping. The same goes for other normalized blocks: read both forms.
 - **netlab's short group form (`core: [r1, r2]`) is a member list**, and `Group.short_form` keeps it that way on save.

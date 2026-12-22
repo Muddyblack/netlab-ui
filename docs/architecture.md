@@ -106,16 +106,15 @@ flowchart LR
 
 The frontend imports `@containerlab/clab-ui` directly wherever it's needed (see `frontend/src/App.tsx`, `frontend/src/host/`, etc.) — there is no local checkout, stub, or swap-point to configure.
 
-`@containerlab/clab-ui` is pinned to an exact version (`0.3.2`), with small
+`@containerlab/clab-ui` is pinned to an exact version (`0.5.0`), with small
 `patch-package` patches applied on install (`frontend/patches/`, applied in order):
 
 | Patch | What it does |
 | --- | --- |
-| `001 initial` | Exports netlab-ui needs, plus two UI fixes (YAML tab race, panel flicker) |
-| `002 lifecycle-context` | The host can set the progress modal's lab name and follow-up buttons |
-| `003 editor-host-fields` | The node editor carries host-owned fields (netlab attributes) |
-| `004 link-actions` | Link menu actions provided by the host |
-| `005 runtime-link-status` | Running links turn green: runtime updates also set `linkStatus` |
+| `001 exports` | Exports netlab-ui needs |
+| `002 netlab-host-extensions` | Progress modal context, host-owned node fields, link actions, `linkStatus` updates, freehand sketches |
+| `003 appearance-export` | Exports of the appearance settings |
+| `004 lab-guide-host` | The host names and fills new lab guides and can draw a guide's code blocks (`topoViewer.labGuide`) |
 
 They patch clab-ui's built files, so a clab-ui version bump means redoing them;
 [CONTRIBUTING](../CONTRIBUTING.md#clab-ui-patches) has the workflow.

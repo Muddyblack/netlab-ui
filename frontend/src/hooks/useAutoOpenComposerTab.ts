@@ -45,7 +45,7 @@ export function useAutoOpenComposerTab(unitPath: string | null): void {
 }
 
 /** clab-ui's right-panel handle; its label says what a click does. */
-function openRightPanel(): void {
+export function openRightPanel(): void {
   const toggle = document.querySelector<HTMLElement>('[data-testid="panel-toggle-btn"]');
   if (toggle && /open/i.test(toggle.getAttribute("aria-label") ?? "")) toggle.click();
 }

@@ -33,8 +33,9 @@ RENAME_MERGE_WINDOW_S = 0.8
 
 # Transient/non-meaningful commands that must never create an undo checkpoint.
 # Live drags ("move"/"position") are superseded by the drag-end "savePositions";
-# viewer settings (zoom/pan) are not user-meaningful edits.
-_ALWAYS_SKIP = {"move", "position", "setViewerSettings"}
+# viewer settings (zoom/pan) are not user-meaningful edits. A new lab guide is its
+# own file, which undo does not touch.
+_ALWAYS_SKIP = {"move", "position", "setViewerSettings", "createGuide"}
 # Commands that record history *unless* the caller flags them as a live/internal
 # update via ``skipHistory`` (mirrors shouldSkipHistory in TopologyHostCore.ts).
 _FLAG_SKIP = {
@@ -172,7 +173,8 @@ class NetlabTopologyHost:
         elif self._merge_until is not None and now > self._merge_until:
             self._merge_until = None
 
-        self._future.clear()
+        if verb != "createGuide":
+            self._future.clear()
         self.revision += 1
         return ApplyResult(ok=True, revision=self.revision)
 

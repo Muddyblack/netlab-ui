@@ -81,7 +81,7 @@ CI runs these; run them locally first:
 
 ```bash
 cd backend && ruff check && ruff format --check && pytest
-cd frontend && npm run lint && npm run build     # build = tsc --noEmit + vite build
+cd frontend && npm run lint && npm test && npm run build     # build = tsc --noEmit + vite build
 ```
 
 ## API types

@@ -80,6 +80,15 @@ Snapshots live in `<lab>/.netlab-ui/configs/<topology>/`; the newest 20 are
 kept. The generated (not running) configuration per module is still in the
 node editor's Config tab.
 
+## Lab guides
+
+A `topology.guide.md` next to `topology.yml` is shown step by step in the side panel's **Guide** tab. Its code blocks run on
+the nodes or type into their shells, and `check` blocks run the lab's `netlab validate` tests. See [Lab guides](lab-guides.md).
+
+## Embed in a web page
+
+Ctrl+P → *Embed in a web page…* exports the lab as an interactive diagram for docs and blogs. See [Embed a lab](embed.md).
+
 ## Guided exercises
 
 Guided tours (Lenses → ▶ tour button) are now also exercises. A step can

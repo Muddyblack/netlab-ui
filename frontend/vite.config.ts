@@ -28,6 +28,39 @@ function monacoLegacyEsmFallback(): Plugin {
   };
 }
 
+/**
+ * clab-viewer (the diagram for web pages) loads its files relative to its own
+ * address, so they are served as they are, unbundled, under clab-viewer/.
+ * files.json lists them for the embed dialog's zip.
+ */
+function clabViewerFiles(): Plugin {
+  const root = path.resolve(import.meta.dirname, "node_modules/@containerlab/clab-viewer");
+  const dist = path.join(root, "dist");
+  const names = fs.readdirSync(dist, { recursive: true, encoding: "utf-8" })
+    .map((name) => name.split(path.sep).join("/"))
+    .filter((name) => fs.statSync(path.join(dist, name)).isFile() && !name.endsWith(".d.ts") && name !== "startup-budget.json");
+  const files = new Map<string, () => string | Uint8Array>(names.map((name) => [name, () => fs.readFileSync(path.join(dist, name))]));
+  files.set("LICENSE", () => fs.readFileSync(path.join(root, "LICENSE")));
+  const list = JSON.stringify([...files.keys()]);
+  files.set("files.json", () => list);
+  const types: Record<string, string> = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json" };
+  return {
+    name: "clab-viewer-files",
+    configureServer(server) {
+      server.middlewares.use(`${server.config.base}clab-viewer`, (req, res, next) => {
+        const name = (req.url ?? "").split("?")[0].replace(/^\//, "");
+        const read = files.get(name);
+        if (!read) return next();
+        res.setHeader("Content-Type", types[path.extname(name)] ?? "text/plain");
+        res.end(read());
+      });
+    },
+    generateBundle() {
+      for (const [name, read] of files) this.emitFile({ type: "asset", fileName: `clab-viewer/${name}`, source: read() });
+    },
+  };
+}
+
 function appVersion() {
   if (process.env.NETLAB_UI_VERSION) return process.env.NETLAB_UI_VERSION;
   if (process.env.VITE_NETLAB_UI_VERSION) return process.env.VITE_NETLAB_UI_VERSION;
@@ -45,7 +78,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
   },
-  plugins: [react(), monacoLegacyEsmFallback()],
+  plugins: [react(), monacoLegacyEsmFallback(), clabViewerFiles()],
   worker: {
     plugins: () => [monacoLegacyEsmFallback()],
   },

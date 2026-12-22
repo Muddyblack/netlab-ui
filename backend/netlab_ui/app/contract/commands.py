@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from netlab_ui.services import annotations as ann_store
+from netlab_ui.services import guide
 from netlab_ui.services.model import serialize
 from netlab_ui.services.model.topology import Group, Link, Node, Topology, default_lab_name
 
@@ -580,6 +581,11 @@ def _apply_generator(path: str, cmd: dict[str, Any]) -> bool:
     return True
 
 
+def _create_guide(path: str, cmd: dict[str, Any]) -> bool:
+    guide.create(path, str(cmd.get("content") or ""))
+    return False
+
+
 _HANDLERS = {
     "batch": _batch,
     "n": _set_lab_settings,  # current @containerlab/clab-ui verb
@@ -610,4 +616,5 @@ _HANDLERS = {
     "setViewerSettings": _set_viewer_settings,
     "setNodeGroupMembership": _set_node_group_membership,
     "applyGenerator": _apply_generator,
+    "createGuide": _create_guide,
 }

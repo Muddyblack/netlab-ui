@@ -1,0 +1,90 @@
+diff --git a/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts b/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
+index bc82f75..77d5387 100644
+--- a/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
++++ b/node_modules/@containerlab/clab-ui/dist/host/contracts.d.ts
+@@ -208,6 +208,19 @@ export interface ClabUiTopoViewerHost {
+      * to a terminal, and lab guides offer their terminal blocks to copy.
+      */
+     sendNodeTerminalInput?(nodeName: string, text: string): void;
++    /** netlab-ui: lab guides of a host whose topologies are not `*.clab.yml`, and blocks it draws itself. */
++    labGuide?: {
++        /** The guide's file name for a topology's; undefined when it has no place for one. */
++        fileNameFor?(topologyFileName: string): string | undefined;
++        /** The content of a new guide. */
++        template?(labName: string, nodes: readonly { name: string; kind?: string; data: Record<string, unknown> }[]): string;
++        onCreated?(fileName: string): void;
++        /** Draw a code block; null leaves it to the guide. */
++        renderBlock?(block: import("../guide/parseGuide").GuideCodeBlock, state: {
++            ticked: boolean;
++            setTicked: (on: boolean) => void;
++        }): React.ReactNode;
++    };
+     /** Exec, snapshots, config save and inspect details; hosts that omit it hide them. */
+     labOperations?: ClabUiLabOperationsHost;
+     /**
+diff --git a/node_modules/@containerlab/clab-ui/dist/index.js b/node_modules/@containerlab/clab-ui/dist/index.js
+index 78c5d0d..8013085 100644
+--- a/node_modules/@containerlab/clab-ui/dist/index.js
++++ b/node_modules/@containerlab/clab-ui/dist/index.js
+@@ -15019,7 +15019,7 @@ import { Fragment as Fragment8, jsx as jsx22, jsxs as jsxs14 } from "react/jsx-r
+ function templateNodes(nodes) {
+   return nodes.filter((node) => node.type === "topology-node").map((node) => {
+     const kind = node.data?.extraData?.kind;
+-    return { name: node.id, kind: typeof kind === "string" && kind !== "" ? kind : void 0 };
++    return { name: node.id, kind: typeof kind === "string" && kind !== "" ? kind : void 0, data: node.data };
+   }).sort((a, b) => a.name.localeCompare(b.name));
+ }
+ var GuideEmptyState = () => {
+@@ -15030,7 +15030,9 @@ var GuideEmptyState = () => {
+   const { topoViewer } = useClabUiHost();
+   const [creating, setCreating] = React31.useState(false);
+   const [error, setError] = React31.useState(null);
+-  const fileName = guideFileNameFor(yamlFileName);
++  // netlab-ui: a host whose topologies are not *.clab.yml names and fills the guide itself.
++  const labGuide = topoViewer.labGuide;
++  const fileName = labGuide?.fileNameFor?.(yamlFileName) ?? guideFileNameFor(yamlFileName);
+   const handleCreate = React31.useCallback(() => {
+     if (fileName === void 0) return;
+     if (isLocked) {
+@@ -15042,7 +15044,7 @@ var GuideEmptyState = () => {
+     const { labName } = useTopoViewerStore.getState();
+     const nodes = templateNodes(useGraphStore.getState().nodes);
+     executeTopologyCommand(
+-      { command: "createGuide", payload: { content: guideTemplate(labName, nodes) } },
++      { command: "createGuide", payload: { content: labGuide?.template?.(labName, nodes) ?? guideTemplate(labName, nodes) } },
+       {},
+       sessionClient
+     ).then((response) => {
+@@ -15050,7 +15052,8 @@ var GuideEmptyState = () => {
+         setError("The topology changed in the meantime, so no guide was created. Try again.");
+         return;
+       }
+-      topoViewer.openLabFile?.({ path: fileName });
++      if (labGuide?.onCreated) labGuide.onCreated(fileName);
++      else topoViewer.openLabFile?.({ path: fileName });
+     }).catch((reason) => setError(reason instanceof Error ? reason.message : String(reason))).finally(() => setCreating(false));
+   }, [fileName, isLocked, nudgeLock, sessionClient, topoViewer]);
+   return /* @__PURE__ */ jsxs14(
+@@ -15863,10 +15866,13 @@ var StepProgress = ({ titles, current, done, onSelect }) => /* @__PURE__ */ jsx2
+     })
+   }
+ );
+-var GuideParts = ({ parts, ticked, runs, actionFor, references, nodeNames, ...handlers }) => /* @__PURE__ */ jsx25(Fragment9, { children: parts.map((part, index) => {
++var GuideParts = ({ parts, ticked, runs, actionFor, references, nodeNames, renderBlock, ...handlers }) => /* @__PURE__ */ jsx25(Fragment9, { children: parts.map((part, index) => {
+   if (part.type === "markdown") {
+     return /* @__PURE__ */ jsx25(GuideMarkdown, { text: part.text, references }, `text-${index}`);
+   }
++  // netlab-ui: the host may draw a block itself, e.g. one that checks the reader's work.
++  const custom = renderBlock?.(part, { ticked: ticked.has(part.id), setTicked: (on) => handlers.onToggleTick(part.id, on) });
++  if (custom) return /* @__PURE__ */ jsx25(Fragment9, { children: custom }, part.id);
+   const action = actionFor(part);
+   return /* @__PURE__ */ jsx25(
+     GuideBlock,
+@@ -15987,6 +15993,7 @@ var GuideView = ({ guide, guideKey }) => {
+     actionFor,
+     references: parsed.references,
+     nodeNames: nodeNameList,
++    renderBlock: topoViewer.labGuide?.renderBlock,
+     onToggleTick: setTicked,
+     onRun: handleRun,
+     onConfirm: handleConfirm,
