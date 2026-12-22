@@ -3,6 +3,7 @@ import { CaptureDialog } from "./CaptureDialog";
 import { ConfigsDialog } from "./ConfigsDialog";
 import { CopyLabDialog } from "./CopyLabDialog";
 import { DeleteLabDialog } from "./DeleteLabDialog";
+import { EmbedDialog } from "./EmbedDialog";
 import { MonitoringDialog } from "./MonitoringDialog";
 import { NodeConfigsDialog } from "./NodeConfigsDialog";
 import { ToolsDialog } from "./ToolsDialog";
@@ -17,6 +18,7 @@ export function LabToolDialogs() {
       <ConfigsDialog />
       <CopyLabDialog />
       <DeleteLabDialog />
+      <EmbedDialog />
       <MonitoringDialog />
       <NodeConfigsDialog />
       <ToolsDialog />

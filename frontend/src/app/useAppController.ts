@@ -427,7 +427,7 @@ export function useAppController() {
   const netlabLenses = useNetlabLenses(sessionId ?? "", lastLabTabId.current);
   const { applyDeploymentProgress } = netlabLenses;
   invalidateLensesRef.current = netlabLenses.invalidate;
-  useRightPanelTabMemory();
+  useRightPanelTabMemory(sessionId);
 
   // When the tab open on the canvas is a unit file (lives in a `units/` dir),
   // a "Composer" tab joins clab-ui's native palette (Nodes/Groups/Plugins/…)

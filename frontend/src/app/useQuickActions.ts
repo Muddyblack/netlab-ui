@@ -1,11 +1,14 @@
 import { useMemo, type RefObject } from "react";
-import { useNodes, useTopoViewerActions } from "@containerlab/clab-ui";
+import { useNodes, useTopoViewerActions, useTopoViewerStore } from "@containerlab/clab-ui";
 import type { ClabUiRuntime } from "@containerlab/clab-ui/host";
 import { executeTopologyCommand } from "@containerlab/clab-ui/session";
 import { api } from "../api/client";
 import { openConfigsDialog } from "../host/configsDialogStore";
 import { requestCopyLab } from "../host/copyLabStore";
 import type { AppClabUiHost } from "../host/createHost";
+import { showEmbedDialog } from "../host/embedStore";
+import { openLabFile } from "../host/fileOpenStore";
+import { guidePath } from "../guide/labGuideHost";
 import { openMonitoringDialog } from "../host/monitoringDialogStore";
 import { openToolsDialog } from "../host/toolsDialogStore";
 import type { useLabLifecycle } from "../hooks/useLabLifecycle";
@@ -51,6 +54,7 @@ export function useQuickActions({
   const canvasNodes = useNodes();
   const topoViewerActions = useTopoViewerActions();
   const terminalShortcut = useTerminalShortcut();
+  const hasGuide = useTopoViewerStore((state) => state.guide !== null);
   return useMemo(() => [
     { id: "action:toggle-assistant", guide: true, label: assistantOpen ? "Hide AI agents panel" : "Connect an AI agent (MCP)", detail: "Setup for Claude Code, Codex, Copilot, Cursor, Kiro · proposed changes · Ctrl+I", run: () => setAssistantOpen((open) => !open) },
     { id: "action:new-lab", guide: true, label: "Create a new lab", detail: "Start a topology in the current workspace", run: () => setNewLabDialogOpen(true) },
@@ -93,6 +97,9 @@ export function useQuickActions({
       { id: "action:create-config", label: "Generate netlab configuration", detail: "Run netlab create", run: () => void handleNetlabCreateConfigs(sessionId) },
       { id: "action:module-filter", label: "Filter canvas by module…", detail: "Spotlight the nodes running OSPF, BGP, VLANs…", nextQuery: "module:", run: () => undefined },
       { id: "action:tour", guide: true, label: "Guided tour & exercises", detail: "Open the tour editor in the Lenses panel", run: () => { openPanelTab("Lenses"); netlabLenses.setTeachingOpen(true); } },
+      { id: "action:lab-guide", guide: true, label: "Lab guide", detail: hasGuide ? "The step-by-step guide of this lab" : "Write a step-by-step guide with runnable commands and checks", run: () => openPanelTab("Guide") },
+      { id: "action:embed", guide: true, label: "Embed in a web page…", detail: "An interactive diagram of this lab for docs and blogs", run: () => showEmbedDialog(true) },
+      ...(activeTopologyRef && hasGuide ? [{ id: "action:edit-guide", label: "Edit the lab guide", detail: "Open its Markdown file", run: () => void openLabFile(guidePath(activeTopologyRef.yamlPath) ?? "") }] : []),
       ...(activeTopologyRef ? [{
         id: "action:copy-lab",
         guide: true,
@@ -101,5 +108,5 @@ export function useQuickActions({
         run: () => requestCopyLab({ topologyPath: activeTopologyRef.yamlPath, labName: activeTopologyRef.labName, onCopied: (ref) => void handleOpenLab(ref as TopologyRef) }),
       }] : []),
     ] : [])
-  ], [activeLabRunning, activeTopologyRef, addToast, assistantOpen, canvasNodes, handleNetlabCreateConfigs, handleNetlabValidate, handleOpenLab, host, isTopologyLocked, netlabLenses, runtime.session, sessionDock, sessionId, topoViewerActions]);
+  ], [activeLabRunning, activeTopologyRef, addToast, assistantOpen, canvasNodes, handleNetlabCreateConfigs, handleNetlabValidate, handleOpenLab, hasGuide, host, isTopologyLocked, netlabLenses, runtime.session, sessionDock, sessionId, topoViewerActions]);
 }

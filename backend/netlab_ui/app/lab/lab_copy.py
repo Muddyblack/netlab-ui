@@ -29,10 +29,11 @@ from netlab_ui.app.lab import common
 from netlab_ui.app.sessions.store import store
 from netlab_ui.services import events
 from netlab_ui.services import workspaces as ws_store
+from netlab_ui.services.guide import GUIDE_SUFFIX
 from netlab_ui.services.netlab import runner
 
 # Files the UI keeps next to a topology, named after it.
-SIDECAR_SUFFIXES = (".netlab-ui.json", ".netlab-teaching.json", ".netlab-ui-scripts.json")
+SIDECAR_SUFFIXES = (".netlab-ui.json", ".netlab-teaching.json", ".netlab-ui-scripts.json", GUIDE_SUFFIX)
 _NAME_LINE = re.compile(r"^name:[ \t]*\S.*$", re.MULTILINE)
 _SKIP_NAMES = {"netlab.lock", ".git", ".netlab-ui", "__pycache__"}
 

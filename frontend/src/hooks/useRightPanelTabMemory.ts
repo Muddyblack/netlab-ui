@@ -1,5 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useTopoViewerStore } from "@containerlab/clab-ui";
 import { PANEL_TAB_LABELS, tabLabel } from "../app/panelTabLabels";
+import { openRightPanel } from "./useAutoOpenComposerTab";
 
 // Persist and restore clab-ui's right-hand panel tab (Nodes / Annotations /
 // Lenses / Groups / Plugins / Workers / Composer / AI agents) across reloads.
@@ -16,8 +18,12 @@ import { PANEL_TAB_LABELS, tabLabel } from "../app/panelTabLabels";
 // changes and the tabs aren't found, it simply does nothing.
 
 const STORAGE_KEY = "netlab-right-panel-tab";
+// A lab with a guide opens on it, whatever tab is remembered. "Guide" itself is
+// never remembered: the next lab may have none.
+const GUIDE_TAB = "guide";
 const PANEL_TAB_LABEL_SET = new Set([
   // clab-ui's own tabs
+  GUIDE_TAB,
   "nodes",
   "annotations",
   "yaml",
@@ -50,16 +56,40 @@ function editTabIsActive(): boolean {
     .some((tab) => TRANSIENT_TAB_LABELS.has(tabLabel(tab).toLowerCase()));
 }
 
-/** Select a right-hand panel tab by label (e.g. "Lenses"); false if absent. */
-export function openPanelTab(label: string): boolean {
+function clickPanelTab(label: string): boolean {
   const tab = panelTabs().find((element) => tabLabel(element).toLowerCase() === label.toLowerCase());
   tab?.click();
   return Boolean(tab);
 }
 
-export function useRightPanelTabMemory(): void {
+/** Select a right-hand panel tab by label (e.g. "Lenses"), unfolding the panel first: its tabs only exist while it is open. */
+export function openPanelTab(label: string): void {
+  openRightPanel();
+  if (clickPanelTab(label)) return;
+  let tries = 20;
+  const timer = window.setInterval(() => {
+    tries -= 1;
+    if (clickPanelTab(label) || tries <= 0) window.clearInterval(timer);
+  }, 100);
+}
+
+export function useRightPanelTabMemory(sessionId: string | null): void {
+  /** The tab picked in the open lab, which wins over its guide. */
+  const picked = useRef<{ sessionId: string | null; label: string } | null>(null);
+  const session = useRef(sessionId);
+  session.current = sessionId;
+  const guideFile = useTopoViewerStore((state) => state.guide?.fileName);
+  const guideShown = useRef<string | null>(null);
+  // The panel starts folded, which would hide the guide a lab came with. On a phone it would cover the lab.
+  useEffect(() => {
+    if (!sessionId || !guideFile || guideShown.current === sessionId) return;
+    guideShown.current = sessionId;
+    if (window.matchMedia("(min-width: 900px)").matches) openRightPanel();
+  }, [sessionId, guideFile]);
+
   useEffect(() => {
     let restoreQueued = false;
+    let restoring = false;
 
     const restore = (): void => {
       // Selecting a canvas node/link (or its "Info" context-menu action)
@@ -70,9 +100,15 @@ export function useRightPanelTabMemory(): void {
       if (tabs.length === 0) return;
       let saved: string | null = null;
       try { saved = window.localStorage.getItem(STORAGE_KEY); } catch { saved = null; }
+      if (picked.current?.sessionId === session.current) saved = picked.current.label;
+      else if (useTopoViewerStore.getState().guide) saved = GUIDE_TAB;
       if (saved) {
         const target = tabs.find((tab) => tabLabel(tab).toLowerCase() === saved.toLowerCase());
-        if (target && target.getAttribute("aria-selected") !== "true") target.click();
+        if (target && target.getAttribute("aria-selected") !== "true") {
+          restoring = true;
+          target.click();
+          restoring = false;
+        }
       }
     };
 
@@ -98,7 +134,9 @@ export function useRightPanelTabMemory(): void {
 
     const onClick = (event: MouseEvent) => {
       const tab = (event.target as HTMLElement | null)?.closest?.('[role="tab"]') ?? null;
-      if (isPanelTab(tab)) {
+      // `restore` clicks tabs too, but that is no choice.
+      if (!restoring && isPanelTab(tab)) picked.current = { sessionId: session.current, label: tabLabel(tab) };
+      if (isPanelTab(tab) && tabLabel(tab).toLowerCase() !== GUIDE_TAB) {
         try { window.localStorage.setItem(STORAGE_KEY, tabLabel(tab)); } catch { /* ignore persistence */ }
       }
     };

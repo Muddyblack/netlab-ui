@@ -174,6 +174,8 @@ Open `http://localhost:8000`. The flags that matter, multi-user setups and build
 | | |
 | --- | --- |
 | [Features](docs/features.md) | Shortcuts, run on nodes, search, running configs, exercises, live traffic, faults, packet capture, providers, reports |
+| [Lab guides](docs/lab-guides.md) | A Markdown guide next to the lab, with commands that run on its nodes and checks of the reader's work |
+| [Embed a lab](docs/embed.md) | An interactive diagram of a lab for your docs or blog |
 | [Monitoring](plugins/monitoring/README.md) | The netlab `monitoring` plugin: metrics, routing-protocol state and Grafana dashboards for any lab and vendor — also usable without the UI |
 | [AI agents](docs/ai-agents.md) | Start Claude Code, Codex, Copilot, Kiro and more connected to your lab, or connect any MCP tool; review what it proposes |
 | [Installing on Linux](docs/install.md) | The install script, updating, NixOS module, remote access |
@@ -181,7 +183,7 @@ Open `http://localhost:8000`. The flags that matter, multi-user setups and build
 | [VS Code extension](vscode/README.md) | Open netlab-ui inside VS Code (with Lab Explorer and VS Code Chat / MCP) — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui) |
 | [Desktop app](docs/desktop.md) | The Electron shell around the same UI |
 | [Architecture](docs/architecture.md) | How netlab-ui builds on clab-ui and netlab |
-| [netlab docs: netlab-ui](https://netlab.tools/extool/netlab-ui/) | netlab-ui as a netlab external tool (`tools: [netlab-ui]`); the page goes live once [ipspace/netlab#3913](https://github.com/ipspace/netlab/pull/3913) is merged |
+| [netlab docs: netlab-ui](https://netlab.tools/extool/netlab-ui/) | netlab-ui as a netlab external tool (`tools: [netlab-ui]`) |
 | [Contributing](CONTRIBUTING.md) | Dev setup, checks, API types, clab-ui patches, showcase |
 
 ## Thanks

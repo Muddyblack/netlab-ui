@@ -7,11 +7,13 @@ import { api, type TeachingCheckResult, type TeachingStep } from "../../../api/c
 
 /** Presenter side of an exercise step: the task, "Check my work", and the
  * per-test outcome (with the hint once a check failed). */
-export function ExerciseCheck({ sessionId, step, alreadyPassed, onPassed }: {
+export function ExerciseCheck({ sessionId, step, alreadyPassed, disabled = false, onPassed, onFailed }: {
   sessionId: string;
   step: TeachingStep;
   alreadyPassed: boolean;
+  disabled?: boolean;
   onPassed: () => void;
+  onFailed?: () => void;
 }) {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<TeachingCheckResult | null>(null);
@@ -24,6 +26,7 @@ export function ExerciseCheck({ sessionId, step, alreadyPassed, onPassed }: {
       const outcome = await api.checkTeachingStep(sessionId, step.checks);
       setResult(outcome);
       if (outcome.passed) onPassed();
+      else onFailed?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -41,7 +44,7 @@ export function ExerciseCheck({ sessionId, step, alreadyPassed, onPassed }: {
       {step.checks.length > 0 && (
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Button size="small" variant="contained" startIcon={running ? <CircularProgress size={14} color="inherit" /> : <FactCheckOutlinedIcon />}
-            disabled={running} onClick={() => void check()}>
+            disabled={running || disabled} onClick={() => void check()}>
             {running ? "Checking…" : "Check my work"}
           </Button>
           {(alreadyPassed || result?.passed) && (

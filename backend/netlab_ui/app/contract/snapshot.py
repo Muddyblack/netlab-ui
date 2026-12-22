@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from netlab_ui.services import annotations as ann_store
-from netlab_ui.services import events
+from netlab_ui.services import events, guide
 from netlab_ui.services.model import serialize
 from netlab_ui.services.model.edge_ids import EdgeIdCounter, edge_id
 from netlab_ui.services.model.topology import Topology
@@ -681,6 +681,8 @@ async def build(
     except Exception:  # noqa: BLE001 — any read failure falls back to a re-serialized YAML
         yaml_content = serialize.to_yaml(topo)
 
+    lab_guide = guide.read(topology_path)
+
     return {
         "revision": revision,
         "nodes": nodes,
@@ -692,6 +694,8 @@ async def build(
         # This string feeds clab-ui's read/edit source tab. Keep it human-readable;
         # the structured ``annotations`` value remains the source of truth.
         "annotationsContent": json.dumps(annotations, indent=2),
+        # clab-ui's Guide tab; without a guide the key is absent, as its contract has it.
+        **({"guide": lab_guide} if lab_guide else {}),
         "labName": topo.name,
         "mode": mode,
         "deploymentState": is_deployed,

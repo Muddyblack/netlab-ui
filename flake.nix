@@ -193,7 +193,7 @@
           pname = "netlab-ui-frontend";
           version = guiVersion;
           src = ./frontend;
-          npmDepsHash = "sha256-UhuKTJDb/elu0lVk5v/MhGXW/+oPIsH1AV0WmNH6lsY=";
+          npmDepsHash = "sha256-hOgBbV9XJ1QGZopi/1HQr7i12ytABG4RG84nTTHPRuk=";
           installPhase = ''
             runHook preInstall
             cp -r dist $out
