@@ -20,6 +20,7 @@ documented/expected set and are easy to extend.
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 import re
@@ -39,6 +40,30 @@ def load_topology(path: str) -> Topology:
             topo.name = default_lab_name(path)  # what netlab calls it; never written back
         return topo
     return Topology(name=p.stem)
+
+
+_read_cache: dict[str, tuple[tuple[int, int, int], Topology]] = {}
+_READ_CACHE_SIZE = 16
+
+
+async def read_topology(path: str) -> Topology:
+    """``load_topology`` for polls: parsed again only when the file changed, and
+    off the event loop, because a 500-node lab takes about a second. Callers
+    share the result, so it must not be modified."""
+    try:
+        stat = Path(path).stat()
+    except OSError:
+        return load_topology(path)
+    version = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+    cached = _read_cache.get(path)
+    if cached and cached[0] == version:
+        return cached[1]
+    topo = await asyncio.to_thread(load_topology, path)
+    _read_cache.pop(path, None)
+    while len(_read_cache) >= _READ_CACHE_SIZE:
+        del _read_cache[next(iter(_read_cache))]
+    _read_cache[path] = (version, topo)
+    return topo
 
 
 # A `name:` line whose value is a plain or simply quoted word.

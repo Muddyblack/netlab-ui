@@ -167,7 +167,7 @@ async def lab_runtime(sessionId: str):
     from netlab_ui.app.contract import commands
 
     try:
-        return await runtime_state.collect(path, commands.load_topology(path))
+        return await runtime_state.collect(path, await commands.read_topology(path))
     except (runner.NetlabError, runner.NetlabNotInstalled):
         return []
 
