@@ -3,8 +3,8 @@
 #
 #   docs/showcase/vscode/short.sh                 record VS Code, then render
 #   docs/showcase/vscode/short.sh --edit          render the last recording again
-#   docs/showcase/vscode/short.sh --music a.mp3   other background music
-#   docs/showcase/vscode/short.sh --silent        no music (--no-voice: no voice-over)
+#   docs/showcase/vscode/short.sh --music a.mp3   other music (cuts stay at 124 BPM)
+#   docs/showcase/vscode/short.sh --silent        no music
 #
 # Builds the current UI and extension, and runs them in the VS Code on PATH
 # (or $VSCODE_BIN) with an empty profile, so your own settings, extensions and

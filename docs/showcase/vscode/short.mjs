@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // The "netlab-ui in VS Code" Short: record VS Code (record.mjs), then edit
-// (timeline.mjs), draw every frame (short.html) and add voice and music as
-// shorts.mjs does. Run it through short.sh, which prepares everything.
+// (timeline.mjs), draw every frame (short.html) and add the music. Run it through short.sh, which prepares everything.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { findFfmpeg } from "../lib/media.mjs";
-import { TRACKS, getMoments, probe } from "../music/mix.mjs";
-import { ABOUT, VIDEO_FLAGS, audioFilter, findVoice, musicEnvelope, resolution, speak, speakable, validateExport } from "../shorts.mjs";
+import { probe } from "../music/mix.mjs";
+import { ABOUT, VIDEO_FLAGS, resolution, validateExport } from "../shorts.mjs";
 import { record } from "./record.mjs";
 import { FPS, timeline } from "./timeline.mjs";
 
@@ -44,9 +43,24 @@ async function drawFrames(data, directory) {
   }
 }
 
-function uploadText(music) {
-  const track = TRACKS[1];
-  return `netlab-ui is now in VS Code | Network labs #Shorts
+// The links turn green at netlab-ui's next status poll after the deployment, so
+// the moment differs per recording: the first frame with most of the final green.
+function findLinksGreen(ffmpeg, video, { green, greenEnd }) {
+  const width = 360, height = 450, size = width * height * 3;
+  const pixels = execFileSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-ss", String(green), "-t", String(greenEnd - green), "-i", video,
+    "-vf", `fps=${FPS},scale=${width}:${height}`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 1 << 30 });
+  const counts = [];
+  for (let start = 0; start + size <= pixels.length; start += size) {
+    let count = 0;
+    for (let i = start; i < start + size; i += 3) if (pixels[i + 1] > 60 && pixels[i + 1] > 1.6 * Math.max(pixels[i], pixels[i + 2])) count++;
+    counts.push(count);
+  }
+  const final = counts.at(-1) ?? 0, first = counts.findIndex((count) => count > final / 2);
+  if (final < 100) throw new Error("The links never turned green in the recording");
+  return green + first / FPS;
+}
+
+const UPLOAD_TEXT = `netlab-ui is now in VS Code | Network labs #Shorts
 
 netlab-ui was already an app. Now it runs in VS Code too: draw your network lab, deploy it, open a shell and run your tests, without leaving the editor.
 
@@ -58,23 +72,20 @@ https://marketplace.visualstudio.com/items?itemName=Muddyblack.netlab-ui
 ${ABOUT}
 
 #Shorts #vscode #netlab #containerlab #Networking
-${music === "moments" ? `\nMusic:\n${track.title} by ${track.artist}\n${track.url}\nLicense: ${track.license}\n${track.mixingCredit}\nAn edited excerpt, faded and reduced in volume.\n` : ""}`;
-}
+`;
 
 async function main() {
   const args = process.argv.slice(2), options = {};
   for (let i = 0; i < args.length; i++) {
     const name = args[i].replace(/^--/, "");
-    if (["edit", "silent", "no-voice"].includes(name)) options[name] = true;
+    if (["edit", "silent"].includes(name)) options[name] = true;
     else if (["work", "output", "music", "code", "vsix", "executable"].includes(name) && args[i + 1]) options[name] = path.resolve(args[++i]);
     else throw new Error(`Unknown option: ${args[i]}`);
   }
-  const { work, output } = options, voice = !options["no-voice"];
+  const { work, output } = options;
   const ffmpeg = findFfmpeg(path.join(SHOWCASE, ".cache"));
   if (!ffmpeg) throw new Error("ffmpeg with libx264 is required");
-  // Fetched first: a failed download shouldn't cost a recording.
-  const music = options.silent ? null : options.music ?? await getMoments(path.join(SHOWCASE, ".cache/music"), process.env.SHOWCASE_MOMENTS);
-  const voiceEnv = voice ? findVoice() : null;
+  const music = options.silent ? null : options.music ?? path.join(HERE, "link-up.mp3");
 
   const take = path.join(work, "take.json");
   if (options.edit) {
@@ -85,6 +96,7 @@ async function main() {
     await record({ chromium, ffmpeg, code: options.code, vsix: options.vsix, executable: options.executable, workspace: path.join(work, "labs"), output: work });
   }
   const recording = JSON.parse(fs.readFileSync(take, "utf8"));
+  recording.marks.linksGreen = findLinksGreen(ffmpeg, path.join(work, "take.mkv"), recording.marks);
   const edit = timeline(recording);
 
   const temp = fs.mkdtempSync(path.join(work, "render-"));
@@ -97,24 +109,19 @@ async function main() {
       frames: pathToFileURL(source).href, frameCount: fs.readdirSync(source).length }, drawn);
 
     const input = ["-framerate", String(FPS), "-i", path.join(drawn, "%05d.jpg")], filters = [];
-    const lines = voice ? speak(voiceEnv, edit.voice.map((line) => ({ ...line, text: speakable(line.text) })), temp) : [];
     if (music) {
-      // Moments has a quiet opening; start where it has picked up (see TRACKS).
-      input.push("-ss", String(options.music ? 0 : TRACKS[1].sourceStart), "-t", String(edit.duration), "-i", music);
-      const voiceEnd = lines.length ? Math.max(...lines.map((l) => l.at + l.duration)) : edit.duration * 0.6;
-      filters.push(`[1:a]asetpts=PTS-STARTPTS,${musicEnvelope(edit.duration, voiceEnd)}${voice ? "[music]" : "[a]"}`);
+      input.push("-i", music);
+      filters.push(`[1:a]apad,atrim=0:${edit.duration},afade=t=out:st=${edit.duration - 1.6}:d=1.6[a]`);
     }
-    for (const line of lines) input.push("-i", line.out);
-    if (voice) filters.push(...audioFilter(music ? 2 : 1, lines, Boolean(music), edit.duration));
     filters.push(`[0:v]scale=out_range=tv:out_color_matrix=bt709,setsar=1,fps=${FPS},format=yuv420p,setparams=range=limited[v]`);
-    const audible = Boolean(music) || voice, video = path.join(temp, "video.mp4");
+    const video = path.join(temp, "video.mp4");
     execFileSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", ...input, "-filter_complex", filters.join(";"), "-map", "[v]",
-      ...(audible ? ["-map", "[a]", "-c:a", "libmp3lame", "-b:a", "256k", "-ar", "48000"] : ["-an"]),
+      ...(music ? ["-map", "[a]", "-c:a", "libmp3lame", "-b:a", "256k", "-ar", "48000"] : ["-an"]),
       "-t", String(edit.duration), ...VIDEO_FLAGS, video], { stdio: ["ignore", "ignore", "pipe"] });
-    validateExport(probe(video), resolution("1080"), edit.duration, !audible);
+    validateExport(probe(video), resolution("1080"), edit.duration, !music);
     fs.mkdirSync(output, { recursive: true });
     fs.copyFileSync(video, path.join(output, "vscode.mp4"));
-    fs.writeFileSync(path.join(output, "vscode.youtube.txt"), uploadText(music && !options.music ? "moments" : null));
+    fs.writeFileSync(path.join(output, "vscode.youtube.txt"), UPLOAD_TEXT);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

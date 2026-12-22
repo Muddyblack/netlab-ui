@@ -194,7 +194,7 @@ const MODELS = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/mo
 
 // Kokoro in its own venv under .cache; the model files in narration/voices.
 // On NixOS the pip wheels need the Nix libstdc++ and zlib, and Kokoro a nixpkgs espeak-ng.
-export function findVoice() {
+function findVoice() {
   const venv = path.join(HERE, '.cache/voice-venv'), python = path.join(venv, 'bin/python');
   if (!fs.existsSync(python)) {
     console.log('· setting up the voice (Kokoro, offline) in .cache — once');
@@ -219,7 +219,7 @@ export function findVoice() {
   return { python, env };
 }
 
-export function speak({ python, env }, lines, dir) {
+function speak({ python, env }, lines, dir) {
   const request = path.join(dir, 'voice.json');
   fs.writeFileSync(request, JSON.stringify(lines.map((line, i) => ({ speed: SPEED, ...line, out: path.join(dir, `voice-${i}.wav`) }))));
   const result = execFileSync(python, [path.join(HERE, 'narration/speak.py'), request], { env: { ...env, SHOWCASE_VOICE: VOICE }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

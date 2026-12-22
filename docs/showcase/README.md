@@ -312,12 +312,15 @@ the lab, draws a link, deploys, opens a node shell and runs the lab's tests
 ([`vscode/record.mjs`](vscode/record.mjs)). The lab is torn down afterwards.
 The result is `media/shorts/vscode/vscode.mp4` with its upload text.
 
-Cuts, speed, camera, captions and voice-over are in
-[`vscode/timeline.mjs`](vscode/timeline.mjs), the layout and end card in
-[`vscode/short.html`](vscode/short.html). `--edit` applies changes to them without
-recording again. The voice and the audio mix are the ones of the other Shorts.
-The music is Moments; `--music <file>` uses another file, whose credit you add to
-the upload text yourself. `--silent` and `--no-voice` work as above.
+Cuts, camera and captions are in [`vscode/timeline.mjs`](vscode/timeline.mjs),
+the layout and end card in [`vscode/short.html`](vscode/short.html). `--edit`
+applies changes to them without recording again.
+
+There is no voice-over. The music, [`vscode/link-up.mp3`](vscode/link-up.mp3), was
+made for this Short and needs no credit. Every cut lands on one of its beats, and
+the links turn green on its drop. `--music <file>` uses another file as it is: the
+cuts keep their timing (124 BPM, drop at 19.4 s), and you add its credit to the
+upload text yourself. `--silent` leaves the music out.
 
 Besides [what the showcase needs](#what-it-needs), it takes Xvfb and VS Code 1.102
 or newer (`code` on `PATH`, or `VSCODE_BIN`), and Inter for the captions (or a
