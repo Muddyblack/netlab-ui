@@ -34,7 +34,7 @@ from netlab_ui.app.shell.spec import router as terminal_spec_router
 from netlab_ui.app.shell.ws import router as shell_router
 from netlab_ui.app.user_state import router as user_state_router
 from netlab_ui.services import assistant, events, host, lab_limits, monitoring, updates
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import runner, versions
 
 logger = logging.getLogger(__name__)
 
@@ -90,9 +90,9 @@ if assistant.assistant_enabled():
 
 
 def _warm_tool_versions() -> None:
-    runner.cached_version()
-    runner.containerlab_version()
-    runner.libvirt_version()
+    versions.cached_version()
+    versions.containerlab_version()
+    versions.libvirt_version()
 
 
 @asynccontextmanager
@@ -190,7 +190,7 @@ if _assistant_router is not None and _assistant_mcp is not None:
 # upgrade), which must not stall the event loop for every other request.
 @app.get("/api/health", response_model=HealthStatus)
 def health():
-    netlab_version = runner.cached_version()
+    netlab_version = versions.cached_version()
     containerlab_present = runner.is_containerlab_installed()
     libvirt_present = runner.is_libvirt_installed()
     return {
@@ -200,12 +200,12 @@ def health():
         "containerlab": containerlab_present,
         "libvirt": libvirt_present,
         "netlabVersion": netlab_version,
-        "containerlabVersion": runner.containerlab_version() if containerlab_present else None,
-        "containerlabWantedVersion": runner.containerlab_wanted_version(),
-        "libvirtVersion": runner.libvirt_version() if libvirt_present else None,
-        "netlabVersionSupported": runner.version_at_least(netlab_version) if netlab_version else None,
-        "minNetlabVersion": runner.MIN_NETLAB_VERSION,
-        "netlabComponents": runner.cached_version_components(),
+        "containerlabVersion": versions.containerlab_version() if containerlab_present else None,
+        "containerlabWantedVersion": versions.containerlab_wanted_version(),
+        "libvirtVersion": versions.libvirt_version() if libvirt_present else None,
+        "netlabVersionSupported": versions.version_at_least(netlab_version) if netlab_version else None,
+        "minNetlabVersion": versions.MIN_NETLAB_VERSION,
+        "netlabComponents": versions.cached_version_components(),
     }
 
 

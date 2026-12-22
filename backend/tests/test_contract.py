@@ -15,7 +15,7 @@ from netlab_ui.app.lab import common
 from netlab_ui.app.main import app
 from netlab_ui.services import annotations as ann_store
 from netlab_ui.services.model import serialize
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import runner, versions
 
 
 @pytest.fixture(autouse=True)
@@ -63,12 +63,12 @@ def test_health(client, monkeypatch):
     # Keep the contract test independent of host-installed CLIs. FastAPI's
     # TestClient runs the app in a helper thread, where spawning Nix-wrapped
     # binaries is both slow and platform-dependent.
-    monkeypatch.setattr(runner, "cached_version", lambda: "netlab version 26.07")
+    monkeypatch.setattr(versions, "cached_version", lambda: "netlab version 26.07")
     monkeypatch.setattr(runner, "is_installed", lambda: True)
     monkeypatch.setattr(runner, "is_containerlab_installed", lambda: True)
     monkeypatch.setattr(runner, "is_libvirt_installed", lambda: False)
-    monkeypatch.setattr(runner, "containerlab_version", lambda: "0.71.0")
-    monkeypatch.setattr(runner, "cached_version_components", lambda: [])
+    monkeypatch.setattr(versions, "containerlab_version", lambda: "0.71.0")
+    monkeypatch.setattr(versions, "cached_version_components", lambda: [])
     body = client.get("/api/health").json()
     assert body["ok"] is True
     assert "netlab" in body

@@ -33,7 +33,7 @@ from netlab_ui.services import host
 from netlab_ui.services.assistant import guide, harness, mcp_server, notes, proposals, sketch, tools
 from netlab_ui.services.assistant.config import mcp_base_url, mcp_token
 from netlab_ui.services.events import hub
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
@@ -280,7 +280,7 @@ async def _run_action(proposal: proposals.Proposal) -> None:
     if not container:
         raise HTTPException(409, f"node {node!r} is not running under containerlab")
 
-    result = await runner.netem_set(
+    result = await containers.netem_set(
         container,
         str(action.get("interface") or ""),
         delay=str(action.get("delay") or ""),

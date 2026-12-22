@@ -14,7 +14,7 @@ from typing import Any
 
 from netlab_ui.services.assistant.tools import ToolError, _addr, _cap, _lab_name, _session, _untrusted
 from netlab_ui.services.lenses import reports, validation_results
-from netlab_ui.services.netlab import config_snapshots, node_configs, runner
+from netlab_ui.services.netlab import config_snapshots, containers, node_configs, runner
 
 MAX_ROWS = 80
 # Per-module node/interface keys worth showing; the full data model is `netlab_inspect`.
@@ -226,7 +226,7 @@ async def explain_node(node: str, lab: str | None = None) -> dict[str, Any]:
         status = await runner.status_for(session.topology_path)
         info = ((status or {}).get("nodes") or {}).get(node) if isinstance(status, dict) else None
         if isinstance(info, dict):
-            result["state"] = runner.normalize_node_state(info.get("status"))
+            result["state"] = containers.normalize_node_state(info.get("status"))
     except (runner.NetlabError, OSError, json.JSONDecodeError):
         pass
     files = node_configs.list_files(Path(session.topology_path).parent, node)

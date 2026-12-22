@@ -35,7 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 # Split out so local dev against an existing system/pipx `netlab` isn't
 # forced onto a pip-managed copy. PyPI name `networklab`, imports as `netsim`;
-# version floor tracked in services/netlab/runner.py MIN_NETLAB_VERSION.
+# version floor tracked in services/netlab/versions.py MIN_NETLAB_VERSION.
 netlab = [
     "networklab>=26.10",
     # Required by the `netlab` CLI for Ansible-based config deployment, not

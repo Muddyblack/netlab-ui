@@ -1,4 +1,4 @@
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import versions
 
 
 def test_parse_version_components():
@@ -16,7 +16,7 @@ Ansible components:
   ansible-core: not installed
 """
 
-    assert runner.parse_version_components(output) == [
+    assert versions.parse_version_components(output) == [
         {"name": "python-box", "version": "7.3.2", "category": "required", "installed": True},
         {"name": "Jinja2", "version": "3.1.6", "category": "required", "installed": True},
         {"name": "ruamel.yaml", "version": "0.19.1", "category": "optional", "installed": True},

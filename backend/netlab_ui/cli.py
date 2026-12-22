@@ -16,7 +16,7 @@ from pathlib import Path
 
 from netlab_ui import config, service, window
 from netlab_ui.app import auth
-from netlab_ui.services.netlab import location, managed, runner
+from netlab_ui.services.netlab import location, managed, versions
 
 
 def _load_settings() -> config.Settings | None:
@@ -156,7 +156,7 @@ def _netlab_status(_args: argparse.Namespace) -> int:
     if not resolution.found:
         print("netlab       not found")
     else:
-        version = runner.cached_version()
+        version = versions.cached_version()
         print(f"netlab       {resolution.bin_path}  ({(version or 'version unknown').strip()})")
         print(f"chosen by    {resolution.source}")
     print(f"managed copy {info['directory']}  ({'installed' if info['installed'] else 'not installed'})")

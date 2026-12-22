@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from netlab_ui.services import container_env, host, workspaces
-from netlab_ui.services.netlab import location, runner
+from netlab_ui.services.netlab import location, runner, versions
 
 # Deploying needs root, and the app has no terminal to type a sudo password into. Passwordless sudo is not the answer:
 # containerlab's own model is a root-owned setuid binary that only members of the clab_admins group may run.
@@ -50,11 +50,11 @@ def _netlab_check() -> dict[str, Any]:
             "netlab not found",
             "The netlab CLI drives every lab operation.",
             "pipx install 'networklab>="
-            + runner.MIN_NETLAB_VERSION
+            + versions.MIN_NETLAB_VERSION
             + "' (or point Settings → Environment at an install)",
         )
-    version = (runner.cached_version() or "").removeprefix("netlab version").strip()
-    if version and runner.version_at_least(version):
+    version = (versions.cached_version() or "").removeprefix("netlab version").strip()
+    if version and versions.version_at_least(version):
         return _check("netlab", True, "error", f"netlab {version}", "Installed and new enough.")
     if not version:
         # `netlab version` timed out or failed (a busy host): not proof of an old release.
@@ -63,13 +63,13 @@ def _netlab_check() -> dict[str, Any]:
             True,
             "error",
             "netlab (version not read yet)",
-            f"This UI needs {runner.MIN_NETLAB_VERSION} or newer.",
+            f"This UI needs {versions.MIN_NETLAB_VERSION} or newer.",
         )
     return _check(
         "netlab",
         False,
         "error",
-        f"netlab {version} is older than {runner.MIN_NETLAB_VERSION}",
+        f"netlab {version} is older than {versions.MIN_NETLAB_VERSION}",
         "This UI relies on features from newer netlab releases.",
         "pipx upgrade networklab",
     )

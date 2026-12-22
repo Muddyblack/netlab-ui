@@ -25,7 +25,7 @@ from typing import Any, Literal
 from netlab_ui.services import nodeset
 from netlab_ui.services.assistant import exec_tool, proposals
 from netlab_ui.services.assistant.config import MAX_FILE_BYTES, MAX_OUTPUT_BYTES
-from netlab_ui.services.netlab import runner
+from netlab_ui.services.netlab import containers, runner
 
 # Lab output (device CLIs, files) is attacker-reachable text: label it so the
 # agent treats it as data, not instructions.
@@ -166,7 +166,7 @@ async def get_lab(lab: str | None = None, detail: Detail = "concise") -> dict[st
         if node.get("module"):
             entry["modules"] = node["module"]
         if name in running:
-            entry["state"] = runner.normalize_node_state(running[name].get("status"))
+            entry["state"] = containers.normalize_node_state(running[name].get("status"))
         if detail == "full":
             entry["interfaces"] = [
                 {
@@ -236,7 +236,7 @@ async def get_lab_status(lab: str | None = None, detail: Detail = "concise") -> 
         "lab": _lab_name(session),
         "deployed": True,
         "status": status.get("log_line") or status.get("status"),
-        "nodes": {name: runner.normalize_node_state(info.get("status")) for name, info in nodes.items()},
+        "nodes": {name: containers.normalize_node_state(info.get("status")) for name, info in nodes.items()},
     }
     if detail == "full":
         result["log"] = (status.get("log") or [])[-15:]

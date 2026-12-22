@@ -21,7 +21,7 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 from netlab_ui.services import host
-from netlab_ui.services.netlab import location, runner, setup
+from netlab_ui.services.netlab import location, setup, versions
 
 # Kept in step with the `netlab` extra in backend/pyproject.toml.
 PACKAGES = ["networklab>=26.10", "ansible>=9", "ansible-pylibssh>=1.2"]
@@ -134,7 +134,7 @@ async def install() -> AsyncIterator[tuple[str, str]]:
         yield "exit", "1"
         return
     location.set_configured_bin(path)
-    runner.reset_version_cache()
+    versions.reset_version_cache()
     setup.reset_cache()
     yield "stdout", f"netlab-ui now uses {path}\n"
     yield "exit", "0"

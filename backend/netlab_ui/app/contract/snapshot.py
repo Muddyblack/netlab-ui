@@ -31,7 +31,7 @@ from netlab_ui.services import events
 from netlab_ui.services.model import serialize
 from netlab_ui.services.model.edge_ids import EdgeIdCounter, edge_id
 from netlab_ui.services.model.topology import Topology
-from netlab_ui.services.netlab import projection, runner
+from netlab_ui.services.netlab import containers, projection, runner
 from netlab_ui.services.netlab import validation as validation_store
 
 # Where a canvas projection came from — and, for the previews, why it is only an
@@ -740,7 +740,9 @@ def _state_from_status(status: Any, lab_name: str) -> dict[str, Any]:
     every running lab's nodes would cross-contaminate deployment state."""
     out: dict[str, Any] = {}
     if isinstance(status, dict) and isinstance(status.get("nodes"), dict):
-        return {node: runner.normalize_node_state((info or {}).get("status")) for node, info in status["nodes"].items()}
+        return {
+            node: containers.normalize_node_state((info or {}).get("status")) for node, info in status["nodes"].items()
+        }
     labs = status if isinstance(status, dict) else {}
     for key, lab in labs.items():
         if not isinstance(lab, dict):
@@ -748,7 +750,7 @@ def _state_from_status(status: Any, lab_name: str) -> dict[str, Any]:
         if lab_name and key != lab_name and lab.get("name") != lab_name:
             continue
         for node, info in (lab.get("nodes") or {}).items():
-            out[node] = runner.normalize_node_state((info or {}).get("status"))
+            out[node] = containers.normalize_node_state((info or {}).get("status"))
     return out
 
 

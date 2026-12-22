@@ -39,7 +39,7 @@ from netlab_ui.app.contract.responses import (
 from netlab_ui.app.lab import common
 from netlab_ui.services import lab_limits, monitoring, owners
 from netlab_ui.services.host_env import SUDO_HINT, deploy_warning
-from netlab_ui.services.netlab import config_snapshots, deploy_diff, deployment, libvirt, multilab, runner
+from netlab_ui.services.netlab import config_snapshots, containers, deploy_diff, deployment, libvirt, multilab, runner
 from netlab_ui.services.netlab import runtime as runtime_state
 from netlab_ui.services.netlab import validation as validation_store
 from netlab_ui.services.netlab.logfmt import LineFilter
@@ -237,7 +237,7 @@ async def lab_node_action(body: NodeAction):
     ``pause``/``unpause`` and older releases drive the container runtime.
     ``save`` collects the node's device configuration via
     ``netlab collect -l <node>``."""
-    if body.action != "save" and body.action not in runner.NODE_ACTIONS:
+    if body.action != "save" and body.action not in containers.NODE_ACTIONS:
         raise HTTPException(400, f"Unsupported node action {body.action!r}")
     path, info = await _running_node_info(body.sessionId, body.node)
     from netlab_ui.app.contract import commands
@@ -256,7 +256,7 @@ async def lab_node_action(body: NodeAction):
         return {"code": result.code, "stdout": result.stdout, "stderr": result.stderr}
     container = _require_clab_node(body.node, info, f"{body.action} of a single node")
     topo = commands.load_topology(path)
-    result = await runner.container_action(
+    result = await containers.container_action(
         container,
         body.action,
         preferred_runtime=runtime_state.clab_runtime(topo),
@@ -301,7 +301,7 @@ async def lab_link_impairment(body: LinkImpairment):
         result = await libvirt.set_impairment(path, domain, body.node, vm_node, body.interface, **fields)
         return {"code": result.code, "stdout": result.stdout, "stderr": result.stderr}
     container = _require_clab_node(body.node, info, "link impairment")
-    result = await runner.netem_set(
+    result = await containers.netem_set(
         container,
         body.interface,
         delay=body.delay,
@@ -339,7 +339,7 @@ async def lab_link_state(body: LinkStateRequest):
         container = _require_clab_node(body.node, info, "taking a link down")
         from netlab_ui.app.contract import commands
 
-        result = await runner.set_interface_state(
+        result = await containers.set_interface_state(
             container,
             body.interface,
             body.up,
