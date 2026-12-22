@@ -1,0 +1,38 @@
+# Lab for the VS Code Short. The s2-l3 link is missing on purpose: the video draws it.
+name: fabric
+provider: clab
+module: [ospf, bgp]
+defaults.device: frr
+groups:
+  spines:
+    members: [s1, s2]
+    bgp.rr: true
+  leaves:
+    members: [l1, l2, l3]
+
+nodes: [s1, s2, l1, l2, l3]
+
+links:
+  - s1-l1
+  - s1-l2
+  - s1-l3
+  - s2-l1
+  - s2-l2
+validate:
+  ospf_s1:
+    description: Every leaf has an OSPF adjacency with s1
+    wait: 40
+    nodes: [l1, l2, l3]
+    plugin: ospf_neighbor(nodes.s1.ospf.router_id)
+  ibgp_rr:
+    description: Every leaf has an iBGP session with s1
+    wait: 40
+    nodes: [l1, l2, l3]
+    plugin: bgp_neighbor(node.bgp.neighbors,'s1')
+  ping_l1_l3:
+    description: l1 reaches l3 across the fabric
+    wait: 20
+    nodes: [l1]
+    plugin: ping('l3')
+bgp.as: 65000
+

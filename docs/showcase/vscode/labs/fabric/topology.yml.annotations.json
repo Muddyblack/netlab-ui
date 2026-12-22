@@ -1,0 +1,46 @@
+{
+ "edgeAnnotations": [],
+ "freeShapeAnnotations": [],
+ "freeTextAnnotations": [],
+ "groupStyleAnnotations": [],
+ "nodeAnnotations": [
+  {
+   "id": "s1",
+   "position": {
+    "x": 130,
+    "y": 0
+   }
+  },
+  {
+   "id": "s2",
+   "position": {
+    "x": 330,
+    "y": 0
+   }
+  },
+  {
+   "id": "l1",
+   "position": {
+    "x": 0,
+    "y": 250
+   }
+  },
+  {
+   "id": "l2",
+   "position": {
+    "x": 230,
+    "y": 250
+   }
+  },
+  {
+   "id": "l3",
+   "position": {
+    "x": 460,
+    "y": 250
+   }
+  }
+ ],
+ "scriptButtonAnnotations": [],
+ "trafficRateAnnotations": [],
+ "viewerSettings": {}
+}
