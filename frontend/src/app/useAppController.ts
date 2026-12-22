@@ -20,7 +20,7 @@ import { matchesTerminalShortcut, quickOpenShortcut, terminalShortcutLabel, useT
 import { vscodeTabLab } from "../host/vscodeTabs";
 import { isPageVisible, onPageVisibility } from "../host/pageVisible";
 import { nodeStatsEvent } from "../host/nodeStats";
-import { inVscode, openVscodeDocument, openVscodePage } from "../host/vscodeWindow";
+import { inVscode, isFromVscode, openVscodeDocument, openVscodePage } from "../host/vscodeWindow";
 import { EXPLORER_ACTION_MESSAGE, forwardExplorerCallbacks, isVscodeExplorerView, runForwardedExplorerAction } from "../host/vscodeExplorerBridge";
 import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
 
@@ -307,7 +307,7 @@ export function useAppController() {
 
   // ── Explorer (left sidebar) toggle ──────────────────────────────────────────────────────
   const isPhone = useIsPhone();
-  const isVscodeEmbed = window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+  const isVscodeEmbed = inVscode();
   const isExplorerView = isVscodeExplorerView();
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(() => !isVscodeEmbed);
   const handleToggleLeftSidebar = useCallback(() => {
@@ -1135,9 +1135,8 @@ export function useAppController() {
 
   // Explorer actions from the VS Code sidebar, which shows only the explorer.
   React.useEffect(() => {
-    if (window.parent === window) return;
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
+      if (!isFromVscode(event)) return;
       if ((event.data as { type?: unknown } | null)?.type !== EXPLORER_ACTION_MESSAGE) return;
       void runForwardedExplorerAction(explorerCallbacksRef.current, event.data);
     };
@@ -1146,9 +1145,8 @@ export function useAppController() {
   }, []);
 
   React.useEffect(() => {
-    if (window.parent === window) return;
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
+      if (!isFromVscode(event)) return;
       const data = event.data as { type?: string; yamlPath?: unknown; dialog?: unknown } | null;
       if (data?.type === "netlab-ui.openDialog") {
         if (data.dialog === "newLab") setNewLabDialogOpen(true);

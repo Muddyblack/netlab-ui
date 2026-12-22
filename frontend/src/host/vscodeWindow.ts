@@ -19,32 +19,64 @@ const NOT_KEPT = new Set([
   "netlab:last-open-lab"
 ]);
 
-export function inVscode(): boolean {
-  return typeof window !== "undefined" && window.parent !== window && new URLSearchParams(window.location.search).has("vscode");
+/**
+ * Is a page at `origin`, framing this app at `ownOrigin`, a VS Code webview?
+ * `?vscode` proves nothing: any website can frame this app with it, and would
+ * then receive its messages and could run lab actions.
+ */
+function isVscodeOrigin(origin: string, ownOrigin: string): boolean {
+  if (origin === ownOrigin) return true; // code-server: webviews and the forwarded port share its address
+  if (!URL.canParse(origin)) return false;
+  const { protocol, hostname } = new URL(origin);
+  return protocol === "vscode-webview:" || (protocol === "https:" && hostname.endsWith(".vscode-cdn.net")); // desktop, web
 }
 
-function post(message: Record<string, unknown>): void {
-  window.parent.postMessage(message, "*");
+function findVscodeOrigin(): string | null {
+  if (typeof window === "undefined" || window.parent === window) return null;
+  // Not every browser has ancestorOrigins. The referrer is the framing page too, until a navigation in the frame.
+  const parent = window.location.ancestorOrigins?.[0] ?? (URL.canParse(document.referrer) ? new URL(document.referrer).origin : "");
+  return isVscodeOrigin(parent, window.location.origin) ? parent : null;
+}
+
+const vscodeOrigin = findVscodeOrigin();
+
+/** This page's query parameters when a VS Code webview frames it, else null. */
+export function vscodeParams(): URLSearchParams | null {
+  return vscodeOrigin === null ? null : new URLSearchParams(window.location.search);
+}
+
+export function inVscode(): boolean {
+  return vscodeParams()?.has("vscode") ?? false;
+}
+
+/** Send a message to the extension; nothing happens outside VS Code. */
+export function postToVscode(message: unknown): void {
+  if (vscodeOrigin !== null) window.parent.postMessage(message, vscodeOrigin);
+}
+
+/** Did the extension send this message? */
+export function isFromVscode(event: MessageEvent): boolean {
+  return vscodeOrigin !== null && event.source === window.parent && event.origin === vscodeOrigin;
 }
 
 /** Show generated output (a graph, a report) in VS Code's own editor: true when the extension took it. */
 export function openVscodeDocument(name: string, content: string): boolean {
   if (!inVscode()) return false;
-  post({ type: OPEN_DOCUMENT_MESSAGE, name, content });
+  postToVscode({ type: OPEN_DOCUMENT_MESSAGE, name, content });
   return true;
 }
 
 /** Open this app with other query parameters (a popped-out terminal) in its own VS Code tab: true when the extension took it. */
 export function openVscodePage(params: Record<string, string>, title: string): boolean {
   if (!inVscode()) return false;
-  post({ type: OPEN_PAGE_MESSAGE, params, title });
+  postToVscode({ type: OPEN_PAGE_MESSAGE, params, title });
   return true;
 }
 
 /** Show a web page (Grafana) in its own VS Code tab: true when the extension took it. */
 export function openVscodeWebPage(url: string, title: string): boolean {
   if (!inVscode()) return false;
-  post({ type: OPEN_WEB_PAGE_MESSAGE, url, title });
+  postToVscode({ type: OPEN_WEB_PAGE_MESSAGE, url, title });
   return true;
 }
 
@@ -60,7 +92,7 @@ export interface VscodeTerminal {
 /** Run a node shell, an AI agent or a plain shell in VS Code's own terminal: true when the extension took it. */
 export function openVscodeTerminal(terminal: VscodeTerminal): boolean {
   if (!inVscode()) return false;
-  post({ type: OPEN_TERMINAL_MESSAGE, ...terminal });
+  postToVscode({ type: OPEN_TERMINAL_MESSAGE, ...terminal });
   return true;
 }
 
@@ -78,12 +110,12 @@ function keepPreferences(): void {
   Storage.prototype.setItem = function (key: string, value: string) {
     const changed = this === window.localStorage && !NOT_KEPT.has(key) && this.getItem(key) !== String(value);
     setItem.call(this, key, value);
-    if (changed) post({ type: SAVE_PREFERENCE_MESSAGE, key, value: String(value) });
+    if (changed) postToVscode({ type: SAVE_PREFERENCE_MESSAGE, key, value: String(value) });
   };
   Storage.prototype.removeItem = function (key: string) {
     const changed = this === window.localStorage && !NOT_KEPT.has(key) && this.getItem(key) !== null;
     removeItem.call(this, key);
-    if (changed) post({ type: SAVE_PREFERENCE_MESSAGE, key, value: null });
+    if (changed) postToVscode({ type: SAVE_PREFERENCE_MESSAGE, key, value: null });
   };
 }
 
@@ -93,7 +125,7 @@ function openLinksOutside(): void {
   window.open = (url, target, features) => {
     const address = url ? new URL(String(url), window.location.href) : null;
     if (!address?.protocol.startsWith("http")) return nativeOpen(url, target, features);
-    post({ type: OPEN_EXTERNAL_MESSAGE, url: address.href });
+    postToVscode({ type: OPEN_EXTERNAL_MESSAGE, url: address.href });
     return null;
   };
   window.addEventListener("click", (event) => {
@@ -101,7 +133,7 @@ function openLinksOutside(): void {
     if (!link || event.defaultPrevented || link.hasAttribute("download") || !link.protocol.startsWith("http")) return;
     if (link.target !== "_blank" && link.origin === window.location.origin) return;
     event.preventDefault();
-    post({ type: OPEN_EXTERNAL_MESSAGE, url: link.href });
+    postToVscode({ type: OPEN_EXTERNAL_MESSAGE, url: link.href });
   });
 }
 

@@ -5,6 +5,7 @@
 import type { TopologyRef } from "@containerlab/clab-ui/session";
 
 import type { ExplorerActionCallbacks } from "../hooks/useExplorerController";
+import { postToVscode, vscodeParams } from "./vscodeWindow";
 
 export const EXPLORER_ACTION_MESSAGE = "netlab-ui.explorerAction";
 /** Tells the sidebar this UI knows explorer-only mode (an older one shows the whole app there). */
@@ -17,8 +18,7 @@ const FORWARDED_SESSION_PREFIX = "netlab-ui-lab:";
 const LOCAL_CALLBACKS = new Set<keyof ExplorerActionCallbacks>(["getOrCreateSession", "addToast"]);
 
 export function isVscodeExplorerView(): boolean {
-  if (typeof window === "undefined" || window.parent === window) return false;
-  return new URLSearchParams(window.location.search).get("vscodeView") === "explorer";
+  return vscodeParams()?.get("vscodeView") === "explorer";
 }
 
 export interface ExplorerActionMessage {
@@ -34,7 +34,7 @@ function isActionName(callbacks: ExplorerActionCallbacks, name: unknown): name i
 /** The sidebar's callbacks: each posts the call to the extension instead of running it. */
 export function forwardExplorerCallbacks(
   local: ExplorerActionCallbacks,
-  post: (message: ExplorerActionMessage) => void = (message) => window.parent.postMessage(message, "*")
+  post: (message: ExplorerActionMessage) => void = postToVscode
 ): ExplorerActionCallbacks {
   const forwarded = { ...local };
   for (const name of Object.keys(local) as (keyof ExplorerActionCallbacks)[]) {

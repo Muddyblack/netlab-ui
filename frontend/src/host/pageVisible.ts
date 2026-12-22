@@ -1,4 +1,4 @@
-import { inVscode } from "./vscodeWindow";
+import { inVscode, isFromVscode } from "./vscodeWindow";
 
 const PANEL_VISIBLE_MESSAGE = "netlab-ui.panelVisible";
 
@@ -11,7 +11,7 @@ const notify = () => listeners.forEach((listener) => listener());
 if (inVscode()) {
   window.addEventListener("message", (event) => {
     const data = event.data as { type?: unknown; visible?: unknown } | null;
-    if (event.source !== window.parent || data?.type !== PANEL_VISIBLE_MESSAGE) return;
+    if (!isFromVscode(event) || data?.type !== PANEL_VISIBLE_MESSAGE) return;
     panelVisible = data.visible !== false;
     notify();
   });

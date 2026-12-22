@@ -8,6 +8,8 @@ import {
   type StandaloneAppearance
 } from "@containerlab/clab-ui/workspace/state";
 
+import { isFromVscode, postToVscode, vscodeParams } from "./host/vscodeWindow";
+
 export type AppThemeMode = "light" | "dark";
 
 export function parseThemeMode(value: unknown): AppThemeMode | undefined {
@@ -122,9 +124,8 @@ export interface VscodeThemePayload {
 }
 
 export function isVscodeWebview(): boolean {
-  if (typeof window === "undefined" || window.parent === window) return false;
-  const params = new URLSearchParams(window.location.search);
-  return params.has("vscode") || params.has("vscodeChat");
+  const params = vscodeParams();
+  return params !== null && (params.has("vscode") || params.has("vscodeChat"));
 }
 
 export function useVscodeTheme(): VscodeThemePayload | null {
@@ -132,7 +133,7 @@ export function useVscodeTheme(): VscodeThemePayload | null {
   useEffect(() => {
     if (!isVscodeWebview()) return;
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
+      if (!isFromVscode(event)) return;
       const data = event.data as { type?: string; mode?: unknown; bodyClass?: unknown; vars?: unknown } | null;
       if (data?.type !== "netlab-ui.vscodeTheme" || !data.vars || typeof data.vars !== "object") return;
       const mode = parseThemeMode(data.mode) ?? getSystemThemeMode();
@@ -144,7 +145,7 @@ export function useVscodeTheme(): VscodeThemePayload | null {
     };
     window.addEventListener("message", onMessage);
     // Ask the VS Code host for the current theme in case its initial load message fired before mount.
-    window.parent.postMessage("netlab-ui.requestVscodeTheme", "*");
+    postToVscode("netlab-ui.requestVscodeTheme");
     return () => window.removeEventListener("message", onMessage);
   }, []);
   return theme;
