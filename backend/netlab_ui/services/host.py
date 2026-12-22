@@ -24,7 +24,9 @@ Who may start an agent is decided elsewhere (loopback, or a login; see ``app.aut
 
 from __future__ import annotations
 
+import contextlib
 import os
+import pwd
 import shlex
 import shutil
 import subprocess
@@ -239,6 +241,13 @@ def login_shell() -> str:
     reaches the host, otherwise this machine's ($SHELL, bash or sh)."""
     if mode() == "host":
         return _user().shell
+    if os.environ.get("IN_NIX_SHELL"):
+        # A Nix dev shell points $SHELL at a bash without line editing: no history
+        # or arrow keys, and "\[" printed in the prompt. Use the account's shell.
+        with contextlib.suppress(KeyError):
+            shell = pwd.getpwuid(os.getuid()).pw_shell
+            if os.access(shell, os.X_OK):
+                return shell
     return os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh"
 
 
