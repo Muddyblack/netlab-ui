@@ -21,9 +21,9 @@
     "build:win": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^45.7.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "oxlint": "^1.97.0"
+    "oxlint": "^1.98.0"
   },
   "overrides": {
     "app-builder-lib": {
