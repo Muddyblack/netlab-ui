@@ -23,7 +23,7 @@
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "oxlint": "^1.98.0"
+    "oxlint": "^1.99.0"
   },
   "overrides": {
     "app-builder-lib": {
